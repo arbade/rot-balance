@@ -96,13 +96,14 @@ export async function runComplianceScan(
   console.log(`  Partial: ${report.summary.partial}`);
   console.log(`  Errors:  ${report.summary.errors}`);
   console.log(`  Skipped: ${report.summary.skipped} (interview-only)`);
+  console.log(`  N/A:     ${report.summary.na} (not applicable)`);
   console.log(`\nCritical Failures: ${report.summary.critical}`);
   console.log(`High Failures:     ${report.summary.high}`);
   console.log(`Medium Failures:   ${report.summary.medium}\n`);
 
   console.log("--- Domain Scores ---");
   for (const domain of report.domains) {
-    const scorable = domain.checkResults.filter((r) => r.status !== "skipped");
+    const scorable = domain.checkResults.filter((r) => r.status !== "skipped" && r.status !== "n/a");
     const autoScanned = scorable.length;
     const passed = scorable.filter((r) => r.status === "pass").length;
     const icon = domain.score >= 75 ? "+" : domain.score >= 50 ? "~" : "-";
