@@ -9,6 +9,7 @@ export interface ComplianceCheck {
   evidenceType: string;
   scanType: "auto" | "hybrid" | "interview";
   scanMethod?: string;
+  applicable?: boolean;
 }
 
 export interface ComplianceDomain {
@@ -31,7 +32,7 @@ export interface CheckResult {
   checkName: string;
   severity: string;
   article: string;
-  status: "pass" | "fail" | "partial" | "error" | "skipped";
+  status: "pass" | "fail" | "partial" | "error" | "skipped" | "n/a";
   score: number;
   findings: Array<{ severity: string; message: string }>;
   rawResult?: ActionResult;
@@ -57,6 +58,7 @@ export interface ComplianceReport {
     partial: number;
     errors: number;
     skipped: number;
+    na: number;
     critical: number;
     high: number;
     medium: number;
@@ -180,6 +182,7 @@ export class ComplianceScanner {
         partial: allCheckResults.filter((r) => r.status === "partial").length,
         errors: allCheckResults.filter((r) => r.status === "error").length,
         skipped: allCheckResults.filter((r) => r.status === "skipped").length,
+        na: allCheckResults.filter((r) => r.status === "n/a").length,
         critical: allCheckResults.filter((r) => r.severity === "critical" && r.status === "fail").length,
         high: allCheckResults.filter((r) => r.severity === "high" && r.status === "fail").length,
         medium: allCheckResults.filter((r) => r.severity === "medium" && r.status === "fail").length,
@@ -195,6 +198,18 @@ export class ComplianceScanner {
   }
 
   private async runCheck(check: ComplianceCheck): Promise<CheckResult> {
+    if (check.applicable === false) {
+      return {
+        checkId: check.id,
+        checkName: check.name,
+        severity: check.severity,
+        article: check.article,
+        status: "n/a",
+        score: 0,
+        findings: [{ severity: "info", message: "Not applicable to this organization" }],
+      };
+    }
+
     if (check.scanType === "interview") {
       return {
         checkId: check.id,
@@ -245,6 +260,19 @@ export class ComplianceScanner {
           status: "error",
           score: 0,
           findings: [{ severity: "high", message: `Action failed: ${actionResult.data?.message ?? "unknown error"}` }],
+          rawResult: actionResult,
+        };
+      }
+
+      if (actionResult.data?.notApplicable) {
+        return {
+          checkId: check.id,
+          checkName: check.name,
+          severity: check.severity,
+          article: check.article,
+          status: "n/a",
+          score: 0,
+          findings: [{ severity: "info", message: (actionResult.data?.reason as string) ?? "Not applicable" }],
           rawResult: actionResult,
         };
       }
@@ -311,7 +339,7 @@ export class ComplianceScanner {
   }
 
   private calculateDomainScore(results: CheckResult[]): number {
-    const scorableResults = results.filter((r) => r.status !== "skipped");
+    const scorableResults = results.filter((r) => r.status !== "skipped" && r.status !== "n/a");
     if (scorableResults.length === 0) return 0;
 
     let weightedSum = 0;
@@ -331,7 +359,7 @@ export class ComplianceScanner {
     let weightTotal = 0;
 
     for (const domain of domains) {
-      const scorableChecks = domain.checkResults.filter((r) => r.status !== "skipped");
+      const scorableChecks = domain.checkResults.filter((r) => r.status !== "skipped" && r.status !== "n/a");
       if (scorableChecks.length === 0) continue;
       weightedSum += domain.score * domain.weight;
       weightTotal += domain.weight;

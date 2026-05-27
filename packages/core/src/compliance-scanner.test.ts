@@ -190,6 +190,52 @@ describe("ComplianceScanner", () => {
     expect(report.grade).toBe("F");
   });
 
+  it("marks checks with applicable:false as n/a and excludes from scoring", async () => {
+    const passingPlugin = mockPlugin({ success: true, data: { findings: [] } });
+
+    const scanner = new ComplianceScanner();
+    scanner.registerPlugin("mock", passingPlugin, {});
+    scanner.loadDomains([
+      makeDomain({
+        checks: [
+          {
+            id: "T-001", name: "Applicable Check", description: "", severity: "high",
+            article: "Art. 1", evidenceType: "technical", scanType: "auto", scanMethod: "",
+          },
+          {
+            id: "T-002", name: "Not Applicable", description: "", severity: "critical",
+            article: "Art. 8", evidenceType: "technical", scanType: "auto", scanMethod: "",
+            applicable: false,
+          },
+        ],
+      }),
+    ]);
+    scanner.addBinding({ checkId: "T-001", plugin: "mock", action: "a", params: {} });
+
+    const report = await scanner.scan();
+    expect(report.summary.na).toBe(1);
+    expect(report.summary.passed).toBe(1);
+    expect(report.domains[0].checkResults[1].status).toBe("n/a");
+    expect(report.domains[0].score).toBe(100);
+  });
+
+  it("marks checks as n/a when plugin returns notApplicable", async () => {
+    const naPlugin = mockPlugin({
+      success: true,
+      data: { notApplicable: true, reason: "No child data processing" },
+    });
+
+    const scanner = new ComplianceScanner();
+    scanner.registerPlugin("mock", naPlugin, {});
+    scanner.loadDomains([makeDomain()]);
+    scanner.addBinding({ checkId: "T-001", plugin: "mock", action: "a", params: {} });
+
+    const report = await scanner.scan();
+    expect(report.summary.na).toBe(1);
+    expect(report.domains[0].checkResults[0].status).toBe("n/a");
+    expect(report.domains[0].checkResults[0].findings[0].message).toBe("No child data processing");
+  });
+
   it("handles partial findings (high but not critical)", async () => {
     const plugin = mockPlugin({
       success: true,

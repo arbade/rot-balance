@@ -506,9 +506,10 @@ Chapter 5: International Transfers (Art. 44-50) ██████████�
 
 ```
 check_score = status × severity_multiplier
-domain_score = weighted_avg(check_scores)
-total_score = Σ(domain_score × domain_weight)
+domain_score = weighted_avg(check_scores)        # N/A checks excluded
+total_score = Σ(domain_score × domain_weight)    # all-N/A domains excluded
 
+Status: Pass (1.0), Partial (0.6), Fail (0.0), N/A (excluded from scoring)
 Severity multipliers: Critical (1.5×), High (1.2×), Medium (1.0×)
 Grades: A (90-100), B (75-89), C (60-74), D (40-59), F (0-39)
 ```
@@ -791,7 +792,7 @@ git clone https://github.com/arbade/rot-balance.git
 cd rot-balance
 pnpm install
 pnpm run build      # build all 27 packages
-pnpm run test       # run 1012 tests
+pnpm run test       # run 1014 tests
 pnpm run typecheck  # TypeScript strict mode
 pnpm run lint       # Biome linter
 ```
@@ -856,7 +857,7 @@ rot-balance/
 | Packages | 27 |
 | TypeScript LOC | 43,920 |
 | Test LOC | 18,772 |
-| Tests | 1,012 |
+| Tests | 1,014 |
 | AI Adapters | 13 |
 | SaaS Plugins | 11 |
 | Plugin Actions | 131 |
