@@ -1,0 +1,54 @@
+domain: breach-notification
+name: "Breach Notification"
+weight: 0.08
+articles: ["Art. 33", "Art. 34"]
+
+checks:
+  - id: BN-001
+    name: "Breach Detection Capability"
+    description: "Is there a mechanism to detect data breaches (SIEM, monitoring, alerting)?"
+    severity: critical
+    article: "Art. 33"
+    evidence_type: technical
+    scan_type: hybrid
+    scan_method: "check AWS CloudTrail/CloudWatch alarms, GCP audit logs, Azure Monitor config"
+
+  - id: BN-002
+    name: "72-Hour Notification Process"
+    description: "Can the supervisory authority be notified within 72 hours of breach discovery?"
+    severity: critical
+    article: "Art. 33(1)"
+    evidence_type: process
+    scan_type: interview
+
+  - id: BN-003
+    name: "Breach Response Plan"
+    description: "Is there a documented incident response plan with roles and escalation?"
+    severity: critical
+    article: "Art. 33"
+    evidence_type: document
+    scan_type: interview
+
+  - id: BN-004
+    name: "Data Subject Notification"
+    description: "Is there a process to notify affected data subjects of high-risk breaches?"
+    severity: high
+    article: "Art. 34(1)"
+    evidence_type: process
+    scan_type: interview
+
+  - id: BN-005
+    name: "Breach Register"
+    description: "Is a register of all breaches maintained (including near-misses)?"
+    severity: high
+    article: "Art. 33(5)"
+    evidence_type: document
+    scan_type: interview
+
+  - id: BN-006
+    name: "Breach Simulation Testing"
+    description: "Are breach response procedures tested regularly (tabletop exercises, simulations)?"
+    severity: medium
+    article: "Art. 33"
+    evidence_type: process
+    scan_type: interview

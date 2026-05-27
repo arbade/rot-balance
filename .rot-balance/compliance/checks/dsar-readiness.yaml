@@ -1,0 +1,69 @@
+domain: dsar-readiness
+name: "DSAR Readiness"
+weight: 0.08
+articles: ["Art. 15", "Art. 16", "Art. 17", "Art. 20", "Art. 22"]
+
+checks:
+  - id: DS-001
+    name: "DSAR Process Documented"
+    description: "Is there a documented DSAR handling process?"
+    severity: critical
+    article: "Art. 15"
+    evidence_type: document
+    scan_type: interview
+
+  - id: DS-002
+    name: "Identity Verification"
+    description: "Is there a process to verify data subject identity before fulfilling requests?"
+    severity: high
+    article: "Art. 12(6)"
+    evidence_type: process
+    scan_type: interview
+
+  - id: DS-003
+    name: "30-Day Response SLA"
+    description: "Can DSARs be fulfilled within 30 days?"
+    severity: critical
+    article: "Art. 12(3)"
+    evidence_type: process
+    scan_type: interview
+
+  - id: DS-004
+    name: "Right to Access"
+    description: "Can all personal data for a subject be retrieved across all systems?"
+    severity: critical
+    article: "Art. 15"
+    evidence_type: technical
+    scan_type: interview
+
+  - id: DS-005
+    name: "Right to Erasure"
+    description: "Can personal data be deleted across all systems on request?"
+    severity: critical
+    article: "Art. 17"
+    evidence_type: technical
+    scan_type: interview
+
+  - id: DS-006
+    name: "Right to Portability"
+    description: "Can data be exported in a machine-readable format (JSON, CSV)?"
+    severity: high
+    article: "Art. 20"
+    evidence_type: technical
+    scan_type: interview
+
+  - id: DS-007
+    name: "Right to Rectification"
+    description: "Can data subjects correct inaccurate personal data?"
+    severity: high
+    article: "Art. 16"
+    evidence_type: technical
+    scan_type: interview
+
+  - id: DS-008
+    name: "Automated Decision Safeguards"
+    description: "Are safeguards in place for automated decision-making and profiling?"
+    severity: high
+    article: "Art. 22"
+    evidence_type: process
+    scan_type: interview

@@ -1,0 +1,70 @@
+domain: data-inventory
+name: "Data Inventory & Mapping"
+weight: 0.08
+articles: ["Art. 30"]
+
+checks:
+  - id: DI-001
+    name: "Processing Activities Register"
+    description: "Is there a documented register of all processing activities?"
+    severity: critical
+    article: "Art. 30(1)"
+    evidence_type: document
+    scan_type: interview
+
+  - id: DI-002
+    name: "Data Flow Mapping"
+    description: "Are data flows mapped showing collection, storage, processing, and deletion?"
+    severity: high
+    article: "Art. 30(1)(b)"
+    evidence_type: diagram
+    scan_type: interview
+
+  - id: DI-003
+    name: "Legal Basis Documentation"
+    description: "Is the legal basis for each processing activity documented?"
+    severity: critical
+    article: "Art. 6(1)"
+    evidence_type: document
+    scan_type: interview
+
+  - id: DI-004
+    name: "Third-Party Processor Inventory"
+    description: "Is there an up-to-date inventory of all third-party data processors?"
+    severity: high
+    article: "Art. 28(1)"
+    evidence_type: document
+    scan_type: hybrid
+    scan_method: "scan GitHub/GitLab org for third-party integrations in CI/CD configs"
+
+  - id: DI-005
+    name: "Data Categories Classification"
+    description: "Are personal data categories classified (special categories identified)?"
+    severity: high
+    article: "Art. 9"
+    evidence_type: document
+    scan_type: interview
+
+  - id: DI-006
+    name: "Data Subject Categories"
+    description: "Are categories of data subjects documented?"
+    severity: medium
+    article: "Art. 30(1)(c)"
+    evidence_type: document
+    scan_type: interview
+
+  - id: DI-007
+    name: "Cross-Reference to Retention"
+    description: "Does the register link to retention schedules?"
+    severity: medium
+    article: "Art. 30(1)(f)"
+    evidence_type: document
+    scan_type: interview
+
+  - id: DI-008
+    name: "Regular Review Process"
+    description: "Is the register reviewed and updated at least annually?"
+    severity: medium
+    article: "Art. 30"
+    evidence_type: process
+    scan_type: interview

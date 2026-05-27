@@ -1,0 +1,101 @@
+domain: processor-management
+name: "Processor & Controller Obligations"
+weight: 0.08
+articles: ["Art. 24", "Art. 25", "Art. 26", "Art. 27", "Art. 28", "Art. 29"]
+
+checks:
+  - id: PM-001
+    name: "Data Processing Agreement"
+    description: "Is there a signed DPA with every third-party processor covering all Art. 28(3) requirements?"
+    severity: critical
+    article: "Art. 28(3)"
+    evidence_type: document
+    scan_type: interview
+
+  - id: PM-002
+    name: "Processor Instruction Compliance"
+    description: "Do DPAs require processors to process data only on documented instructions from the controller?"
+    severity: critical
+    article: "Art. 28(3)(a)"
+    evidence_type: document
+    scan_type: interview
+
+  - id: PM-003
+    name: "Processor Confidentiality"
+    description: "Are processor personnel committed to confidentiality or under statutory obligation?"
+    severity: high
+    article: "Art. 28(3)(b)"
+    evidence_type: document
+    scan_type: interview
+
+  - id: PM-004
+    name: "Processor Security Measures"
+    description: "Do DPAs require processors to implement Art. 32 security measures?"
+    severity: high
+    article: "Art. 28(3)(c)"
+    evidence_type: document
+    scan_type: interview
+
+  - id: PM-005
+    name: "Sub-Processor Authorization"
+    description: "Is prior written authorization required before processors engage sub-processors?"
+    severity: critical
+    article: "Art. 28(2)"
+    evidence_type: document
+    scan_type: interview
+
+  - id: PM-006
+    name: "Processor DSAR Support"
+    description: "Do DPAs require processors to assist with data subject requests?"
+    severity: high
+    article: "Art. 28(3)(e)"
+    evidence_type: document
+    scan_type: interview
+
+  - id: PM-007
+    name: "Processor Audit Rights"
+    description: "Does the controller have the right to audit processors and sub-processors?"
+    severity: high
+    article: "Art. 28(3)(h)"
+    evidence_type: document
+    scan_type: interview
+
+  - id: PM-008
+    name: "Data Return and Deletion"
+    description: "Do DPAs require processors to return or delete all data after service ends?"
+    severity: high
+    article: "Art. 28(3)(g)"
+    evidence_type: document
+    scan_type: interview
+
+  - id: PM-009
+    name: "Joint Controller Agreement"
+    description: "Where joint controllers exist, is the arrangement and respective responsibilities documented?"
+    severity: high
+    article: "Art. 26(1)"
+    evidence_type: document
+    scan_type: interview
+
+  - id: PM-010
+    name: "EU Representative Appointed"
+    description: "If the controller is not established in the EU, is a representative designated in writing?"
+    severity: high
+    article: "Art. 27(1)"
+    evidence_type: document
+    scan_type: interview
+
+  - id: PM-011
+    name: "Controller Accountability Measures"
+    description: "Can the controller demonstrate compliance with GDPR through policies, records, and audits?"
+    severity: critical
+    article: "Art. 24(1)"
+    evidence_type: document
+    scan_type: interview
+
+  - id: PM-012
+    name: "Processor Breach Notification"
+    description: "Do DPAs require processors to notify the controller without undue delay upon discovering a breach?"
+    severity: critical
+    article: "Art. 28(3)(f), Art. 33(2)"
+    evidence_type: document
+    scan_type: interview

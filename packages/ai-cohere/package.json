@@ -1,0 +1,46 @@
+{
+  "name": "@rot-balance/ai-cohere",
+  "version": "0.1.0",
+  "description": "Cohere adapter for rot-balance AI engine",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "cohere-ai": "^7.15.0",
+    "@rot-balance/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.0",
+    "vitest": "^2.1.0",
+    "zod": "^3.24.0"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/arbade/rot-balance.git",
+    "directory": "packages/ai-cohere"
+  },
+  "homepage": "https://github.com/arbade/rot-balance#readme",
+  "bugs": "https://github.com/arbade/rot-balance/issues",
+  "author": "Arda Bade <ardabthn@gmail.com>",
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

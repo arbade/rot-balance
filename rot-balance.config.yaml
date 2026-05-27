@@ -1,0 +1,13 @@
+version: "1"
+ai:
+  engine: anthropic
+  model: claude-sonnet-4-20250514
+plugins:
+  github:
+    credentials:
+      token: $GITHUB_TOKEN
+policy:
+  maxSteps: 20
+  requireApproval: true
+  allowedPlugins:
+    - github

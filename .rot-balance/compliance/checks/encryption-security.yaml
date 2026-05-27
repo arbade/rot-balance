@@ -1,0 +1,85 @@
+domain: encryption-security
+name: "Encryption & Technical Security"
+weight: 0.06
+articles: ["Art. 32"]
+
+checks:
+  - id: ES-001
+    name: "Encryption at Rest"
+    description: "Is personal data encrypted at rest in all storage systems?"
+    severity: critical
+    article: "Art. 32(1)(a)"
+    evidence_type: technical
+    scan_type: auto
+    scan_method: "check S3 default encryption, RDS encryption, EBS encryption, GCS encryption"
+
+  - id: ES-002
+    name: "Encryption in Transit"
+    description: "Is personal data encrypted in transit (TLS 1.2+ minimum)?"
+    severity: critical
+    article: "Art. 32(1)(a)"
+    evidence_type: technical
+    scan_type: auto
+    scan_method: "check ALB/CloudFront TLS policy, API Gateway TLS version, certificate expiry"
+
+  - id: ES-003
+    name: "Key Management"
+    description: "Is there a documented key management policy and rotation schedule?"
+    severity: critical
+    article: "Art. 32(1)"
+    evidence_type: document
+    scan_type: auto
+    scan_method: "check KMS key policies, key rotation status, key age via AWS/GCP/Azure APIs"
+
+  - id: ES-004
+    name: "Access Control"
+    description: "Is access to personal data restricted by role-based access control?"
+    severity: critical
+    article: "Art. 32(1)(b)"
+    evidence_type: technical
+    scan_type: auto
+    scan_method: "check IAM policies for least-privilege, overly permissive policies (*/*)"
+
+  - id: ES-005
+    name: "Key Rotation Frequency"
+    description: "Are encryption keys rotated at least every 90 days?"
+    severity: high
+    article: "Art. 32(1)(d)"
+    evidence_type: technical
+    scan_type: auto
+    scan_method: "check KMS automatic rotation status and IAM access key age"
+
+  - id: ES-006
+    name: "Audit Logging"
+    description: "Are access and modification events for personal data logged?"
+    severity: high
+    article: "Art. 32(1)(d)"
+    evidence_type: technical
+    scan_type: auto
+    scan_method: "check CloudTrail enabled in all regions, S3 access logging, RDS audit logs"
+
+  - id: ES-007
+    name: "Vulnerability Scanning"
+    description: "Is regular vulnerability scanning and penetration testing conducted?"
+    severity: high
+    article: "Art. 32(1)(d)"
+    evidence_type: document
+    scan_type: hybrid
+    scan_method: "check AWS Inspector, GuardDuty, SecurityHub status"
+
+  - id: ES-008
+    name: "Pseudonymisation"
+    description: "Is pseudonymisation applied to personal data where feasible?"
+    severity: medium
+    article: "Art. 32(1)(a)"
+    evidence_type: technical
+    scan_type: interview
+
+  - id: ES-009
+    name: "Resilience and Recovery"
+    description: "Is there ability to restore availability and access to personal data in case of incident?"
+    severity: high
+    article: "Art. 32(1)(c)"
+    evidence_type: technical
+    scan_type: auto
+    scan_method: "check backup existence, RDS Multi-AZ, S3 versioning, disaster recovery config"

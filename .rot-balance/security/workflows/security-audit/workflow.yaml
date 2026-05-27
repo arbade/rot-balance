@@ -1,0 +1,75 @@
+name: security-audit
+description: "Full security posture audit — credential age, encryption, IAM, access control, logging"
+version: "1"
+module: security
+
+agents:
+  primary: crypto-auditor
+  support: key-guardian
+
+config_source: "{project-root}/.rot-balance/core/config.yaml"
+output_folder: "{config_source}:output_folder"
+
+phases:
+  - id: scope
+    name: "Audit Scope"
+    description: "Define scope of security audit"
+    agent: crypto-auditor
+    gate: approval
+    instructions: |
+      1. Load config to get cloud providers
+      2. Ask user which domains to audit:
+         - Encryption at Rest
+         - Encryption in Transit
+         - Key Management
+         - Secret Storage
+         - Access Control
+         - Audit Logging
+      3. Confirm scope
+
+  - id: discovery
+    name: "Security Discovery"
+    description: "Scan infrastructure for security-relevant resources"
+    agent: crypto-auditor
+    gate: auto
+    instructions: |
+      For each provider in scope:
+      1. Discover KMS keys and rotation status
+      2. Check TLS certificates and expiration
+      3. Find unencrypted storage
+      4. Inventory secret storage mechanisms
+      5. Review IAM policies
+      6. Check audit logging configuration
+
+  - id: assessment
+    name: "Security Assessment"
+    description: "Evaluate findings against security baselines"
+    agent: crypto-auditor
+    gate: auto
+    instructions: |
+      Score each domain (0-100):
+      - Encryption at Rest: AES-256 minimum, KMS-managed preferred
+      - Encryption in Transit: TLS 1.2+ required
+      - Key Management: rotation < 90d symmetric, < 365d asymmetric
+      - Secret Storage: vault-based, no hardcoded secrets
+      - Access Control: RBAC, MFA, least-privilege
+      - Audit Logging: enabled, tamper-protected, > 1 year retention
+
+  - id: reporting
+    name: "Audit Report"
+    description: "Generate security audit report with remediation priorities"
+    agent: crypto-auditor
+    gate: auto
+    output:
+      - format: markdown
+        filename: "security-audit-{date}.md"
+    instructions: |
+      Generate structured report:
+      1. Overall security score and grade
+      2. Domain score table
+      3. Critical findings (immediate action)
+      4. High findings (30-day remediation)
+      5. Remediation roadmap
+      Save to {output_folder}/security-audit-{date}.md
+
+onError: halt

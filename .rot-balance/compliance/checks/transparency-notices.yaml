@@ -1,0 +1,147 @@
+domain: transparency-notices
+name: "Transparency & Privacy Notices"
+weight: 0.09
+articles: ["Art. 12", "Art. 13", "Art. 14"]
+
+checks:
+  - id: TN-001
+    name: "Privacy Notice Exists"
+    description: "Is there a published privacy notice/policy accessible to all data subjects?"
+    severity: critical
+    article: "Art. 12(1)"
+    evidence_type: document
+    scan_type: auto
+    scan_method: "crawl target URL, check for /privacy, /privacy-policy, /datenschutz paths"
+
+  - id: TN-002
+    name: "Controller Identity Disclosed"
+    description: "Does the privacy notice identify the controller, contact details, and representative (if applicable)?"
+    severity: critical
+    article: "Art. 13(1)(a)"
+    evidence_type: document
+    scan_type: auto
+    scan_method: "parse privacy notice for company name, address, email, phone patterns"
+
+  - id: TN-003
+    name: "DPO Contact in Notice"
+    description: "Are the DPO's contact details included in the privacy notice?"
+    severity: high
+    article: "Art. 13(1)(b)"
+    evidence_type: document
+    scan_type: auto
+    scan_method: "parse privacy notice for DPO/data protection officer mention + contact"
+
+  - id: TN-004
+    name: "Processing Purposes Stated"
+    description: "Are all processing purposes and corresponding legal bases clearly stated?"
+    severity: critical
+    article: "Art. 13(1)(c)"
+    evidence_type: document
+    scan_type: hybrid
+    scan_method: "parse for purpose/legal basis sections; AI evaluates completeness"
+
+  - id: TN-005
+    name: "Legitimate Interest Disclosed"
+    description: "Where legitimate interest is the legal basis, is the specific interest described?"
+    severity: high
+    article: "Art. 13(1)(d)"
+    evidence_type: document
+    scan_type: hybrid
+    scan_method: "parse for legitimate interest mentions; AI evaluates specificity"
+
+  - id: TN-006
+    name: "Recipients Disclosed"
+    description: "Are recipients or categories of recipients of personal data listed?"
+    severity: high
+    article: "Art. 13(1)(e)"
+    evidence_type: document
+    scan_type: auto
+    scan_method: "parse privacy notice for third-party/recipient/sharing sections"
+
+  - id: TN-007
+    name: "International Transfer Disclosure"
+    description: "Are international transfers disclosed with details of safeguards (SCCs, adequacy decisions)?"
+    severity: high
+    article: "Art. 13(1)(f)"
+    evidence_type: document
+    scan_type: auto
+    scan_method: "parse for transfer/international/third country/SCC/adequacy keywords"
+
+  - id: TN-008
+    name: "Retention Periods Stated"
+    description: "Are data retention periods or the criteria for determining them specified?"
+    severity: high
+    article: "Art. 13(2)(a)"
+    evidence_type: document
+    scan_type: auto
+    scan_method: "parse for retention/storage period/how long/delete keywords"
+
+  - id: TN-009
+    name: "Data Subject Rights Listed"
+    description: "Are all data subject rights listed (access, rectification, erasure, restriction, portability, objection)?"
+    severity: critical
+    article: "Art. 13(2)(b)"
+    evidence_type: document
+    scan_type: auto
+    scan_method: "parse for each right keyword: access, rectify, erase, restrict, port, object"
+
+  - id: TN-010
+    name: "Right to Withdraw Consent"
+    description: "Is the right to withdraw consent clearly stated where consent is the legal basis?"
+    severity: high
+    article: "Art. 13(2)(c)"
+    evidence_type: document
+    scan_type: auto
+    scan_method: "parse for withdraw consent/revoke consent keywords"
+
+  - id: TN-011
+    name: "Right to Complain"
+    description: "Is the right to lodge a complaint with a supervisory authority stated?"
+    severity: high
+    article: "Art. 13(2)(d)"
+    evidence_type: document
+    scan_type: auto
+    scan_method: "parse for complaint/supervisory authority/data protection authority keywords"
+
+  - id: TN-012
+    name: "Automated Decision-Making Disclosure"
+    description: "Is automated decision-making/profiling disclosed with meaningful information about the logic and consequences?"
+    severity: high
+    article: "Art. 13(2)(f)"
+    evidence_type: document
+    scan_type: hybrid
+    scan_method: "parse for automated/profiling keywords; AI evaluates logic explanation quality"
+
+  - id: TN-013
+    name: "Indirect Collection Notice"
+    description: "When data is not collected directly from the subject, is the data source and categories disclosed (Art. 14)?"
+    severity: high
+    article: "Art. 14(2)(f)"
+    evidence_type: document
+    scan_type: hybrid
+    scan_method: "parse for source/obtained from/categories; AI evaluates Art. 14 completeness"
+
+  - id: TN-014
+    name: "Plain Language Requirement"
+    description: "Is the privacy notice written in concise, transparent, intelligible language?"
+    severity: high
+    article: "Art. 12(1)"
+    evidence_type: document
+    scan_type: auto
+    scan_method: "readability score (Flesch-Kincaid), sentence length analysis, jargon detection"
+
+  - id: TN-015
+    name: "Timing of Notice"
+    description: "Is the privacy notice provided at the time of data collection (or within one month for indirect collection)?"
+    severity: critical
+    article: "Art. 13(1), Art. 14(3)"
+    evidence_type: process
+    scan_type: interview
+
+  - id: TN-016
+    name: "Purpose Change Notification"
+    description: "Are data subjects informed before data is used for a new, incompatible purpose?"
+    severity: high
+    article: "Art. 13(3)"
+    evidence_type: process
+    scan_type: interview

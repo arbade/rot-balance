@@ -1,0 +1,85 @@
+domain: dpia-process
+name: "Data Protection Impact Assessment"
+weight: 0.08
+articles: ["Art. 35", "Art. 36"]
+
+checks:
+  - id: IA-001
+    name: "DPIA Trigger Criteria Defined"
+    description: "Are criteria documented for when a DPIA is required (automated profiling, large-scale special category, systematic monitoring)?"
+    severity: critical
+    article: "Art. 35(3)"
+    evidence_type: document
+    scan_type: interview
+
+  - id: IA-002
+    name: "DPIA Process Documented"
+    description: "Is there a documented DPIA methodology with defined steps and templates?"
+    severity: critical
+    article: "Art. 35(7)"
+    evidence_type: document
+    scan_type: interview
+
+  - id: IA-003
+    name: "Systematic Processing Description"
+    description: "Does each DPIA include a systematic description of processing operations and purposes?"
+    severity: high
+    article: "Art. 35(7)(a)"
+    evidence_type: document
+    scan_type: interview
+
+  - id: IA-004
+    name: "Necessity and Proportionality Assessment"
+    description: "Does each DPIA assess the necessity and proportionality of processing in relation to its purposes?"
+    severity: high
+    article: "Art. 35(7)(b)"
+    evidence_type: document
+    scan_type: interview
+
+  - id: IA-005
+    name: "Risk Assessment to Data Subjects"
+    description: "Does each DPIA assess risks to the rights and freedoms of data subjects?"
+    severity: critical
+    article: "Art. 35(7)(c)"
+    evidence_type: document
+    scan_type: interview
+
+  - id: IA-006
+    name: "Mitigation Measures Documented"
+    description: "Does each DPIA document safeguards, security measures, and mechanisms to mitigate risks?"
+    severity: critical
+    article: "Art. 35(7)(d)"
+    evidence_type: document
+    scan_type: interview
+
+  - id: IA-007
+    name: "DPO Consulted"
+    description: "Is the DPO consulted during each DPIA?"
+    severity: high
+    article: "Art. 35(2)"
+    evidence_type: process
+    scan_type: interview
+
+  - id: IA-008
+    name: "Data Subject Views Sought"
+    description: "Are data subject views sought where appropriate during the DPIA?"
+    severity: medium
+    article: "Art. 35(9)"
+    evidence_type: process
+    scan_type: interview
+
+  - id: IA-009
+    name: "DPIA Review on Risk Change"
+    description: "Are DPIAs reviewed when there is a change in the risk posed by processing operations?"
+    severity: high
+    article: "Art. 35(11)"
+    evidence_type: process
+    scan_type: interview
+
+  - id: IA-010
+    name: "Prior Consultation Process"
+    description: "Is there a process to consult the supervisory authority when DPIA indicates high residual risk?"
+    severity: high
+    article: "Art. 36(1)"
+    evidence_type: process
+    scan_type: interview

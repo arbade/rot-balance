@@ -1,0 +1,46 @@
+domain: dpo-designation
+name: "DPO Designation"
+weight: 0.06
+articles: ["Art. 37", "Art. 38", "Art. 39"]
+
+checks:
+  - id: DP-001
+    name: "DPO Appointed"
+    description: "Is a DPO appointed if processing requires one (public authority, large-scale monitoring, special categories)?"
+    severity: critical
+    article: "Art. 37(1)"
+    evidence_type: document
+    scan_type: interview
+
+  - id: DP-002
+    name: "DPO Independence"
+    description: "Does the DPO operate independently without conflicts of interest?"
+    severity: high
+    article: "Art. 38(3)"
+    evidence_type: process
+    scan_type: interview
+
+  - id: DP-003
+    name: "DPO Contact Published"
+    description: "Is the DPO's contact information publicly available and communicated to the supervisory authority?"
+    severity: high
+    article: "Art. 37(7)"
+    evidence_type: document
+    scan_type: auto
+    scan_method: "crawl privacy notice and contact page for DPO email/phone"
+
+  - id: DP-004
+    name: "DPO Involvement in DPIA"
+    description: "Is the DPO involved in all data protection impact assessments?"
+    severity: high
+    article: "Art. 35(2)"
+    evidence_type: process
+    scan_type: interview
+
+  - id: DP-005
+    name: "DPO Training and Resources"
+    description: "Does the DPO have adequate resources, training, and direct access to senior management?"
+    severity: medium
+    article: "Art. 38(2)"
+    evidence_type: document
+    scan_type: interview

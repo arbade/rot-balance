@@ -1,0 +1,263 @@
+# ============================================================================
+# Incident Response Workflow
+# ============================================================================
+#
+# Automates the initial response to a production incident. Creates a Jira
+# incident ticket, sends an urgent Slack alert to the on-call channel,
+# scales up the affected Kubernetes deployment for additional capacity,
+# and creates a GitHub issue for long-term engineering tracking.
+#
+# Prerequisites:
+#   - JIRA_PROJECT_KEY env var (e.g. "OPS")
+#   - SLACK_ONCALL_CHANNEL env var (e.g. "#incidents")
+#   - KUBE_NAMESPACE and KUBE_DEPLOYMENT env vars for the affected service
+#   - GITHUB_REPO env var (owner/repo)
+#   - INCIDENT_TITLE and INCIDENT_DESCRIPTION env vars populated by the
+#     alerting system (e.g. PagerDuty, Datadog webhook)
+#   - INCIDENT_SEVERITY env var (P1 | P2 | P3)
+#
+# Rollback behavior:
+#   On failure the workflow rolls back — the scaled deployment returns
+#   to its original replica count, and created tickets are closed with
+#   an automated-rollback note.
+# ============================================================================
+
+name: incident-response
+description: >
+  Automated incident response: create Jira ticket, alert Slack on-call
+  channel, scale up Kubernetes deployment, and create GitHub tracking issue.
+version: "1.0.0"
+onError: rollback
+
+steps:
+  # ------------------------------------------------------------------
+  # Step 1 — Create the Jira incident ticket
+  # ------------------------------------------------------------------
+  - sequence: 1
+    plugin: jira
+    action: create-issue
+    name: create-jira-incident
+    parameters:
+      projectKey:
+        type: env
+        value: JIRA_PROJECT_KEY
+      issueType:
+        type: literal
+        value: Bug
+      summary:
+        type: env
+        value: INCIDENT_TITLE
+      description:
+        type: env
+        value: INCIDENT_DESCRIPTION
+      priority:
+        type: env
+        value: INCIDENT_SEVERITY
+      labels:
+        type: literal
+        value: "incident,automated"
+
+  # ------------------------------------------------------------------
+  # Step 2 — Transition the Jira ticket to "In Progress"
+  # ------------------------------------------------------------------
+  - sequence: 2
+    plugin: jira
+    action: transition-issue
+    name: move-jira-to-in-progress
+    dependsOn:
+      - 1
+    parameters:
+      issueKey:
+        type: reference
+        stepSequence: 1
+        field: issueKey
+      transitionName:
+        type: literal
+        value: In Progress
+
+  # ------------------------------------------------------------------
+  # Step 3 — Send urgent Slack alert with incident details
+  # ------------------------------------------------------------------
+  - sequence: 3
+    plugin: slack
+    action: send-message
+    name: send-slack-alert
+    dependsOn:
+      - 1
+    parameters:
+      channel:
+        type: env
+        value: SLACK_ONCALL_CHANNEL
+      text:
+        type: literal
+        value: >
+          :rotating_light: *Production Incident Declared*
+
+          *Severity:* {{ env.INCIDENT_SEVERITY }}
+          *Title:* {{ env.INCIDENT_TITLE }}
+          *Jira:* {{ steps.1.issueKey }}
+
+          {{ env.INCIDENT_DESCRIPTION }}
+
+          Automated response is in progress — scaling up affected
+          services and creating tracking issues.
+
+  # ------------------------------------------------------------------
+  # Step 4 — Add a reaction to the alert message for visibility
+  # ------------------------------------------------------------------
+  - sequence: 4
+    plugin: slack
+    action: add-reaction
+    name: flag-slack-alert
+    dependsOn:
+      - 3
+    parameters:
+      channel:
+        type: env
+        value: SLACK_ONCALL_CHANNEL
+      timestamp:
+        type: reference
+        stepSequence: 3
+        field: messageTimestamp
+      reaction:
+        type: literal
+        value: "fire"
+
+  # ------------------------------------------------------------------
+  # Step 5 — Get current deployment state (for rollback baseline)
+  # ------------------------------------------------------------------
+  - sequence: 5
+    plugin: kubernetes
+    action: get-deployment
+    name: get-current-deployment
+    parameters:
+      namespace:
+        type: env
+        value: KUBE_NAMESPACE
+      deploymentName:
+        type: env
+        value: KUBE_DEPLOYMENT
+
+  # ------------------------------------------------------------------
+  # Step 6 — Scale up the deployment to handle increased load
+  # ------------------------------------------------------------------
+  - sequence: 6
+    plugin: kubernetes
+    action: scale-deployment
+    name: scale-up-deployment
+    dependsOn:
+      - 5
+    parameters:
+      namespace:
+        type: env
+        value: KUBE_NAMESPACE
+      deploymentName:
+        type: env
+        value: KUBE_DEPLOYMENT
+      replicas:
+        type: literal
+        value: "6"
+
+  # ------------------------------------------------------------------
+  # Step 7 — Verify rollout status after scaling
+  # ------------------------------------------------------------------
+  - sequence: 7
+    plugin: kubernetes
+    action: rollout-status
+    name: verify-scale-up
+    dependsOn:
+      - 6
+    parameters:
+      namespace:
+        type: env
+        value: KUBE_NAMESPACE
+      deploymentName:
+        type: env
+        value: KUBE_DEPLOYMENT
+
+  # ------------------------------------------------------------------
+  # Step 8 — Create a GitHub issue for engineering tracking
+  # ------------------------------------------------------------------
+  - sequence: 8
+    plugin: github
+    action: create-issue
+    name: create-github-tracking-issue
+    dependsOn:
+      - 1
+    parameters:
+      repo:
+        type: env
+        value: GITHUB_REPO
+      title:
+        type: env
+        value: INCIDENT_TITLE
+      body:
+        type: literal
+        value: >
+          ## Incident Report
+
+          **Severity:** {{ env.INCIDENT_SEVERITY }}
+          **Jira Ticket:** {{ steps.1.issueKey }}
+
+          ### Description
+
+          {{ env.INCIDENT_DESCRIPTION }}
+
+          ### Automated Actions Taken
+
+          - Jira incident ticket created and moved to In Progress
+          - Slack on-call channel alerted
+          - Kubernetes deployment scaled up for additional capacity
+
+          ### Next Steps
+
+          - [ ] Identify root cause
+          - [ ] Implement fix
+          - [ ] Write post-mortem
+          - [ ] Scale deployment back to normal
+
+  # ------------------------------------------------------------------
+  # Step 9 — Label the GitHub issue
+  # ------------------------------------------------------------------
+  - sequence: 9
+    plugin: github
+    action: add-label
+    name: label-github-issue
+    dependsOn:
+      - 8
+    parameters:
+      repo:
+        type: env
+        value: GITHUB_REPO
+      issueNumber:
+        type: reference
+        stepSequence: 8
+        field: issueNumber
+      label:
+        type: literal
+        value: "incident"
+
+  # ------------------------------------------------------------------
+  # Step 10 — Update Slack thread with links to all created tickets
+  # ------------------------------------------------------------------
+  - sequence: 10
+    plugin: slack
+    action: send-message
+    name: post-tracking-links
+    dependsOn:
+      - 8
+      - 7
+    parameters:
+      channel:
+        type: env
+        value: SLACK_ONCALL_CHANNEL
+      text:
+        type: literal
+        value: >
+          :clipboard: *Incident Tracking Links*
+
+          *Jira:* {{ steps.1.issueUrl }}
+          *GitHub:* {{ steps.8.issueUrl }}
+
+          Deployment has been scaled up to 6 replicas.
+          All automated response steps completed successfully.

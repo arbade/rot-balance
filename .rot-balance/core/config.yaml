@@ -1,0 +1,9 @@
+user_name: arda
+org_name: "rot-balance"
+communication_language: english
+document_output_language: english
+output_folder: "{project-root}/reports"
+cloud_providers:
+  - aws
+  - gcp
+  - azure

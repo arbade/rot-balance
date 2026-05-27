@@ -1,0 +1,87 @@
+domain: privacy-by-design
+name: "Data Protection by Design & Default"
+weight: 0.07
+articles: ["Art. 5", "Art. 25"]
+
+checks:
+  - id: PD-001
+    name: "Purpose Limitation Enforced"
+    description: "Is personal data collected for specified, explicit, and legitimate purposes only — with controls preventing incompatible reuse?"
+    severity: critical
+    article: "Art. 5(1)(b)"
+    evidence_type: process
+    scan_type: interview
+
+  - id: PD-002
+    name: "Data Minimisation"
+    description: "Is data collection limited to what is adequate, relevant, and necessary for stated purposes?"
+    severity: critical
+    article: "Art. 5(1)(c)"
+    evidence_type: process
+    scan_type: interview
+
+  - id: PD-003
+    name: "Accuracy Controls"
+    description: "Are processes in place to keep personal data accurate and up-to-date, with inaccurate data erased or rectified without delay?"
+    severity: high
+    article: "Art. 5(1)(d)"
+    evidence_type: process
+    scan_type: interview
+
+  - id: PD-004
+    name: "Default Data Minimisation"
+    description: "Are default settings configured to process only the minimum personal data necessary for each purpose?"
+    severity: critical
+    article: "Art. 25(2)"
+    evidence_type: technical
+    scan_type: interview
+
+  - id: PD-005
+    name: "Default Access Restriction"
+    description: "Is personal data not accessible to an indefinite number of persons by default — requiring explicit intervention to share?"
+    severity: high
+    article: "Art. 25(2)"
+    evidence_type: technical
+    scan_type: hybrid
+    scan_method: "check cloud storage bucket ACLs (S3, GCS, Azure Blob) for public access"
+
+  - id: PD-006
+    name: "Privacy in Development Lifecycle"
+    description: "Are data protection requirements integrated into product/service design from the earliest stage of development?"
+    severity: high
+    article: "Art. 25(1)"
+    evidence_type: process
+    scan_type: interview
+
+  - id: PD-007
+    name: "Lawfulness and Fairness"
+    description: "Is all processing lawful (has a valid Art. 6 basis) and fair (no unexpected or detrimental processing)?"
+    severity: critical
+    article: "Art. 5(1)(a)"
+    evidence_type: document
+    scan_type: interview
+
+  - id: PD-008
+    name: "Accountability Documentation"
+    description: "Can the controller demonstrate compliance with all Art. 5 principles through documented evidence?"
+    severity: critical
+    article: "Art. 5(2)"
+    evidence_type: document
+    scan_type: interview
+
+  - id: PD-009
+    name: "Special Category Safeguards"
+    description: "Are additional safeguards in place for processing special category data (Art. 9(2) conditions documented)?"
+    severity: critical
+    article: "Art. 9(2)"
+    evidence_type: document
+    scan_type: interview
+
+  - id: PD-010
+    name: "Cookie and Tracking Consent"
+    description: "Is explicit opt-in consent obtained for non-essential cookies and tracking technologies?"
+    severity: high
+    article: "Art. 7(1), ePrivacy Directive Art. 5(3)"
+    evidence_type: technical
+    scan_type: auto
+    scan_method: "crawl target URL, detect cookie banner, check for pre-consent cookie drops"

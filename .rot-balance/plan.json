@@ -1,0 +1,31 @@
+{
+  "id": "say-hello-2026-05-26",
+  "name": "Say Hello Workflow",
+  "version": "1",
+  "steps": [
+    {
+      "sequence": 1,
+      "plugin": "github",
+      "action": "create-issue",
+      "parameters": {
+        "owner": {
+          "type": "literal",
+          "value": "arbade"
+        },
+        "repo": {
+          "type": "literal",
+          "value": "rot-balance"
+        },
+        "title": {
+          "type": "literal",
+          "value": "Hello from rot-balance!"
+        },
+        "body": {
+          "type": "literal",
+          "value": "This issue was created by an automated rot-balance workflow to say hello and demonstrate plugin orchestration."
+        }
+      }
+    }
+  ],
+  "onError": "rollback"
+}

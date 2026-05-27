@@ -1,0 +1,81 @@
+name: rotate-keys
+description: "Discover stale credentials across cloud providers and execute zero-downtime key rotation"
+version: "1"
+module: security
+
+agents:
+  primary: key-guardian
+
+config_source: "{project-root}/.rot-balance/core/config.yaml"
+
+phases:
+  - id: discovery
+    name: "Credential Discovery"
+    description: "Scan all configured cloud providers for credentials and their age"
+    agent: key-guardian
+    gate: auto
+    instructions: |
+      1. Load config to determine which cloud providers are configured
+      2. For each provider, discover:
+         - IAM users/service accounts and their access keys
+         - Key creation date and last used date
+         - Key status (active/inactive)
+         - Attached permissions
+      3. Classify by age:
+         - Fresh: < 90 days
+         - Stale: 90-180 days (HIGH risk)
+         - Critical: > 180 days (CRITICAL risk)
+         - Never used: any age (flag for removal)
+      4. Present credential inventory table
+
+  - id: planning
+    name: "Rotation Planning"
+    description: "Design rotation plan with zero-downtime strategy"
+    agent: key-guardian
+    gate: approval
+    instructions: |
+      For each credential to rotate:
+      1. Identify dependent systems (K8s secrets, CI/CD, vaults, applications)
+      2. Design rotation sequence:
+         a. Create new credential
+         b. Propagate to all dependents
+         c. Health check
+         d. Deactivate old credential
+         e. Grace period
+         f. Delete old credential
+      3. Identify risks and rollback strategy
+      4. Present rotation plan for user approval
+
+  - id: execution
+    name: "Execute Rotation"
+    description: "Execute the approved rotation plan step by step"
+    agent: key-guardian
+    gate: approval
+    instructions: |
+      Execute each rotation step:
+      1. Create new credential (provider API)
+      2. Store in secret manager
+      3. Propagate to dependent systems
+      4. Verify health of dependent services
+      5. Deactivate old credential
+      6. Report success/failure for each rotation
+
+      If any step fails:
+      - Stop rotation for that credential
+      - Report which step failed
+      - Provide rollback instructions
+
+  - id: reporting
+    name: "Rotation Report"
+    description: "Generate summary of rotation results"
+    agent: key-guardian
+    gate: auto
+    instructions: |
+      Generate rotation summary:
+      - Total credentials discovered
+      - Rotated successfully
+      - Failed (with reason)
+      - Remaining stale credentials
+      - Next rotation date recommendation
+
+onError: rollback

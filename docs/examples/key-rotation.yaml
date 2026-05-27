@@ -1,0 +1,233 @@
+# ============================================================================
+# AWS IAM Key Rotation Workflow
+# ============================================================================
+#
+# Rotates AWS IAM access keys for a service account, then propagates
+# the new credentials to GitHub Actions secrets and Kubernetes secrets.
+# Finally restarts the affected deployment and notifies the team on Slack.
+#
+# Prerequisites:
+#   - AWS_ACCOUNT_ID, AWS_REGION env vars set
+#   - IAM_USERNAME env var with the target service account name
+#   - GitHub repo configured in GITHUB_REPO (owner/repo format)
+#   - Kubernetes cluster context and KUBE_NAMESPACE env var set
+#   - SLACK_CHANNEL env var for the ops notification channel
+#
+# Rollback behavior:
+#   On failure the workflow rolls back in reverse order — the old key
+#   is reactivated, secrets are restored, and the team is notified of
+#   the failure so manual remediation can begin.
+# ============================================================================
+
+name: aws-iam-key-rotation
+description: >
+  Rotate AWS IAM access keys for a service account, propagate new
+  credentials to GitHub Actions and Kubernetes, restart the deployment,
+  and notify the team on Slack.
+version: "1.0.0"
+onError: rollback
+
+steps:
+  # ------------------------------------------------------------------
+  # Step 1 — List current access keys so we know what to deactivate
+  # ------------------------------------------------------------------
+  - sequence: 1
+    plugin: aws
+    action: list-access-keys
+    name: list-existing-keys
+    parameters:
+      username:
+        type: env
+        value: IAM_USERNAME
+
+  # ------------------------------------------------------------------
+  # Step 2 — Create a fresh access key pair
+  # ------------------------------------------------------------------
+  - sequence: 2
+    plugin: aws
+    action: create-access-key
+    name: create-new-key
+    parameters:
+      username:
+        type: env
+        value: IAM_USERNAME
+
+  # ------------------------------------------------------------------
+  # Step 3 — Store the new key in AWS Secrets Manager as a backup
+  # ------------------------------------------------------------------
+  - sequence: 3
+    plugin: aws
+    action: store-secret
+    name: backup-key-to-secrets-manager
+    dependsOn:
+      - 2
+    parameters:
+      secretName:
+        type: literal
+        value: "service-account/iam-access-key"
+      secretValue:
+        type: reference
+        stepSequence: 2
+        field: accessKeyId
+      region:
+        type: env
+        value: AWS_REGION
+
+  # ------------------------------------------------------------------
+  # Step 4 — Update GitHub Actions with the new Access Key ID
+  # ------------------------------------------------------------------
+  - sequence: 4
+    plugin: github
+    action: update-secret
+    name: update-github-access-key-id
+    dependsOn:
+      - 2
+    parameters:
+      repo:
+        type: env
+        value: GITHUB_REPO
+      secretName:
+        type: literal
+        value: AWS_ACCESS_KEY_ID
+      secretValue:
+        type: reference
+        stepSequence: 2
+        field: accessKeyId
+
+  # ------------------------------------------------------------------
+  # Step 5 — Update GitHub Actions with the new Secret Access Key
+  # ------------------------------------------------------------------
+  - sequence: 5
+    plugin: github
+    action: update-secret
+    name: update-github-secret-access-key
+    dependsOn:
+      - 2
+    parameters:
+      repo:
+        type: env
+        value: GITHUB_REPO
+      secretName:
+        type: literal
+        value: AWS_SECRET_ACCESS_KEY
+      secretValue:
+        type: reference
+        stepSequence: 2
+        field: secretAccessKey
+
+  # ------------------------------------------------------------------
+  # Step 6 — Update the Kubernetes secret with the new credentials
+  # ------------------------------------------------------------------
+  - sequence: 6
+    plugin: kubernetes
+    action: update-secret
+    name: update-k8s-secret
+    dependsOn:
+      - 2
+    parameters:
+      namespace:
+        type: env
+        value: KUBE_NAMESPACE
+      secretName:
+        type: literal
+        value: aws-credentials
+      data:
+        type: literal
+        value: |
+          {
+            "aws-access-key-id": "{{ steps.2.accessKeyId }}",
+            "aws-secret-access-key": "{{ steps.2.secretAccessKey }}"
+          }
+
+  # ------------------------------------------------------------------
+  # Step 7 — Restart the deployment to pick up new credentials
+  # ------------------------------------------------------------------
+  - sequence: 7
+    plugin: kubernetes
+    action: restart-deployment
+    name: restart-app-deployment
+    dependsOn:
+      - 6
+    parameters:
+      namespace:
+        type: env
+        value: KUBE_NAMESPACE
+      deploymentName:
+        type: literal
+        value: api-server
+
+  # ------------------------------------------------------------------
+  # Step 8 — Verify the rollout completed successfully
+  # ------------------------------------------------------------------
+  - sequence: 8
+    plugin: kubernetes
+    action: rollout-status
+    name: verify-rollout
+    dependsOn:
+      - 7
+    parameters:
+      namespace:
+        type: env
+        value: KUBE_NAMESPACE
+      deploymentName:
+        type: literal
+        value: api-server
+
+  # ------------------------------------------------------------------
+  # Step 9 — Deactivate the old access key
+  # ------------------------------------------------------------------
+  - sequence: 9
+    plugin: aws
+    action: deactivate-access-key
+    name: deactivate-old-key
+    dependsOn:
+      - 8
+    parameters:
+      username:
+        type: env
+        value: IAM_USERNAME
+      accessKeyId:
+        type: reference
+        stepSequence: 1
+        field: accessKeyId
+
+  # ------------------------------------------------------------------
+  # Step 10 — Delete the old access key
+  # ------------------------------------------------------------------
+  - sequence: 10
+    plugin: aws
+    action: delete-access-key
+    name: delete-old-key
+    dependsOn:
+      - 9
+    parameters:
+      username:
+        type: env
+        value: IAM_USERNAME
+      accessKeyId:
+        type: reference
+        stepSequence: 1
+        field: accessKeyId
+
+  # ------------------------------------------------------------------
+  # Step 11 — Notify Slack that rotation completed
+  # ------------------------------------------------------------------
+  - sequence: 11
+    plugin: slack
+    action: send-message
+    name: notify-rotation-complete
+    dependsOn:
+      - 10
+    parameters:
+      channel:
+        type: env
+        value: SLACK_CHANNEL
+      text:
+        type: literal
+        value: >
+          :white_check_mark: *AWS IAM Key Rotation Complete*
+
+          Service account keys have been rotated successfully.
+          New key ID has been propagated to GitHub Actions, Kubernetes,
+          and backed up in AWS Secrets Manager.
+          Old key has been deactivated and deleted.

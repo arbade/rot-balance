@@ -1,0 +1,56 @@
+name: secret-sync
+description: "Synchronize secrets from a source vault to multiple target environments"
+version: "1"
+module: security
+
+agents:
+  primary: key-guardian
+
+config_source: "{project-root}/.rot-balance/core/config.yaml"
+
+phases:
+  - id: source-selection
+    name: "Source Selection"
+    description: "Select the source vault and secrets to sync"
+    agent: key-guardian
+    gate: approval
+    instructions: |
+      1. Ask user for source provider (AWS Secrets Manager, GCP Secret Manager, Azure Key Vault)
+      2. List available secrets in the source
+      3. Let user select which secrets to sync
+      4. Ask for target environments (other providers, K8s clusters, GitHub Actions)
+
+  - id: sync-plan
+    name: "Sync Planning"
+    description: "Plan the sync operation with dependency ordering"
+    agent: key-guardian
+    gate: approval
+    instructions: |
+      1. Map source secrets to target format for each environment
+      2. Check for naming conflicts in targets
+      3. Determine sync order (parallel where possible)
+      4. Present sync plan for approval
+
+  - id: execution
+    name: "Execute Sync"
+    description: "Propagate secrets to all target environments"
+    agent: key-guardian
+    gate: auto
+    instructions: |
+      For each target:
+      1. Connect to target provider
+      2. Create/update secret
+      3. Verify secret is readable
+      4. Log sync result
+
+  - id: verification
+    name: "Verification"
+    description: "Verify all secrets are consistent across environments"
+    agent: key-guardian
+    gate: auto
+    instructions: |
+      1. Read secret metadata from each target (not the value)
+      2. Verify last-modified timestamps are consistent
+      3. Report sync summary with pass/fail per target
+
+onError: rollback

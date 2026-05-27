@@ -1,0 +1,45 @@
+{
+  "name": "@rot-balance/ai-openai",
+  "version": "0.1.0",
+  "description": "OpenAI adapter for rot-balance — GPT-4o, o1, o3, o4-mini support with structured output and streaming",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@rot-balance/core": "workspace:*",
+    "openai": "^4.73.0"
+  },
+  "devDependencies": {
+    "@types/node": "^25.9.1",
+    "typescript": "^5.7.0",
+    "vitest": "^2.1.0"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/arbade/rot-balance.git",
+    "directory": "packages/ai-openai"
+  },
+  "homepage": "https://github.com/arbade/rot-balance#readme",
+  "bugs": "https://github.com/arbade/rot-balance/issues",
+  "author": "Arda Bade <ardabthn@gmail.com>",
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

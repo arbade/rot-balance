@@ -1,0 +1,8 @@
+installation:
+  version: "0.2.0"
+  installDate: "2026-05-27T13:21:50.659Z"
+  lastUpdated: "2026-05-27T13:21:50.659Z"
+modules:
+  - core
+  - security
+  - compliance

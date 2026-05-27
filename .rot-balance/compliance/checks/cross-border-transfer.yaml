@@ -1,0 +1,64 @@
+domain: cross-border-transfer
+name: "Cross-Border Transfer"
+weight: 0.09
+articles: ["Art. 44", "Art. 45", "Art. 46", "Art. 49"]
+
+checks:
+  - id: CB-001
+    name: "Transfer Mechanism Identified"
+    description: "Is there a lawful transfer mechanism for each international data transfer?"
+    severity: critical
+    article: "Art. 44"
+    evidence_type: document
+    scan_type: hybrid
+    scan_method: "scan cloud provider regions for non-EU/EEA data locations"
+
+  - id: CB-002
+    name: "Adequacy Decision Check"
+    description: "Are transfers to non-adequate countries identified and protected with appropriate safeguards?"
+    severity: critical
+    article: "Art. 45"
+    evidence_type: document
+    scan_type: auto
+    scan_method: "cross-reference discovered cloud regions against EU adequacy list"
+
+  - id: CB-003
+    name: "Standard Contractual Clauses"
+    description: "Are SCCs in place where no adequacy decision exists?"
+    severity: critical
+    article: "Art. 46(2)(c)"
+    evidence_type: document
+    scan_type: interview
+
+  - id: CB-004
+    name: "Transfer Impact Assessment"
+    description: "Is a TIA conducted for high-risk transfers to evaluate the legal framework of the recipient country?"
+    severity: high
+    article: "Art. 46"
+    evidence_type: document
+    scan_type: interview
+
+  - id: CB-005
+    name: "Sub-Processor Chain"
+    description: "Is the full sub-processor chain documented for international transfers?"
+    severity: high
+    article: "Art. 28(2)"
+    evidence_type: document
+    scan_type: interview
+
+  - id: CB-006
+    name: "Cloud Provider Locations"
+    description: "Are cloud data storage and processing locations documented and compliant?"
+    severity: high
+    article: "Art. 44"
+    evidence_type: technical
+    scan_type: auto
+    scan_method: "discover cloud provider regions via AWS/GCP/Azure APIs"
+
+  - id: CB-007
+    name: "Schrems II Compliance"
+    description: "Are supplementary measures in place post-Schrems II for transfers to the US and other non-adequate countries?"
+    severity: high
+    article: "Art. 46"
+    evidence_type: document
+    scan_type: interview

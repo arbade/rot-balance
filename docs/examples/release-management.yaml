@@ -1,0 +1,270 @@
+# ============================================================================
+# Release Management Workflow
+# ============================================================================
+#
+# Orchestrates a software release across GitHub, Jira, Linear, and Slack.
+# Creates a release branch, opens a pull request for final review, sets up
+# a Jira sprint for release tasks, creates a Linear tracking issue, and
+# notifies the team via Slack.
+#
+# Prerequisites:
+#   - GITHUB_REPO env var (owner/repo)
+#   - RELEASE_VERSION env var (e.g. "2.4.0")
+#   - RELEASE_NOTES env var — changelog / release notes body
+#   - JIRA_PROJECT_KEY env var (e.g. "PROD")
+#   - JIRA_BOARD_ID env var — board where the sprint is created
+#   - LINEAR_TEAM_ID env var — Linear team for the tracking issue
+#   - SLACK_RELEASE_CHANNEL env var (e.g. "#releases")
+#   - BASE_BRANCH env var — branch to cut the release from (default: main)
+#
+# Rollback behavior:
+#   On failure the workflow rolls back — the release branch and PR are
+#   deleted, the Jira sprint is removed, and Slack is notified that the
+#   release process was aborted.
+# ============================================================================
+
+name: release-management
+description: >
+  End-to-end release orchestration: create GitHub release branch and PR,
+  set up Jira sprint, create Linear tracking issue, and notify Slack.
+version: "1.0.0"
+onError: rollback
+
+steps:
+  # ------------------------------------------------------------------
+  # Step 1 — Create the release branch on GitHub
+  # ------------------------------------------------------------------
+  - sequence: 1
+    plugin: github
+    action: create-branch
+    name: create-release-branch
+    parameters:
+      repo:
+        type: env
+        value: GITHUB_REPO
+      branchName:
+        type: literal
+        value: "release/{{ env.RELEASE_VERSION }}"
+      sourceBranch:
+        type: env
+        value: BASE_BRANCH
+
+  # ------------------------------------------------------------------
+  # Step 2 — Open a pull request for the release
+  # ------------------------------------------------------------------
+  - sequence: 2
+    plugin: github
+    action: create-pr
+    name: create-release-pr
+    dependsOn:
+      - 1
+    parameters:
+      repo:
+        type: env
+        value: GITHUB_REPO
+      title:
+        type: literal
+        value: "Release v{{ env.RELEASE_VERSION }}"
+      body:
+        type: env
+        value: RELEASE_NOTES
+      head:
+        type: literal
+        value: "release/{{ env.RELEASE_VERSION }}"
+      base:
+        type: env
+        value: BASE_BRANCH
+
+  # ------------------------------------------------------------------
+  # Step 3 — Label the release PR
+  # ------------------------------------------------------------------
+  - sequence: 3
+    plugin: github
+    action: add-label
+    name: label-release-pr
+    dependsOn:
+      - 2
+    parameters:
+      repo:
+        type: env
+        value: GITHUB_REPO
+      issueNumber:
+        type: reference
+        stepSequence: 2
+        field: pullRequestNumber
+      label:
+        type: literal
+        value: "release"
+
+  # ------------------------------------------------------------------
+  # Step 4 — Create a Jira sprint for the release
+  # ------------------------------------------------------------------
+  - sequence: 4
+    plugin: jira
+    action: create-sprint
+    name: create-release-sprint
+    parameters:
+      boardId:
+        type: env
+        value: JIRA_BOARD_ID
+      name:
+        type: literal
+        value: "Release v{{ env.RELEASE_VERSION }}"
+      goal:
+        type: literal
+        value: "Ship release v{{ env.RELEASE_VERSION }} to production"
+
+  # ------------------------------------------------------------------
+  # Step 5 — Create the release checklist issue in Jira
+  # ------------------------------------------------------------------
+  - sequence: 5
+    plugin: jira
+    action: create-issue
+    name: create-release-checklist
+    dependsOn:
+      - 4
+    parameters:
+      projectKey:
+        type: env
+        value: JIRA_PROJECT_KEY
+      issueType:
+        type: literal
+        value: Task
+      summary:
+        type: literal
+        value: "Release v{{ env.RELEASE_VERSION }} — Checklist"
+      description:
+        type: literal
+        value: >
+          Release checklist for v{{ env.RELEASE_VERSION }}:
+
+          * Code freeze on release branch
+          * QA sign-off
+          * Staging deployment verified
+          * Security scan passed
+          * Release notes finalized
+          * PR approved and merged
+          * Production deployment
+          * Smoke tests passed
+          * Stakeholder notification sent
+      priority:
+        type: literal
+        value: High
+
+  # ------------------------------------------------------------------
+  # Step 6 — Move the checklist issue into the release sprint
+  # ------------------------------------------------------------------
+  - sequence: 6
+    plugin: jira
+    action: move-to-sprint
+    name: move-checklist-to-sprint
+    dependsOn:
+      - 4
+      - 5
+    parameters:
+      sprintId:
+        type: reference
+        stepSequence: 4
+        field: sprintId
+      issueKey:
+        type: reference
+        stepSequence: 5
+        field: issueKey
+
+  # ------------------------------------------------------------------
+  # Step 7 — Create a Linear tracking issue for engineering
+  # ------------------------------------------------------------------
+  - sequence: 7
+    plugin: linear
+    action: create-issue
+    name: create-linear-tracking-issue
+    parameters:
+      teamId:
+        type: env
+        value: LINEAR_TEAM_ID
+      title:
+        type: literal
+        value: "Release v{{ env.RELEASE_VERSION }}"
+      description:
+        type: literal
+        value: >
+          Tracking issue for release v{{ env.RELEASE_VERSION }}.
+
+          **Release Branch:** release/{{ env.RELEASE_VERSION }}
+          **PR:** Will be linked once created.
+
+          This issue tracks the overall release lifecycle from branch
+          creation through production deployment and verification.
+      priority:
+        type: literal
+        value: "1"
+
+  # ------------------------------------------------------------------
+  # Step 8 — Create a label for the release in Linear
+  # ------------------------------------------------------------------
+  - sequence: 8
+    plugin: linear
+    action: create-label
+    name: create-linear-release-label
+    parameters:
+      teamId:
+        type: env
+        value: LINEAR_TEAM_ID
+      name:
+        type: literal
+        value: "v{{ env.RELEASE_VERSION }}"
+      color:
+        type: literal
+        value: "#4C9AFF"
+
+  # ------------------------------------------------------------------
+  # Step 9 — Notify Slack about the release kick-off
+  # ------------------------------------------------------------------
+  - sequence: 9
+    plugin: slack
+    action: send-message
+    name: notify-release-kickoff
+    dependsOn:
+      - 2
+      - 4
+      - 7
+    parameters:
+      channel:
+        type: env
+        value: SLACK_RELEASE_CHANNEL
+      text:
+        type: literal
+        value: >
+          :rocket: *Release v{{ env.RELEASE_VERSION }} Initiated*
+
+          The release process has been kicked off. Here is what was set up:
+
+          *GitHub:*
+          - Release branch: `release/{{ env.RELEASE_VERSION }}`
+          - Pull request: {{ steps.2.pullRequestUrl }}
+
+          *Jira:*
+          - Sprint: Release v{{ env.RELEASE_VERSION }}
+          - Checklist: {{ steps.5.issueKey }}
+
+          *Linear:*
+          - Tracking issue: {{ steps.7.issueUrl }}
+
+          Please review the PR and complete the release checklist.
+
+  # ------------------------------------------------------------------
+  # Step 10 — Set the Slack channel topic to reflect the active release
+  # ------------------------------------------------------------------
+  - sequence: 10
+    plugin: slack
+    action: set-topic
+    name: update-channel-topic
+    dependsOn:
+      - 9
+    parameters:
+      channel:
+        type: env
+        value: SLACK_RELEASE_CHANNEL
+      topic:
+        type: literal
+        value: "Active release: v{{ env.RELEASE_VERSION }} | PR: {{ steps.2.pullRequestUrl }}"

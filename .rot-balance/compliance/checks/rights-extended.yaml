@@ -1,0 +1,104 @@
+domain: rights-extended
+name: "Extended Data Subject Rights"
+weight: 0.07
+articles: ["Art. 18", "Art. 19", "Art. 21", "Art. 22", "Art. 77"]
+
+checks:
+  - id: RE-001
+    name: "Right to Restriction of Processing"
+    description: "Can data subjects request restriction of processing (data stored but not processed) while disputes are resolved?"
+    severity: critical
+    article: "Art. 18(1)"
+    evidence_type: process
+    scan_type: interview
+
+  - id: RE-002
+    name: "Restriction Notification"
+    description: "Is the data subject informed before a restriction on processing is lifted?"
+    severity: high
+    article: "Art. 18(3)"
+    evidence_type: process
+    scan_type: interview
+
+  - id: RE-003
+    name: "Rectification/Erasure Propagation"
+    description: "Are recipients of personal data notified of any rectification, erasure, or restriction?"
+    severity: high
+    article: "Art. 19"
+    evidence_type: process
+    scan_type: interview
+
+  - id: RE-004
+    name: "Recipient Disclosure on Request"
+    description: "Can the controller inform the data subject about which recipients were notified of changes?"
+    severity: medium
+    article: "Art. 19"
+    evidence_type: process
+    scan_type: interview
+
+  - id: RE-005
+    name: "Right to Object — General"
+    description: "Can data subjects object to processing based on legitimate interest or public interest, with processing ceasing unless compelling grounds exist?"
+    severity: critical
+    article: "Art. 21(1)"
+    evidence_type: process
+    scan_type: interview
+
+  - id: RE-006
+    name: "Right to Object — Direct Marketing"
+    description: "Does processing for direct marketing stop unconditionally upon objection?"
+    severity: critical
+    article: "Art. 21(2)"
+    evidence_type: process
+    scan_type: hybrid
+    scan_method: "check for unsubscribe link in email headers; verify marketing platform opt-out"
+
+  - id: RE-007
+    name: "Object Right Notification"
+    description: "Is the right to object explicitly communicated at latest at first contact, clearly and separately from other information?"
+    severity: high
+    article: "Art. 21(4)"
+    evidence_type: document
+    scan_type: auto
+    scan_method: "parse privacy notice for separate, clear right-to-object section"
+
+  - id: RE-008
+    name: "Automated Decision — Human Intervention"
+    description: "Can data subjects request human intervention in automated decisions that produce legal or similarly significant effects?"
+    severity: critical
+    article: "Art. 22(3)"
+    evidence_type: process
+    scan_type: interview
+
+  - id: RE-009
+    name: "Automated Decision — Logic Explanation"
+    description: "Can meaningful information about the logic of automated decision-making be provided to data subjects?"
+    severity: high
+    article: "Art. 22(1), Art. 13(2)(f)"
+    evidence_type: document
+    scan_type: interview
+
+  - id: RE-010
+    name: "Automated Decision — Right to Contest"
+    description: "Can data subjects express their point of view and contest automated decisions?"
+    severity: high
+    article: "Art. 22(3)"
+    evidence_type: process
+    scan_type: interview
+
+  - id: RE-011
+    name: "Complaint Right Facilitated"
+    description: "Is the process for lodging a complaint with the supervisory authority communicated and facilitated?"
+    severity: high
+    article: "Art. 77(1)"
+    evidence_type: document
+    scan_type: auto
+    scan_method: "parse privacy notice for supervisory authority name, link, complaint process"
+
+  - id: RE-012
+    name: "Response Fee and Refusal Policy"
+    description: "Is there a policy for handling manifestly unfounded or excessive requests (fee or refusal with justification)?"
+    severity: medium
+    article: "Art. 12(5)"
+    evidence_type: document
+    scan_type: interview

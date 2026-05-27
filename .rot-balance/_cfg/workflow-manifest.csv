@@ -1,0 +1,7 @@
+name,description,module,path
+"rotate-keys","Discover stale credentials and rotate","security",".rot-balance/security/workflows/rotate-keys/workflow.yaml"
+"secret-sync","Sync secrets across providers","security",".rot-balance/security/workflows/secret-sync/workflow.yaml"
+"security-audit","Full security posture audit","security",".rot-balance/security/workflows/security-audit/workflow.yaml"
+"gdpr-full-audit","Complete GDPR audit with scoring and report","compliance",".rot-balance/compliance/workflows/gdpr-full-audit/workflow.yaml"
+"gdpr-quick-check","Quick GDPR compliance score","compliance",".rot-balance/compliance/workflows/gdpr-quick-check/workflow.yaml"
+"compliance-report","Generate compliance report from audit data","compliance",".rot-balance/compliance/workflows/compliance-report/workflow.yaml"

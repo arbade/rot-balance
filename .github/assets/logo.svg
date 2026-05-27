@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+  </defs>
+  <rect width="120" height="120" rx="24" fill="url(#bg)"/>
+  <text x="60" y="52" text-anchor="middle" font-family="SF Mono, Menlo, Monaco, monospace" font-size="16" font-weight="700" fill="#38bdf8" letter-spacing="1.5">rot</text>
+  <text x="60" y="78" text-anchor="middle" font-family="SF Mono, Menlo, Monaco, monospace" font-size="16" font-weight="700" fill="#f8fafc" letter-spacing="1.5">balance</text>
+  <line x1="30" y1="58" x2="90" y2="58" stroke="#334155" stroke-width="1"/>
+</svg>

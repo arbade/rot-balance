@@ -1,0 +1,51 @@
+name: gdpr-quick-check
+description: "Quick GDPR compliance score — top-level domain assessment without individual check evaluation"
+version: "2"
+module: compliance
+
+agents:
+  primary: gdpr-inspector
+
+config_source: "{project-root}/.rot-balance/core/config.yaml"
+scoring_model: "{project-root}/.rot-balance/compliance/scoring/gdpr-scoring-model.yaml"
+
+phases:
+  - id: quick-assessment
+    name: "Quick Domain Assessment"
+    description: "Rate each domain at a high level without individual checks"
+    agent: gdpr-inspector
+    gate: auto
+    instructions: |
+      For each of the 13 GDPR domains, ask the user a single high-level question:
+
+      1. Transparency: "Do you have a published privacy notice covering all Art. 13/14 requirements (controller identity, purposes, legal basis, rights, retention periods)?" (Art. 12-14)
+      2. Privacy by Design: "Are data minimisation, purpose limitation, and privacy-by-default embedded in your development and processing?" (Art. 5, 25)
+      3. Consent: "Is consent collected with clear opt-in (no pre-ticked boxes), and can users withdraw consent as easily as they gave it?" (Art. 7)
+      4. Data Inventory: "Do you maintain a register of processing activities?" (Art. 30)
+      5. DSAR: "Can you fulfill data subject requests (access, erasure, portability, rectification) within 30 days?" (Art. 12-22)
+      6. Extended Rights: "Can data subjects restrict processing, object to processing, and request human intervention for automated decisions?" (Art. 18-22)
+      7. Processor Management: "Do you have signed DPAs with all processors, covering all 8 Art. 28(3) requirements?" (Art. 24-29)
+      8. DPIA: "Do you conduct DPIAs for high-risk processing with documented methodology?" (Art. 35-36)
+      9. Breach: "Do you have a breach response plan with 72-hour notification?" (Art. 33)
+      10. DPO: "Is a DPO appointed (if required) with published contact info?" (Art. 37)
+      11. Cross-Border: "Are international transfers covered by SCCs or adequacy decisions?" (Art. 44)
+      12. Retention: "Is there a documented retention schedule with automated deletion?" (Art. 5(1)(e))
+      13. Encryption: "Is personal data encrypted at rest and in transit with key rotation?" (Art. 32)
+
+      For each: score as Strong (90), Adequate (70), Weak (40), None (10)
+
+  - id: quick-scoring
+    name: "Quick Score Calculation"
+    description: "Calculate weighted overall score"
+    agent: gdpr-inspector
+    gate: auto
+    instructions: |
+      1. Apply domain weights from scoring model
+      2. Calculate overall score
+      3. Present single-page summary:
+         - Overall score and grade
+         - Domain scores as bar chart (text-based)
+         - Top 5 weakest domains
+         - Recommendation: run full audit if score < 75
+
+onError: halt

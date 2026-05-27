@@ -1,0 +1,64 @@
+name: compliance-report
+description: "Generate a GDPR compliance report from previous audit data (13 domains, 116 checks) in Markdown or JSON format"
+version: "2"
+module: compliance
+
+agents:
+  primary: gdpr-inspector
+
+config_source: "{project-root}/.rot-balance/core/config.yaml"
+output_folder: "{config_source}:output_folder"
+
+phases:
+  - id: load-data
+    name: "Load Audit Data"
+    description: "Find and load previous audit results"
+    agent: gdpr-inspector
+    gate: auto
+    instructions: |
+      1. Look for previous audit JSON in {output_folder}/gdpr-report-*.json
+      2. If found, load the most recent
+      3. If not found, inform user they need to run gdpr-full-audit or gdpr-quick-check first
+      4. Present summary of loaded data (date, overall score, finding count)
+
+  - id: format-selection
+    name: "Format Selection"
+    description: "User chooses report format and customization"
+    agent: gdpr-inspector
+    gate: approval
+    instructions: |
+      Ask the user:
+      1. Report format: Markdown / JSON / Both
+      2. Detail level: Executive Summary / Full Report / Detailed with Appendix
+      3. Include DPO review notes? (if available)
+      4. Include remediation roadmap?
+
+  - id: generate
+    name: "Generate Report"
+    description: "Generate the compliance report in selected format"
+    agent: gdpr-inspector
+    gate: auto
+    instructions: |
+      Generate the report based on user selections.
+
+      Executive Summary format:
+        - Overall score and grade (1 line)
+        - Domain scores table
+        - Critical findings count
+        - Top 3 remediation priorities
+
+      Full Report format:
+        - Executive summary
+        - Domain-by-domain results
+        - All findings with Article references
+        - Remediation roadmap
+
+      Detailed with Appendix:
+        - Full report
+        - Check-by-check results table
+        - Evidence notes
+        - EDPB guideline references
+
+      Save to {output_folder}/
+
+onError: halt

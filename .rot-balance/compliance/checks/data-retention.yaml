@@ -1,0 +1,56 @@
+domain: data-retention
+name: "Data Retention"
+weight: 0.08
+articles: ["Art. 5(1)(e)", "Art. 17"]
+
+checks:
+  - id: DR-001
+    name: "Retention Schedule"
+    description: "Is there a documented retention schedule for each personal data category?"
+    severity: critical
+    article: "Art. 5(1)(e)"
+    evidence_type: document
+    scan_type: interview
+
+  - id: DR-002
+    name: "Automated Deletion"
+    description: "Is data automatically deleted when the retention period expires?"
+    severity: high
+    article: "Art. 5(1)(e)"
+    evidence_type: technical
+    scan_type: hybrid
+    scan_method: "check S3 lifecycle policies, RDS retention settings, CloudWatch log retention"
+
+  - id: DR-003
+    name: "Backup Retention Alignment"
+    description: "Are backup retention periods aligned with the data retention policy?"
+    severity: high
+    article: "Art. 17(2)"
+    evidence_type: technical
+    scan_type: hybrid
+    scan_method: "check AWS Backup plans, RDS automated backup retention, S3 versioning"
+
+  - id: DR-004
+    name: "Legal Hold Process"
+    description: "Is there a process to suspend deletion during legal proceedings?"
+    severity: medium
+    article: "Art. 17(3)"
+    evidence_type: process
+    scan_type: interview
+
+  - id: DR-005
+    name: "Third-Party Deletion"
+    description: "Are third parties contractually required to delete data when retention expires?"
+    severity: high
+    article: "Art. 17(2)"
+    evidence_type: document
+    scan_type: interview
+
+  - id: DR-006
+    name: "Retention Audit Trail"
+    description: "Is deletion of data logged and auditable?"
+    severity: medium
+    article: "Art. 5(2)"
+    evidence_type: technical
+    scan_type: hybrid
+    scan_method: "check CloudTrail for DeleteObject/PutLifecycleConfiguration events"

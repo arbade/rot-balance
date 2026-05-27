@@ -1,0 +1,32 @@
+# Node
+node_modules/
+dist/
+*.tgz
+
+# Build
+bin/
+.turbo/
+
+# Test
+coverage/
+coverage.out
+coverage.html
+
+# rot-balance runtime lock
+.rot-balance.lock
+
+# OS
+.DS_Store
+*.exe
+
+# Secrets
+.env
+.env.local
+
+# Go (legacy)
+go.mod
+go.sum
+
+# IDE
+.idea/
+.vscode/

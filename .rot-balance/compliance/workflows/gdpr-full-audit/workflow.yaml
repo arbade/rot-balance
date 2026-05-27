@@ -1,0 +1,129 @@
+name: gdpr-full-audit
+description: "Complete GDPR compliance audit across 13 domains (116 checks) with weighted scoring and report generation"
+version: "2"
+module: compliance
+
+agents:
+  primary: gdpr-inspector
+  reviewer: dpo-advisor
+
+config_source: "{project-root}/.rot-balance/core/config.yaml"
+scoring_model: "{project-root}/.rot-balance/compliance/scoring/gdpr-scoring-model.yaml"
+checks_dir: "{project-root}/.rot-balance/compliance/checks/"
+output_folder: "{config_source}:output_folder"
+
+phases:
+  - id: scope
+    name: "Scope Definition"
+    description: "Confirm organization, cloud providers, and processing activities in scope"
+    agent: gdpr-inspector
+    gate: approval
+    instructions: |
+      1. Load config.yaml to get {org_name} and {cloud_providers}
+      2. Ask the user to confirm:
+         - Organization name
+         - Which cloud providers are in scope
+         - Any processing activities to exclude
+      3. Present the 13 audit domains and 116 checks that will be evaluated
+      4. Get user confirmation before proceeding
+
+  - id: discovery
+    name: "Infrastructure Discovery"
+    description: "Scan cloud providers if rot-balance runtime is available, otherwise skip to interview"
+    agent: gdpr-inspector
+    gate: auto
+    instructions: |
+      If rot-balance CLI is available and cloud providers are configured:
+        - Scan for encryption status (ES-001, ES-002)
+        - Scan for key ages (ES-005)
+        - Scan for audit logging (ES-006)
+        - Scan for access controls (ES-004)
+        - Scan for cookie/tracking implementations (PD-010)
+      If not available:
+        - Note that technical checks will be interview-based
+        - Proceed to assessment phase
+
+  - id: assessment
+    name: "Domain Assessment"
+    description: "Evaluate each of 13 GDPR domains against check criteria"
+    agent: gdpr-inspector
+    gate: auto
+    instructions: |
+      For each domain (in order):
+        1. Load the domain check YAML from checks_dir
+        2. Present each check to the user
+        3. For each check, ask: Pass / Partial / Fail / Not Applicable
+        4. If partial or fail, ask for specifics (what's missing)
+        5. Record evidence notes
+        6. Present domain summary before moving to next domain
+
+      Domain order:
+        1. transparency-notices.yaml
+        2. privacy-by-design.yaml
+        3. consent-management.yaml
+        4. data-inventory.yaml
+        5. dsar-readiness.yaml
+        6. rights-extended.yaml
+        7. processor-management.yaml
+        8. dpia-process.yaml
+        9. breach-notification.yaml
+        10. dpo-designation.yaml
+        11. cross-border-transfer.yaml
+        12. data-retention.yaml
+        13. encryption-security.yaml
+
+  - id: scoring
+    name: "Compliance Scoring"
+    description: "Calculate weighted scores per domain and overall"
+    agent: gdpr-inspector
+    gate: auto
+    instructions: |
+      1. Load gdpr-scoring-model.yaml
+      2. For each domain:
+         - Calculate: sum(check_score * severity_multiplier) / sum(max_score * severity_multiplier) * 100
+         - Determine grade (A-F)
+      3. Calculate overall: sum(domain_score * domain_weight)
+      4. Determine overall grade
+      5. Count critical/high/medium findings
+      6. Present score summary table
+
+  - id: dpo-review
+    name: "DPO Review"
+    description: "DPO advisor reviews findings and adds regulatory context"
+    agent: dpo-advisor
+    gate: approval
+    instructions: |
+      1. Review all critical and high findings across 13 domains
+      2. Add regulatory context (EDPB guidelines, enforcement precedents)
+      3. Assess enforcement risk for each finding
+      4. Create phased remediation roadmap
+      5. Flag processing activities that require DPIA
+      6. Validate transparency notices against Art. 12-14 enforcement standards
+      7. Review processor agreements against Art. 28(3) requirements
+      8. Present review to user for approval
+
+  - id: reporting
+    name: "Report Generation"
+    description: "Generate compliance report"
+    agent: gdpr-inspector
+    gate: auto
+    output:
+      - format: markdown
+        filename: "gdpr-report-{date}.md"
+      - format: json
+        filename: "gdpr-report-{date}.json"
+    instructions: |
+      Generate the final GDPR compliance report containing:
+        1. Executive summary (overall score, grade, key findings)
+        2. Domain score table (13 domains)
+        3. All findings with GDPR Article references
+        4. Critical findings with remediation steps and deadlines
+        5. DPO review notes and regulatory context
+        6. Remediation roadmap (phased)
+        7. GDPR Article coverage map (Art. 5-50 vs. check IDs)
+        8. Appendix: check-by-check results (116 checks)
+
+      Save to {output_folder}/gdpr-report-{date}.md
+      Save machine-readable version to {output_folder}/gdpr-report-{date}.json
+
+onError: halt

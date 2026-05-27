@@ -1,0 +1,64 @@
+domain: consent-management
+name: "Consent Management"
+weight: 0.08
+articles: ["Art. 6", "Art. 7", "Art. 8"]
+
+checks:
+  - id: CM-001
+    name: "Consent Collection Mechanism"
+    description: "Is consent collected through clear, affirmative action?"
+    severity: critical
+    article: "Art. 7(1)"
+    evidence_type: process
+    scan_type: hybrid
+    scan_method: "crawl forms for checkbox/toggle patterns; AI evaluates if affirmative"
+
+  - id: CM-002
+    name: "Granular Consent Options"
+    description: "Can data subjects give consent for specific processing purposes separately?"
+    severity: high
+    article: "Art. 6(1)(a)"
+    evidence_type: process
+    scan_type: hybrid
+    scan_method: "crawl consent forms for multiple checkbox groups"
+
+  - id: CM-003
+    name: "Consent Withdrawal Mechanism"
+    description: "Can data subjects withdraw consent as easily as they gave it?"
+    severity: critical
+    article: "Art. 7(3)"
+    evidence_type: process
+    scan_type: interview
+
+  - id: CM-004
+    name: "Consent Records"
+    description: "Are consent records maintained with timestamp, scope, and method?"
+    severity: high
+    article: "Art. 7(1)"
+    evidence_type: document
+    scan_type: interview
+
+  - id: CM-005
+    name: "Child Consent"
+    description: "Is parental consent obtained for children under 16 (if applicable)?"
+    severity: critical
+    article: "Art. 8"
+    evidence_type: process
+    scan_type: interview
+
+  - id: CM-006
+    name: "Pre-ticked Boxes Prohibition"
+    description: "Are pre-ticked consent boxes avoided?"
+    severity: high
+    article: "Art. 7(2)"
+    evidence_type: process
+    scan_type: auto
+    scan_method: "crawl forms, detect checked='checked' or checked=true on consent inputs"
+
+  - id: CM-007
+    name: "Consent Re-validation"
+    description: "Is consent periodically re-validated?"
+    severity: medium
+    article: "Art. 7"
+    evidence_type: process
+    scan_type: interview

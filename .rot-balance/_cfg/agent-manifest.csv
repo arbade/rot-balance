@@ -1,0 +1,6 @@
+name,displayName,role,module,path
+"rot-master","Rot Master","Master orchestrator","core",".rot-balance/core/agents/rot-master.md"
+"key-guardian","Key Guardian","Key rotation specialist","security",".rot-balance/security/agents/key-guardian.md"
+"crypto-auditor","Crypto Auditor","Encryption and secret lifecycle auditor","security",".rot-balance/security/agents/crypto-auditor.md"
+"gdpr-inspector","GDPR Inspector","GDPR compliance auditor — 13 domains, 116 checks","compliance",".rot-balance/compliance/agents/gdpr-inspector.md"
+"dpo-advisor","DPO Advisor","Data Protection Officer advisor","compliance",".rot-balance/compliance/agents/dpo-advisor.md"

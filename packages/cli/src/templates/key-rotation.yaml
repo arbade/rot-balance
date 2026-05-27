@@ -1,0 +1,79 @@
+name: key-rotation
+description: Rotate IAM access keys across configured cloud providers with zero-downtime secret propagation
+version: "1"
+onError: rollback
+steps:
+  - sequence: 1
+    plugin: aws
+    action: create-access-key
+    name: Create new AWS access key
+    parameters:
+      userName:
+        type: env
+        value: AWS_IAM_USER
+    dependsOn: []
+  - sequence: 2
+    plugin: aws
+    action: store-secret
+    name: Store new key in AWS Secrets Manager
+    parameters:
+      secretName:
+        type: literal
+        value: app/aws-credentials
+      secretValue:
+        type: reference
+        stepSequence: 1
+        field: accessKey
+    dependsOn: [1]
+  - sequence: 3
+    plugin: kubernetes
+    action: update-secret
+    name: Update Kubernetes secret with new credentials
+    parameters:
+      namespace:
+        type: env
+        value: K8S_NAMESPACE
+      secretName:
+        type: literal
+        value: aws-credentials
+      data:
+        type: reference
+        stepSequence: 1
+        field: accessKey
+    dependsOn: [2]
+  - sequence: 4
+    plugin: kubernetes
+    action: restart-deployment
+    name: Rolling restart to pick up new credentials
+    parameters:
+      namespace:
+        type: env
+        value: K8S_NAMESPACE
+      deployment:
+        type: env
+        value: K8S_DEPLOYMENT
+    dependsOn: [3]
+  - sequence: 5
+    plugin: aws
+    action: delete-access-key
+    name: Deactivate old AWS access key
+    parameters:
+      userName:
+        type: env
+        value: AWS_IAM_USER
+      accessKeyId:
+        type: env
+        value: AWS_OLD_ACCESS_KEY_ID
+    dependsOn: [4]
+  - sequence: 6
+    plugin: slack
+    action: send-message
+    name: Notify team of completed rotation
+    parameters:
+      channel:
+        type: env
+        value: SLACK_NOTIFICATION_CHANNEL
+      text:
+        type: literal
+        value: "✅ AWS key rotation completed successfully for ${AWS_IAM_USER}"
+    dependsOn: [5]
