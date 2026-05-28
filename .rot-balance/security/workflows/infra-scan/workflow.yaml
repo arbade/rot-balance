@@ -1,0 +1,84 @@
+name: infra-scan
+description: "Scan cloud infrastructure across AWS, Azure, and GCP and generate architecture diagrams in draw.io XML and Mermaid formats"
+version: "1"
+module: security
+
+agents:
+  primary: infra-mapper
+
+config_source: "{project-root}/.rot-balance/core/config.yaml"
+output_folder: "{config_source}:output_folder"
+
+phases:
+  - id: scope
+    name: "Scan Scope"
+    description: "Select providers and regions to scan"
+    agent: infra-mapper
+    gate: approval
+    instructions: |
+      1. Load config to get cloud providers
+      2. Ask user which providers to scan (AWS, Azure, GCP, or all)
+      3. Ask for region scope (all active regions or specific)
+      4. Verify credentials for each provider
+      5. Confirm scope before proceeding
+
+  - id: discovery
+    name: "Resource Discovery"
+    description: "Scan all cloud resources across selected providers and regions"
+    agent: infra-mapper
+    gate: auto
+    instructions: |
+      For each provider, discover:
+      - Network: VPCs/VNets, subnets, gateways, route tables, security groups/NSGs/firewalls
+      - Compute: EC2/VMs/GCE, ECS/EKS/AKS/GKE, Lambda/Functions, Auto Scaling
+      - Load Balancing: ALB/NLB, Azure LB/App GW, GCP forwarding rules
+      - Databases: RDS/Azure SQL/Cloud SQL, ElastiCache/Redis, DynamoDB
+      - Storage: S3/Azure Blob/GCS, EFS
+      - Messaging: SQS/SNS, Pub/Sub, Service Bus
+      - CDN: CloudFront, Azure CDN, Cloud CDN
+      Collect JSON output for relationship mapping
+
+  - id: mapping
+    name: "Relationship Mapping"
+    description: "Map connections and dependencies between discovered resources"
+    agent: infra-mapper
+    gate: auto
+    instructions: |
+      1. Map instances to VPC/subnet (via networkInterfaces, subnetId)
+      2. Map security groups/NSGs to instances
+      3. Map load balancers to target instances (target groups, backend pools)
+      4. Map databases to VPC/subnet
+      5. Classify public vs private subnets (route table → IGW = public)
+      6. Map API Gateway to Lambda integrations
+      7. Map NAT Gateways and Internet Gateways to VPCs
+      8. Identify VPC peering connections
+      9. Flag security observations (open SGs, public DBs, public storage)
+
+  - id: diagram-generation
+    name: "Diagram Generation"
+    description: "Generate draw.io XML and Mermaid architecture diagrams"
+    agent: infra-mapper
+    gate: auto
+    output:
+      - format: drawio
+        filename: "infra-diagram-{date}.drawio"
+      - format: mermaid
+        filename: "infra-diagram-{date}.mmd"
+      - format: markdown
+        filename: "infra-inventory-{date}.md"
+    instructions: |
+      1. Generate draw.io XML with:
+         - Hierarchical containers (Provider → Region → VPC → Subnet)
+         - Color-coded resource types
+         - Real connection arrows based on mapped relationships
+         - Metadata labels (name, type, IP, instance class)
+         - Valid XML that opens in draw.io desktop/web
+      2. Generate Mermaid text diagram with:
+         - Subgraph grouping for VPCs and subnets
+         - Node shapes by resource type
+         - Connection arrows for data flow
+      3. Generate resource inventory markdown table
+      4. Save all files to {output_folder}/
+      5. Present Mermaid diagram inline and file paths
+
+onError: halt

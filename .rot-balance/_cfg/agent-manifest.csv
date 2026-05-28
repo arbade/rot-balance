@@ -4,3 +4,5 @@ name,displayName,role,module,path
 "crypto-auditor","Crypto Auditor","Encryption and secret lifecycle auditor","security",".rot-balance/security/agents/crypto-auditor.md"
 "gdpr-inspector","GDPR Inspector","GDPR compliance auditor — 13 domains, 116 checks","compliance",".rot-balance/compliance/agents/gdpr-inspector.md"
 "dpo-advisor","DPO Advisor","Data Protection Officer advisor","compliance",".rot-balance/compliance/agents/dpo-advisor.md"
+"cloud-sentinel","Cloud Sentinel","Multi-cloud security analyst — threat detection and cross-account correlation","security",".rot-balance/security/agents/cloud-sentinel.md"
+"infra-mapper","Infra Mapper","Infrastructure mapping specialist — resource discovery and architecture diagrams","security",".rot-balance/security/agents/infra-mapper.md"

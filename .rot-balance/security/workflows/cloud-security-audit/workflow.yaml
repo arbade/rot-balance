@@ -1,0 +1,105 @@
+name: cloud-security-audit
+description: "Multi-account, multi-cloud security audit with 24h log analysis, 8 threat detection categories, cross-account correlation, and Slack/Teams notification"
+version: "1"
+module: security
+
+agents:
+  primary: cloud-sentinel
+
+config_source: "{project-root}/.rot-balance/core/config.yaml"
+output_folder: "{config_source}:output_folder"
+
+phases:
+  - id: account-discovery
+    name: "Account Discovery"
+    description: "Discover and select cloud accounts to audit"
+    agent: cloud-sentinel
+    gate: approval
+    instructions: |
+      1. Load config to get cloud providers
+      2. For AWS: discover accounts via Leapp CLI (leapp session list) or AWS profiles (aws configure list-profiles)
+      3. For Azure: discover subscriptions via az account list
+      4. For GCP: discover projects via gcloud projects list
+      5. Let user select accounts and confirm scope
+      6. Confirm time window (default: 24h rolling)
+      7. Verify credentials with sts/account/auth identity checks
+
+  - id: log-collection
+    name: "Log Collection"
+    description: "Collect audit logs from all selected accounts for the specified time window"
+    agent: cloud-sentinel
+    gate: auto
+    instructions: |
+      For each selected account:
+      - AWS: cloudtrail lookup-events (write-only filter) across configured regions (eu-central-1, us-east-1, eu-west-1, us-west-2)
+      - AWS: login-related events (ConsoleLogin, AssumeRoleWithSAML, SwitchRole)
+      - Azure: az monitor activity-log list for management events
+      - Azure: MS Graph sign-in and directory audit logs
+      - GCP: gcloud logging read admin activity and data access logs
+      Save raw output to /tmp/{provider}-audit/{account-id}/
+
+  - id: threat-detection
+    name: "Threat Detection"
+    description: "Analyze collected logs across 8 detection categories"
+    agent: cloud-sentinel
+    gate: auto
+    instructions: |
+      Analyze events against 8 categories:
+      1. Identity & Access — ConsoleLogin, MFA, root, brute force, impossible travel
+      2. IAM Mutations — CreateUser, CreateAccessKey, AttachPolicy, MFA removal
+      3. Defense Evasion — StopLogging, DeleteTrail, disable security tools
+      4. Data Exfiltration — public bucket policies, snapshot sharing, public access
+      5. Network Tampering — security groups 0.0.0.0/0, NACL/NSG changes
+      6. Resource Hijacking — mass instance creation, SSH key imports
+      7. Anomaly Detection — unusual IPs, user agents, time-of-day, AccessDenied spikes
+      8. Service-Specific — KMS, Secrets Manager, S3 mass fetch, Cost Explorer recon
+      Geo-locate source IPs via ipinfo.io for human principals
+
+  - id: correlation
+    name: "Cross-Account Correlation"
+    description: "Correlate findings across all audited accounts"
+    agent: cloud-sentinel
+    gate: auto
+    instructions: |
+      1. IP correlation — find IPs touching multiple accounts
+      2. User agent correlation — same unusual UA across accounts
+      3. Timing correlation — synchronized activity within 5-minute windows
+      4. Failed federation — SAML/STS failures across accounts
+      5. Shared resource access — cross-account role assumptions, shared snapshots
+      Skip if only 1 account was audited
+
+  - id: notification
+    name: "Notification Delivery"
+    description: "Optionally send findings via Slack or Microsoft Teams"
+    agent: cloud-sentinel
+    gate: approval
+    instructions: |
+      Ask user notification preference:
+      1. Slack — use rot-balance Slack plugin (send-message action)
+      2. Microsoft Teams — ask for incoming webhook URL, POST Adaptive Card via curl
+      3. None — skip notification, report only
+
+  - id: reporting
+    name: "Audit Report"
+    description: "Generate consolidated security audit report"
+    agent: cloud-sentinel
+    gate: auto
+    output:
+      - format: markdown
+        filename: "cloud-security-audit-{date}.md"
+      - format: pdf
+        filename: "cloud-security-audit-{date}.pdf"
+    instructions: |
+      Generate final report with:
+      1. Account summary table
+      2. Threat summary by category (Critical/High/Medium counts)
+      3. Per-account detailed findings
+      4. Human activity timeline
+      5. Cross-account correlation results
+      6. Anomalous IPs with geolocation
+      7. Verdict (CLEAN / SUSPICIOUS / COMPROMISED)
+      8. Prioritized actionable follow-ups
+      Save markdown to {output_folder}/cloud-security-audit-{date}.md
+      If PDF requested: attempt npx md-to-pdf, fallback to HTML template
+
+onError: halt

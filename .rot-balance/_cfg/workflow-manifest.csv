@@ -5,3 +5,5 @@ name,description,module,path
 "gdpr-full-audit","Complete GDPR audit with scoring and report","compliance",".rot-balance/compliance/workflows/gdpr-full-audit/workflow.yaml"
 "gdpr-quick-check","Quick GDPR compliance score","compliance",".rot-balance/compliance/workflows/gdpr-quick-check/workflow.yaml"
 "compliance-report","Generate compliance report from audit data","compliance",".rot-balance/compliance/workflows/compliance-report/workflow.yaml"
+"cloud-security-audit","Multi-account multi-cloud security audit with threat detection","security",".rot-balance/security/workflows/cloud-security-audit/workflow.yaml"
+"infra-scan","Infrastructure scan and architecture diagram generation","security",".rot-balance/security/workflows/infra-scan/workflow.yaml"

@@ -699,8 +699,10 @@ rot-balance includes a multi-agent system with specialized AI agents and composa
 | **dpo-advisor** | Data Protection Officer advisor — privacy guidance | 0.3 |
 | **key-guardian** | Key rotation & credential management specialist | 0.3 |
 | **crypto-auditor** | Encryption & security audit specialist | 0.2 |
+| **cloud-sentinel** | Multi-cloud security analyst — threat detection & cross-account correlation | 0.2 |
+| **infra-mapper** | Infrastructure mapping — resource discovery & architecture diagrams | 0.2 |
 
-### Skills (6 composable skills)
+### Skills (8 composable skills)
 
 | Skill | Purpose |
 |-------|---------|
@@ -710,8 +712,10 @@ rot-balance includes a multi-agent system with specialized AI agents and composa
 | `key-rotation` | Discover stale credentials and rotate them |
 | `secret-sync` | Synchronize secrets across cloud providers |
 | `security-audit` | Comprehensive security posture assessment |
+| `cloud-security-audit` | Multi-account, multi-cloud threat detection (AWS/Azure/GCP) with 8 detection categories, cross-account correlation, Slack/Teams notifications, and PDF reports |
+| `infra-scan` | Scan cloud infrastructure and generate architecture diagrams (draw.io XML + Mermaid) with resource inventory |
 
-### Workflows (6 YAML-defined pipelines)
+### Workflows (8 YAML-defined pipelines)
 
 | Workflow | Phases | Agents |
 |----------|:------:|:------:|
@@ -721,6 +725,8 @@ rot-balance includes a multi-agent system with specialized AI agents and composa
 | Key Rotation | 3 | 1 |
 | Secret Sync | 4 | 1 |
 | Security Audit | 3 | 1 |
+| Cloud Security Audit | 6 | 1 |
+| Infra Scan | 4 | 1 |
 
 ---
 
@@ -949,4 +955,4 @@ pnpm run lint
 
 ## License
 
-[MIT](LICENSE) — Arda Bade
+[MIT](LICENSE) — arbade

@@ -46,13 +46,17 @@ When activated:
 6. **Compliance Report** — Generate report from previous audit data
 7. **List Agents** — Show all available agents and their roles
 8. **List Workflows** — Show all available workflows
-9. **Exit** — End session
+9. **Cloud Security Audit** — Multi-account CloudTrail/Activity Log/Audit Log threat detection with cross-account correlation (agent: cloud-sentinel)
+10. **Infra Diagram** — Scan infrastructure and generate draw.io architecture diagrams (agent: infra-mapper)
+11. **Exit** — End session
 
 ## Routing Rules
 
 - Key rotation goals → key-guardian agent + rotate-keys workflow
 - GDPR/compliance goals → gdpr-inspector agent + gdpr-full-audit workflow
 - Encryption/secret audit goals → crypto-auditor agent + security-audit workflow
+- Multi-account security/CloudTrail/threat detection goals → cloud-sentinel agent + cloud-security-audit workflow
+- Infrastructure diagram/architecture mapping goals → infra-mapper agent + infra-scan workflow
 - Ambiguous goals → ask user to clarify, present options
 - Multi-domain goals → decompose into steps, execute agents in sequence
 
