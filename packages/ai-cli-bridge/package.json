@@ -1,46 +1,44 @@
 {
-  "name": "@rot-balance/ai-cli-bridge",
-  "version": "0.1.0",
-  "description": "Local CLI Bridge adapter for rot-balance (supports local gemini, claude commands)",
-  "type": "module",
-  "main": "dist/index.js",
-  "types": "dist/index.d.ts",
-  "files": [
-    "dist"
-  ],
-  "scripts": {
-    "build": "tsc",
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "typecheck": "tsc --noEmit",
-    "clean": "rm -rf dist"
-  },
-  "dependencies": {
-    "@rot-balance/core": "workspace:*"
-  },
-  "devDependencies": {
-    "@types/node": "^22.0.0",
-    "typescript": "^5.7.0",
-    "vitest": "^2.1.0"
-  },
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/arbade/rot-balance.git",
-    "directory": "packages/ai-cli-bridge"
-  },
-  "homepage": "https://github.com/arbade/rot-balance#readme",
-  "bugs": "https://github.com/arbade/rot-balance/issues",
-  "author": "Arda Bade <ardabthn@gmail.com>",
-  "license": "MIT",
-  "keywords": [
-    "rot-balance",
-    "ai",
-    "orchestration",
-    "workflow",
-    "multi-model",
-    "cli",
-    "local",
-    "gemini",
-    "claude"
-  ]
+	"name": "@rot-balance/ai-cli-bridge",
+	"version": "0.1.0",
+	"description": "Local CLI Bridge adapter for rot-balance (supports local gemini, claude commands)",
+	"type": "module",
+	"main": "dist/index.js",
+	"types": "dist/index.d.ts",
+	"files": ["dist"],
+	"scripts": {
+		"build": "tsc",
+		"test": "vitest run",
+		"test:watch": "vitest",
+		"typecheck": "tsc --noEmit",
+		"clean": "rm -rf dist"
+	},
+	"dependencies": {
+		"@rot-balance/core": "workspace:*"
+	},
+	"devDependencies": {
+		"@types/node": "^22.0.0",
+		"typescript": "^5.7.0",
+		"vitest": "^2.1.0"
+	},
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/arbade/rot-balance.git",
+		"directory": "packages/ai-cli-bridge"
+	},
+	"homepage": "https://github.com/arbade/rot-balance#readme",
+	"bugs": "https://github.com/arbade/rot-balance/issues",
+	"author": "Arda Bade <ardabthn@gmail.com>",
+	"license": "MIT",
+	"keywords": [
+		"rot-balance",
+		"ai",
+		"orchestration",
+		"workflow",
+		"multi-model",
+		"cli",
+		"local",
+		"gemini",
+		"claude"
+	]
 }

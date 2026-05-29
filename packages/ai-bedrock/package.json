@@ -1,58 +1,56 @@
 {
-  "name": "@rot-balance/ai-bedrock",
-  "version": "0.1.0",
-  "description": "AWS Bedrock adapter for rot-balance AI engine \u2014 Claude, Titan, Llama support via AWS Bedrock",
-  "type": "module",
-  "main": "dist/index.js",
-  "types": "dist/index.d.ts",
-  "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
-    }
-  },
-  "files": [
-    "dist"
-  ],
-  "scripts": {
-    "build": "tsc",
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "typecheck": "tsc --noEmit",
-    "clean": "rm -rf dist"
-  },
-  "dependencies": {
-    "@aws-sdk/client-bedrock-runtime": "^3.700.0",
-    "@rot-balance/core": "workspace:*"
-  },
-  "devDependencies": {
-    "@types/node": "^22.10.0",
-    "typescript": "^5.7.0",
-    "vitest": "^2.1.0",
-    "zod": "^3.24.0"
-  },
-  "license": "MIT",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/arbade/rot-balance.git",
-    "directory": "packages/ai-bedrock"
-  },
-  "homepage": "https://github.com/arbade/rot-balance#readme",
-  "bugs": "https://github.com/arbade/rot-balance/issues",
-  "author": "Arda Bade <ardabthn@gmail.com>",
-  "engines": {
-    "node": ">=20.0.0"
-  },
-  "keywords": [
-    "rot-balance",
-    "ai",
-    "orchestration",
-    "workflow",
-    "multi-model",
-    "aws",
-    "bedrock",
-    "claude",
-    "titan",
-    "llm"
-  ]
+	"name": "@rot-balance/ai-bedrock",
+	"version": "0.1.0",
+	"description": "AWS Bedrock adapter for rot-balance AI engine \u2014 Claude, Titan, Llama support via AWS Bedrock",
+	"type": "module",
+	"main": "dist/index.js",
+	"types": "dist/index.d.ts",
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"import": "./dist/index.js"
+		}
+	},
+	"files": ["dist"],
+	"scripts": {
+		"build": "tsc",
+		"test": "vitest run",
+		"test:watch": "vitest",
+		"typecheck": "tsc --noEmit",
+		"clean": "rm -rf dist"
+	},
+	"dependencies": {
+		"@aws-sdk/client-bedrock-runtime": "^3.700.0",
+		"@rot-balance/core": "workspace:*"
+	},
+	"devDependencies": {
+		"@types/node": "^22.10.0",
+		"typescript": "^5.7.0",
+		"vitest": "^2.1.0",
+		"zod": "^3.24.0"
+	},
+	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/arbade/rot-balance.git",
+		"directory": "packages/ai-bedrock"
+	},
+	"homepage": "https://github.com/arbade/rot-balance#readme",
+	"bugs": "https://github.com/arbade/rot-balance/issues",
+	"author": "Arda Bade <ardabthn@gmail.com>",
+	"engines": {
+		"node": ">=20.0.0"
+	},
+	"keywords": [
+		"rot-balance",
+		"ai",
+		"orchestration",
+		"workflow",
+		"multi-model",
+		"aws",
+		"bedrock",
+		"claude",
+		"titan",
+		"llm"
+	]
 }

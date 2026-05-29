@@ -1,57 +1,55 @@
 {
-  "name": "@rot-balance/plugin-azure",
-  "version": "0.2.0",
-  "description": "Azure AD plugin for rot-balance \u2014 manage app registrations and secrets with transactional rollback",
-  "type": "module",
-  "main": "dist/index.js",
-  "types": "dist/index.d.ts",
-  "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
-    }
-  },
-  "files": [
-    "dist"
-  ],
-  "scripts": {
-    "build": "tsc",
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "typecheck": "tsc --noEmit",
-    "clean": "rm -rf dist"
-  },
-  "dependencies": {
-    "@azure/identity": "^4.0.0",
-    "@azure/arm-authorization": "^9.0.0",
-    "@rot-balance/core": "workspace:*"
-  },
-  "devDependencies": {
-    "@types/node": "^25.9.1",
-    "typescript": "^5.7.0",
-    "vitest": "^2.1.0"
-  },
-  "license": "MIT",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/arbade/rot-balance.git",
-    "directory": "packages/plugin-azure"
-  },
-  "homepage": "https://github.com/arbade/rot-balance#readme",
-  "bugs": "https://github.com/arbade/rot-balance/issues",
-  "author": "Arda Bade <ardabthn@gmail.com>",
-  "engines": {
-    "node": ">=20.0.0"
-  },
-  "keywords": [
-    "rot-balance",
-    "ai",
-    "orchestration",
-    "workflow",
-    "multi-model",
-    "azure",
-    "ad",
-    "security",
-    "key-rotation"
-  ]
+	"name": "@rot-balance/plugin-azure",
+	"version": "0.2.0",
+	"description": "Azure AD plugin for rot-balance \u2014 manage app registrations and secrets with transactional rollback",
+	"type": "module",
+	"main": "dist/index.js",
+	"types": "dist/index.d.ts",
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"import": "./dist/index.js"
+		}
+	},
+	"files": ["dist"],
+	"scripts": {
+		"build": "tsc",
+		"test": "vitest run",
+		"test:watch": "vitest",
+		"typecheck": "tsc --noEmit",
+		"clean": "rm -rf dist"
+	},
+	"dependencies": {
+		"@azure/identity": "^4.0.0",
+		"@azure/arm-authorization": "^9.0.0",
+		"@rot-balance/core": "workspace:*"
+	},
+	"devDependencies": {
+		"@types/node": "^25.9.1",
+		"typescript": "^5.7.0",
+		"vitest": "^2.1.0"
+	},
+	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/arbade/rot-balance.git",
+		"directory": "packages/plugin-azure"
+	},
+	"homepage": "https://github.com/arbade/rot-balance#readme",
+	"bugs": "https://github.com/arbade/rot-balance/issues",
+	"author": "Arda Bade <ardabthn@gmail.com>",
+	"engines": {
+		"node": ">=20.0.0"
+	},
+	"keywords": [
+		"rot-balance",
+		"ai",
+		"orchestration",
+		"workflow",
+		"multi-model",
+		"azure",
+		"ad",
+		"security",
+		"key-rotation"
+	]
 }

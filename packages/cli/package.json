@@ -1,88 +1,88 @@
 {
-  "name": "rot-balance",
-  "version": "0.1.0",
-  "description": "AI-driven workflow orchestration with transactional safety — multi-model, multi-SaaS, zero-knowledge security",
-  "type": "module",
-  "bin": {
-    "rot-balance": "dist/bin.js"
-  },
-  "main": "dist/bin.js",
-  "files": [
-    "dist",
-    "dist/templates",
-    "dist/bundled-skills",
-    "dist/bundled-commands"
-  ],
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/arbade/rot-balance.git",
-    "directory": "packages/cli"
-  },
-  "homepage": "https://github.com/arbade/rot-balance#readme",
-  "bugs": "https://github.com/arbade/rot-balance/issues",
-  "author": "Arda Bade <ardabthn@gmail.com>",
-  "engines": {
-    "node": ">=20.0.0"
-  },
-  "scripts": {
-    "build": "tsc && rm -rf dist/templates dist/bundled-skills dist/bundled-commands && cp -r src/templates dist/templates && cp -r src/bundled-skills dist/bundled-skills && cp -r src/bundled-commands dist/bundled-commands",
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "typecheck": "tsc --noEmit",
-    "clean": "rm -rf dist"
-  },
-  "dependencies": {
-    "@clack/prompts": "^1.4.0",
-    "@rot-balance/ai-anthropic": "workspace:*",
-    "@rot-balance/ai-azure": "workspace:*",
-    "@rot-balance/ai-bedrock": "workspace:*",
-    "@rot-balance/ai-cohere": "workspace:*",
-    "@rot-balance/ai-deepseek": "workspace:*",
-    "@rot-balance/ai-google": "workspace:*",
-    "@rot-balance/ai-groq": "workspace:*",
-    "@rot-balance/ai-mistral": "workspace:*",
-    "@rot-balance/ai-ollama": "workspace:*",
-    "@rot-balance/ai-openai": "workspace:*",
-    "@rot-balance/ai-openrouter": "workspace:*",
-    "@rot-balance/ai-cli-bridge": "workspace:*",
-    "@rot-balance/ai-xai": "workspace:*",
-    "@rot-balance/core": "workspace:*",
-    "@rot-balance/plugin-aws": "workspace:*",
-    "@rot-balance/plugin-azure": "workspace:*",
-    "@rot-balance/plugin-gcp": "workspace:*",
-    "@rot-balance/plugin-bitbucket": "workspace:*",
-    "@rot-balance/plugin-github": "workspace:*",
-    "@rot-balance/plugin-gitlab": "workspace:*",
-    "@rot-balance/plugin-jira": "workspace:*",
-    "@rot-balance/plugin-kubernetes": "workspace:*",
-    "@rot-balance/plugin-linear": "workspace:*",
-    "@rot-balance/plugin-privacy-crawler": "workspace:*",
-    "@rot-balance/plugin-slack": "workspace:*",
-    "chalk": "^5.6.2",
-    "cli-table3": "^0.6.5",
-    "dotenv": "^17.4.2",
-    "ora": "^9.4.0",
-    "yaml": "^2.9.0",
-    "yargs": "^17.7.0"
-  },
-  "devDependencies": {
-    "@types/node": "^25.9.1",
-    "@types/yargs": "^17.0.33",
-    "typescript": "^5.7.0",
-    "vitest": "^2.1.0"
-  },
-  "keywords": [
-    "ai",
-    "agent",
-    "orchestration",
-    "llm",
-    "multi-model",
-    "rollback",
-    "transactional",
-    "workflow",
-    "key-rotation",
-    "devops",
-    "security"
-  ],
-  "license": "MIT"
+	"name": "rot-balance",
+	"version": "0.1.0",
+	"description": "AI-driven workflow orchestration with transactional safety — multi-model, multi-SaaS, zero-knowledge security",
+	"type": "module",
+	"bin": {
+		"rot-balance": "dist/bin.js"
+	},
+	"main": "dist/bin.js",
+	"files": [
+		"dist",
+		"dist/templates",
+		"dist/bundled-skills",
+		"dist/bundled-commands"
+	],
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/arbade/rot-balance.git",
+		"directory": "packages/cli"
+	},
+	"homepage": "https://github.com/arbade/rot-balance#readme",
+	"bugs": "https://github.com/arbade/rot-balance/issues",
+	"author": "Arda Bade <ardabthn@gmail.com>",
+	"engines": {
+		"node": ">=20.0.0"
+	},
+	"scripts": {
+		"build": "tsc && rm -rf dist/templates dist/bundled-skills dist/bundled-commands && cp -r src/templates dist/templates && cp -r src/bundled-skills dist/bundled-skills && cp -r src/bundled-commands dist/bundled-commands",
+		"test": "vitest run",
+		"test:watch": "vitest",
+		"typecheck": "tsc --noEmit",
+		"clean": "rm -rf dist"
+	},
+	"dependencies": {
+		"@clack/prompts": "^1.4.0",
+		"@rot-balance/ai-anthropic": "workspace:*",
+		"@rot-balance/ai-azure": "workspace:*",
+		"@rot-balance/ai-bedrock": "workspace:*",
+		"@rot-balance/ai-cohere": "workspace:*",
+		"@rot-balance/ai-deepseek": "workspace:*",
+		"@rot-balance/ai-google": "workspace:*",
+		"@rot-balance/ai-groq": "workspace:*",
+		"@rot-balance/ai-mistral": "workspace:*",
+		"@rot-balance/ai-ollama": "workspace:*",
+		"@rot-balance/ai-openai": "workspace:*",
+		"@rot-balance/ai-openrouter": "workspace:*",
+		"@rot-balance/ai-cli-bridge": "workspace:*",
+		"@rot-balance/ai-xai": "workspace:*",
+		"@rot-balance/core": "workspace:*",
+		"@rot-balance/plugin-aws": "workspace:*",
+		"@rot-balance/plugin-azure": "workspace:*",
+		"@rot-balance/plugin-gcp": "workspace:*",
+		"@rot-balance/plugin-bitbucket": "workspace:*",
+		"@rot-balance/plugin-github": "workspace:*",
+		"@rot-balance/plugin-gitlab": "workspace:*",
+		"@rot-balance/plugin-jira": "workspace:*",
+		"@rot-balance/plugin-kubernetes": "workspace:*",
+		"@rot-balance/plugin-linear": "workspace:*",
+		"@rot-balance/plugin-privacy-crawler": "workspace:*",
+		"@rot-balance/plugin-slack": "workspace:*",
+		"chalk": "^5.6.2",
+		"cli-table3": "^0.6.5",
+		"dotenv": "^17.4.2",
+		"ora": "^9.4.0",
+		"yaml": "^2.9.0",
+		"yargs": "^17.7.0"
+	},
+	"devDependencies": {
+		"@types/node": "^25.9.1",
+		"@types/yargs": "^17.0.33",
+		"typescript": "^5.7.0",
+		"vitest": "^2.1.0"
+	},
+	"keywords": [
+		"ai",
+		"agent",
+		"orchestration",
+		"llm",
+		"multi-model",
+		"rollback",
+		"transactional",
+		"workflow",
+		"key-rotation",
+		"devops",
+		"security"
+	],
+	"license": "MIT"
 }

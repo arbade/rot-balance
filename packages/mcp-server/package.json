@@ -1,54 +1,52 @@
 {
-  "name": "@rot-balance/mcp-server",
-  "version": "0.1.0",
-  "description": "MCP server for rot-balance — enables IDE integration with Cursor, VS Code Copilot, and other MCP-compatible tools",
-  "type": "module",
-  "bin": {
-    "rot-balance-mcp": "dist/index.js"
-  },
-  "main": "dist/index.js",
-  "types": "dist/index.d.ts",
-  "files": [
-    "dist"
-  ],
-  "scripts": {
-    "build": "tsc",
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "typecheck": "tsc --noEmit",
-    "clean": "rm -rf dist"
-  },
-  "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.12.1",
-    "@rot-balance/core": "workspace:*",
-    "yaml": "^2.9.0",
-    "zod": "^3.24.0"
-  },
-  "devDependencies": {
-    "@types/node": "^25.9.1",
-    "typescript": "^5.7.0",
-    "vitest": "^2.1.0"
-  },
-  "keywords": [
-    "mcp",
-    "model-context-protocol",
-    "rot-balance",
-    "ai",
-    "orchestration",
-    "cursor",
-    "vscode",
-    "copilot"
-  ],
-  "license": "MIT",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/arbade/rot-balance.git",
-    "directory": "packages/mcp-server"
-  },
-  "homepage": "https://github.com/arbade/rot-balance#readme",
-  "bugs": "https://github.com/arbade/rot-balance/issues",
-  "author": "Arda Bade <ardabthn@gmail.com>",
-  "engines": {
-    "node": ">=20.0.0"
-  }
+	"name": "@rot-balance/mcp-server",
+	"version": "0.1.0",
+	"description": "MCP server for rot-balance — enables IDE integration with Cursor, VS Code Copilot, and other MCP-compatible tools",
+	"type": "module",
+	"bin": {
+		"rot-balance-mcp": "dist/index.js"
+	},
+	"main": "dist/index.js",
+	"types": "dist/index.d.ts",
+	"files": ["dist"],
+	"scripts": {
+		"build": "tsc",
+		"test": "vitest run",
+		"test:watch": "vitest",
+		"typecheck": "tsc --noEmit",
+		"clean": "rm -rf dist"
+	},
+	"dependencies": {
+		"@modelcontextprotocol/sdk": "^1.12.1",
+		"@rot-balance/core": "workspace:*",
+		"yaml": "^2.9.0",
+		"zod": "^3.24.0"
+	},
+	"devDependencies": {
+		"@types/node": "^25.9.1",
+		"typescript": "^5.7.0",
+		"vitest": "^2.1.0"
+	},
+	"keywords": [
+		"mcp",
+		"model-context-protocol",
+		"rot-balance",
+		"ai",
+		"orchestration",
+		"cursor",
+		"vscode",
+		"copilot"
+	],
+	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/arbade/rot-balance.git",
+		"directory": "packages/mcp-server"
+	},
+	"homepage": "https://github.com/arbade/rot-balance#readme",
+	"bugs": "https://github.com/arbade/rot-balance/issues",
+	"author": "Arda Bade <ardabthn@gmail.com>",
+	"engines": {
+		"node": ">=20.0.0"
+	}
 }

@@ -1,66 +1,66 @@
 import type { z } from "zod";
 
 export interface AIEngineAdapter {
-  readonly name: string;
-  readonly models: string[];
+	readonly name: string;
+	readonly models: string[];
 
-  generate<T>(params: GenerateParams<T>): Promise<GenerateResult<T>>;
-  stream(params: GenerateParams): AsyncIterable<StreamChunk>;
-  healthCheck(): Promise<HealthCheckResult>;
+	generate<T>(params: GenerateParams<T>): Promise<GenerateResult<T>>;
+	stream(params: GenerateParams): AsyncIterable<StreamChunk>;
+	healthCheck(): Promise<HealthCheckResult>;
 }
 
 export interface GenerateParams<T = unknown> {
-  model: string;
-  systemPrompt: string;
-  messages: Message[];
-  schema?: z.ZodType<T>;
-  temperature?: number;
-  maxTokens?: number;
-  tools?: ToolDefinition[];
-  timeout?: number;
+	model: string;
+	systemPrompt: string;
+	messages: Message[];
+	schema?: z.ZodType<T>;
+	temperature?: number;
+	maxTokens?: number;
+	tools?: ToolDefinition[];
+	timeout?: number;
 }
 
 export interface Message {
-  role: "user" | "assistant" | "system";
-  content: string;
+	role: "user" | "assistant" | "system";
+	content: string;
 }
 
 export interface ToolDefinition {
-  name: string;
-  description: string;
-  inputSchema: Record<string, unknown>;
+	name: string;
+	description: string;
+	inputSchema: Record<string, unknown>;
 }
 
 export interface ToolCallResult {
-  id: string;
-  name: string;
-  input: Record<string, unknown>;
+	id: string;
+	name: string;
+	input: Record<string, unknown>;
 }
 
 export interface GenerateResult<T = unknown> {
-  content: T;
-  usage: TokenUsage;
-  model: string;
-  latencyMs: number;
-  cached: boolean;
-  toolCalls?: ToolCallResult[];
-  stopReason?: "end_turn" | "tool_use" | "max_tokens";
+	content: T;
+	usage: TokenUsage;
+	model: string;
+	latencyMs: number;
+	cached: boolean;
+	toolCalls?: ToolCallResult[];
+	stopReason?: "end_turn" | "tool_use" | "max_tokens";
 }
 
 export interface TokenUsage {
-  inputTokens: number;
-  outputTokens: number;
-  cost?: number;
+	inputTokens: number;
+	outputTokens: number;
+	cost?: number;
 }
 
 export interface StreamChunk {
-  type: "text" | "tool_call" | "error" | "done";
-  content: string;
-  metadata?: Record<string, unknown>;
+	type: "text" | "tool_call" | "error" | "done";
+	content: string;
+	metadata?: Record<string, unknown>;
 }
 
 export interface HealthCheckResult {
-  ok: boolean;
-  latencyMs: number;
-  error?: string;
+	ok: boolean;
+	latencyMs: number;
+	error?: string;
 }

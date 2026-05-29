@@ -1,36 +1,37 @@
-import { describe, it, expect } from "vitest";
+import { describe, expect, it } from "vitest";
 import { PrivacyCrawlerPlugin } from "./plugin.js";
 
 describe("PrivacyCrawlerPlugin", () => {
-  const plugin = new PrivacyCrawlerPlugin();
+	const plugin = new PrivacyCrawlerPlugin();
 
-  it("has correct name and version", () => {
-    expect(plugin.name).toBe("privacy-crawler");
-    expect(plugin.version).toBe("0.1.0");
-  });
+	it("has correct name and version", () => {
+		expect(plugin.name).toBe("privacy-crawler");
+		expect(plugin.version).toBe("0.1.0");
+	});
 
-  it("declares crawl-privacy-notice and analyze-text actions", () => {
-    expect(Object.keys(plugin.actions)).toEqual([
-      "crawl-privacy-notice",
-      "analyze-text",
-    ]);
-  });
+	it("declares crawl-privacy-notice and analyze-text actions", () => {
+		expect(Object.keys(plugin.actions)).toEqual([
+			"crawl-privacy-notice",
+			"analyze-text",
+		]);
+	});
 
-  it("marks both actions as not reversible", () => {
-    expect(plugin.actions["crawl-privacy-notice"].reversible).toBe(false);
-    expect(plugin.actions["analyze-text"].reversible).toBe(false);
-  });
+	it("marks both actions as not reversible", () => {
+		expect(plugin.actions["crawl-privacy-notice"].reversible).toBe(false);
+		expect(plugin.actions["analyze-text"].reversible).toBe(false);
+	});
 
-  it("throws when not initialized", async () => {
-    await expect(plugin.execute("analyze-text", { text: "test" }))
-      .rejects.toThrow("not initialized");
-  });
+	it("throws when not initialized", async () => {
+		await expect(
+			plugin.execute("analyze-text", { text: "test" }),
+		).rejects.toThrow("not initialized");
+	});
 
-  it("can analyze privacy notice text", async () => {
-    await plugin.initialize({});
+	it("can analyze privacy notice text", async () => {
+		await plugin.initialize({});
 
-    const result = await plugin.execute("analyze-text", {
-      text: `
+		const result = await plugin.execute("analyze-text", {
+			text: `
         Privacy Policy
 
         ACME Corporation Ltd, 123 Main Street, London.
@@ -55,33 +56,33 @@ describe("PrivacyCrawlerPlugin", () => {
 
         We use automated decision-making and profiling for fraud detection.
       `,
-    });
+		});
 
-    expect(result.success).toBe(true);
-    expect(result.data.checks).toBeDefined();
+		expect(result.success).toBe(true);
+		expect(result.data.checks).toBeDefined();
 
-    const checks = result.data.checks as Record<string, { pass: boolean }>;
-    expect(checks["TN-001"].pass).toBe(true);
-    expect(checks["TN-002"].pass).toBe(true);
-    expect(checks["TN-003"].pass).toBe(true);
-    expect(checks["TN-009"].pass).toBe(true);
-    expect(checks["TN-010"].pass).toBe(true);
-    expect(checks["TN-011"].pass).toBe(true);
-  });
+		const checks = result.data.checks as Record<string, { pass: boolean }>;
+		expect(checks["TN-001"].pass).toBe(true);
+		expect(checks["TN-002"].pass).toBe(true);
+		expect(checks["TN-003"].pass).toBe(true);
+		expect(checks["TN-009"].pass).toBe(true);
+		expect(checks["TN-010"].pass).toBe(true);
+		expect(checks["TN-011"].pass).toBe(true);
+	});
 
-  it("detects missing elements in privacy notice", async () => {
-    await plugin.initialize({});
+	it("detects missing elements in privacy notice", async () => {
+		await plugin.initialize({});
 
-    const result = await plugin.execute("analyze-text", {
-      text: "This is our simple website. We collect some data.",
-    });
+		const result = await plugin.execute("analyze-text", {
+			text: "This is our simple website. We collect some data.",
+		});
 
-    expect(result.success).toBe(true);
-    const findings = result.data.findings as Array<{ check: string }>;
-    expect(findings.length).toBeGreaterThan(0);
+		expect(result.success).toBe(true);
+		const findings = result.data.findings as Array<{ check: string }>;
+		expect(findings.length).toBeGreaterThan(0);
 
-    const failedChecks = findings.map((f) => f.check);
-    expect(failedChecks).toContain("TN-002");
-    expect(failedChecks).toContain("TN-009");
-  });
+		const failedChecks = findings.map((f) => f.check);
+		expect(failedChecks).toContain("TN-002");
+		expect(failedChecks).toContain("TN-009");
+	});
 });

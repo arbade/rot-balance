@@ -1,16 +1,16 @@
 {
-  "name": "AI-generated plan",
-  "description": "Rotate AWS keys",
-  "version": "1",
-  "onError": "rollback",
-  "steps": [
-    {
-      "sequence": 1,
-      "name": "Create key",
-      "plugin": "aws",
-      "action": "create-access-key",
-      "parameters": {},
-      "dependsOn": []
-    }
-  ]
+	"name": "AI-generated plan",
+	"description": "Rotate AWS keys",
+	"version": "1",
+	"onError": "rollback",
+	"steps": [
+		{
+			"sequence": 1,
+			"name": "Create key",
+			"plugin": "aws",
+			"action": "create-access-key",
+			"parameters": {},
+			"dependsOn": []
+		}
+	]
 }

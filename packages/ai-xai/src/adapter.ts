@@ -1,302 +1,300 @@
-import OpenAI from "openai";
 import type {
-  AIEngineAdapter,
-  GenerateParams,
-  GenerateResult,
-  StreamChunk,
-  HealthCheckResult,
-  ToolDefinition,
+	AIEngineAdapter,
+	GenerateParams,
+	GenerateResult,
+	HealthCheckResult,
+	StreamChunk,
+	ToolDefinition,
 } from "@rot-balance/core";
+import OpenAI from "openai";
 
 export interface XAIAdapterOptions {
-  apiKey?: string;
-  baseURL?: string;
+	apiKey?: string;
+	baseURL?: string;
 }
 
 const SUPPORTED_MODELS = [
-  // Grok 3 family
-  "grok-3",
-  "grok-3-fast",
-  "grok-3-mini",
-  "grok-3-mini-fast",
-  // Grok 2 family
-  "grok-2-1212",
-  "grok-2-vision-1212",
-  // Grok Beta
-  "grok-beta",
-  "grok-vision-beta",
+	// Grok 3 family
+	"grok-3",
+	"grok-3-fast",
+	"grok-3-mini",
+	"grok-3-mini-fast",
+	// Grok 2 family
+	"grok-2-1212",
+	"grok-2-vision-1212",
+	// Grok Beta
+	"grok-beta",
+	"grok-vision-beta",
 ] as const;
 
 export class XAIAdapter implements AIEngineAdapter {
-  readonly name = "xai";
-  readonly models: string[] = [...SUPPORTED_MODELS];
+	readonly name = "xai";
+	readonly models: string[] = [...SUPPORTED_MODELS];
 
-  private readonly client: OpenAI;
+	private readonly client: OpenAI;
 
-  constructor(options: XAIAdapterOptions = {}) {
-    const apiKey = options.apiKey ?? process.env.XAI_API_KEY;
-    if (!apiKey) {
-      throw new Error(
-        "xAI API key is required. Provide it via constructor options or XAI_API_KEY environment variable.",
-      );
-    }
+	constructor(options: XAIAdapterOptions = {}) {
+		const apiKey = options.apiKey ?? process.env.XAI_API_KEY;
+		if (!apiKey) {
+			throw new Error(
+				"xAI API key is required. Provide it via constructor options or XAI_API_KEY environment variable.",
+			);
+		}
 
-    this.client = new OpenAI({
-      apiKey,
-      baseURL: options.baseURL ?? "https://api.x.ai/v1",
-    });
-  }
+		this.client = new OpenAI({
+			apiKey,
+			baseURL: options.baseURL ?? "https://api.x.ai/v1",
+		});
+	}
 
-  async generate<T>(params: GenerateParams<T>): Promise<GenerateResult<T>> {
-    const start = performance.now();
+	async generate<T>(params: GenerateParams<T>): Promise<GenerateResult<T>> {
+		const start = performance.now();
 
-    const messages = this.buildMessages(params);
-    const requestBody: OpenAI.Chat.ChatCompletionCreateParamsNonStreaming = {
-      model: params.model,
-      messages,
-      stream: false,
-      ...(params.temperature !== undefined
-        ? { temperature: params.temperature }
-        : {}),
-      ...(params.maxTokens !== undefined
-        ? { max_tokens: params.maxTokens }
-        : {}),
-    };
+		const messages = this.buildMessages(params);
+		const requestBody: OpenAI.Chat.ChatCompletionCreateParamsNonStreaming = {
+			model: params.model,
+			messages,
+			stream: false,
+			...(params.temperature !== undefined
+				? { temperature: params.temperature }
+				: {}),
+			...(params.maxTokens !== undefined
+				? { max_tokens: params.maxTokens }
+				: {}),
+		};
 
-    if (params.schema) {
-      const s = params.schema as unknown as Record<string, unknown>;
-      let schemaObj: Record<string, unknown>;
+		if (params.schema) {
+			const s = params.schema as unknown as Record<string, unknown>;
+			let schemaObj: Record<string, unknown>;
 
-      if ("jsonSchema" in s && typeof s.jsonSchema === "object") {
-        schemaObj = s.jsonSchema as Record<string, unknown>;
-      } else if (
-        "_def" in s &&
-        typeof s._def === "object" &&
-        s._def !== null &&
-        "jsonSchema" in (s._def as Record<string, unknown>) &&
-        typeof (s._def as Record<string, unknown>).jsonSchema === "object"
-      ) {
-        schemaObj = (s._def as Record<string, unknown>)
-          .jsonSchema as Record<string, unknown>;
-      } else {
-        schemaObj = zodToJsonSchema(params.schema);
-      }
+			if ("jsonSchema" in s && typeof s.jsonSchema === "object") {
+				schemaObj = s.jsonSchema as Record<string, unknown>;
+			} else if (
+				"_def" in s &&
+				typeof s._def === "object" &&
+				s._def !== null &&
+				"jsonSchema" in (s._def as Record<string, unknown>) &&
+				typeof (s._def as Record<string, unknown>).jsonSchema === "object"
+			) {
+				schemaObj = (s._def as Record<string, unknown>).jsonSchema as Record<
+					string,
+					unknown
+				>;
+			} else {
+				schemaObj = zodToJsonSchema(params.schema);
+			}
 
-      requestBody.response_format = {
-        type: "json_schema",
-        json_schema: {
-          name: "output",
-          schema: schemaObj,
-        },
-      };
-    }
+			requestBody.response_format = {
+				type: "json_schema",
+				json_schema: {
+					name: "output",
+					schema: schemaObj,
+				},
+			};
+		}
 
-    if (params.tools && params.tools.length > 0) {
-      requestBody.tools = params.tools.map(mapToolDefinition);
-    }
+		if (params.tools && params.tools.length > 0) {
+			requestBody.tools = params.tools.map(mapToolDefinition);
+		}
 
-    try {
-      const response = await this.callWithTimeout(
-        () => this.client.chat.completions.create(requestBody),
-        params.timeout,
-      );
+		try {
+			const response = await this.callWithTimeout(
+				() => this.client.chat.completions.create(requestBody),
+				params.timeout,
+			);
 
-      const latencyMs = performance.now() - start;
-      const choice = response.choices[0];
-      const rawContent = choice?.message?.content ?? "";
+			const latencyMs = performance.now() - start;
+			const choice = response.choices[0];
+			const rawContent = choice?.message?.content ?? "";
 
-      let content: T;
-      if (params.schema) {
-        const parsed = JSON.parse(rawContent);
-        content = params.schema.parse(parsed) as T;
-      } else {
-        content = rawContent as unknown as T;
-      }
+			let content: T;
+			if (params.schema) {
+				const parsed = JSON.parse(rawContent);
+				content = params.schema.parse(parsed) as T;
+			} else {
+				content = rawContent as unknown as T;
+			}
 
-      return {
-        content,
-        usage: {
-          inputTokens: response.usage?.prompt_tokens ?? 0,
-          outputTokens: response.usage?.completion_tokens ?? 0,
-        },
-        model: response.model,
-        latencyMs,
-        cached: false,
-      };
-    } catch (error) {
-      throw this.wrapError(error);
-    }
-  }
+			return {
+				content,
+				usage: {
+					inputTokens: response.usage?.prompt_tokens ?? 0,
+					outputTokens: response.usage?.completion_tokens ?? 0,
+				},
+				model: response.model,
+				latencyMs,
+				cached: false,
+			};
+		} catch (error) {
+			throw this.wrapError(error);
+		}
+	}
 
-  async *stream(params: GenerateParams): AsyncIterable<StreamChunk> {
-    const messages = this.buildMessages(params);
-    const requestBody: OpenAI.Chat.ChatCompletionCreateParamsStreaming = {
-      model: params.model,
-      messages,
-      stream: true,
-      ...(params.temperature !== undefined
-        ? { temperature: params.temperature }
-        : {}),
-      ...(params.maxTokens !== undefined
-        ? { max_tokens: params.maxTokens }
-        : {}),
-    };
+	async *stream(params: GenerateParams): AsyncIterable<StreamChunk> {
+		const messages = this.buildMessages(params);
+		const requestBody: OpenAI.Chat.ChatCompletionCreateParamsStreaming = {
+			model: params.model,
+			messages,
+			stream: true,
+			...(params.temperature !== undefined
+				? { temperature: params.temperature }
+				: {}),
+			...(params.maxTokens !== undefined
+				? { max_tokens: params.maxTokens }
+				: {}),
+		};
 
-    if (params.tools && params.tools.length > 0) {
-      requestBody.tools = params.tools.map(mapToolDefinition);
-    }
+		if (params.tools && params.tools.length > 0) {
+			requestBody.tools = params.tools.map(mapToolDefinition);
+		}
 
-    let stream: AsyncIterable<OpenAI.Chat.Completions.ChatCompletionChunk>;
+		let stream: AsyncIterable<OpenAI.Chat.Completions.ChatCompletionChunk>;
 
-    try {
-      stream = await this.callWithTimeout(
-        () => this.client.chat.completions.create(requestBody),
-        params.timeout,
-      );
-    } catch (error) {
-      yield { type: "error", content: String(error) };
-      return;
-    }
+		try {
+			stream = await this.callWithTimeout(
+				() => this.client.chat.completions.create(requestBody),
+				params.timeout,
+			);
+		} catch (error) {
+			yield { type: "error", content: String(error) };
+			return;
+		}
 
-    try {
-      for await (const chunk of stream) {
-        const delta = chunk.choices[0]?.delta;
-        if (!delta) continue;
+		try {
+			for await (const chunk of stream) {
+				const delta = chunk.choices[0]?.delta;
+				if (!delta) continue;
 
-        if (delta.content) {
-          yield { type: "text", content: delta.content };
-        }
+				if (delta.content) {
+					yield { type: "text", content: delta.content };
+				}
 
-        if (delta.tool_calls) {
-          for (const tc of delta.tool_calls) {
-            yield {
-              type: "tool_call",
-              content: tc.function?.arguments ?? "",
-              metadata: {
-                toolCallId: tc.id,
-                name: tc.function?.name,
-                index: tc.index,
-              },
-            };
-          }
-        }
-      }
+				if (delta.tool_calls) {
+					for (const tc of delta.tool_calls) {
+						yield {
+							type: "tool_call",
+							content: tc.function?.arguments ?? "",
+							metadata: {
+								toolCallId: tc.id,
+								name: tc.function?.name,
+								index: tc.index,
+							},
+						};
+					}
+				}
+			}
 
-      yield { type: "done", content: "" };
-    } catch (error) {
-      yield { type: "error", content: String(error) };
-    }
-  }
+			yield { type: "done", content: "" };
+		} catch (error) {
+			yield { type: "error", content: String(error) };
+		}
+	}
 
-  async healthCheck(): Promise<HealthCheckResult> {
-    const start = performance.now();
+	async healthCheck(): Promise<HealthCheckResult> {
+		const start = performance.now();
 
-    try {
-      await this.client.chat.completions.create({
-        model: "grok-3-mini-fast",
-        messages: [{ role: "user", content: "ping" }],
-        max_tokens: 1,
-      });
+		try {
+			await this.client.chat.completions.create({
+				model: "grok-3-mini-fast",
+				messages: [{ role: "user", content: "ping" }],
+				max_tokens: 1,
+			});
 
-      return {
-        ok: true,
-        latencyMs: performance.now() - start,
-      };
-    } catch (error) {
-      return {
-        ok: false,
-        latencyMs: performance.now() - start,
-        error: error instanceof Error ? error.message : String(error),
-      };
-    }
-  }
+			return {
+				ok: true,
+				latencyMs: performance.now() - start,
+			};
+		} catch (error) {
+			return {
+				ok: false,
+				latencyMs: performance.now() - start,
+				error: error instanceof Error ? error.message : String(error),
+			};
+		}
+	}
 
-  private buildMessages(
-    params: GenerateParams,
-  ): OpenAI.Chat.ChatCompletionMessageParam[] {
-    const messages: OpenAI.Chat.ChatCompletionMessageParam[] = [];
+	private buildMessages(
+		params: GenerateParams,
+	): OpenAI.Chat.ChatCompletionMessageParam[] {
+		const messages: OpenAI.Chat.ChatCompletionMessageParam[] = [];
 
-    if (params.systemPrompt) {
-      messages.push({ role: "system", content: params.systemPrompt });
-    }
+		if (params.systemPrompt) {
+			messages.push({ role: "system", content: params.systemPrompt });
+		}
 
-    for (const msg of params.messages) {
-      if (msg.role === "system") {
-        messages.push({ role: "system", content: msg.content });
-      } else if (msg.role === "assistant") {
-        messages.push({ role: "assistant", content: msg.content });
-      } else {
-        messages.push({ role: "user", content: msg.content });
-      }
-    }
+		for (const msg of params.messages) {
+			if (msg.role === "system") {
+				messages.push({ role: "system", content: msg.content });
+			} else if (msg.role === "assistant") {
+				messages.push({ role: "assistant", content: msg.content });
+			} else {
+				messages.push({ role: "user", content: msg.content });
+			}
+		}
 
-    return messages;
-  }
+		return messages;
+	}
 
-  private async callWithTimeout<R>(
-    fn: () => Promise<R>,
-    timeoutMs?: number,
-  ): Promise<R> {
-    if (!timeoutMs) {
-      return fn();
-    }
+	private async callWithTimeout<R>(
+		fn: () => Promise<R>,
+		timeoutMs?: number,
+	): Promise<R> {
+		if (!timeoutMs) {
+			return fn();
+		}
 
-    return Promise.race([
-      fn(),
-      new Promise<never>((_, reject) => {
-        setTimeout(
-          () => reject(new Error(`Request timed out after ${timeoutMs}ms`)),
-          timeoutMs,
-        );
-      }),
-    ]);
-  }
+		return Promise.race([
+			fn(),
+			new Promise<never>((_, reject) => {
+				setTimeout(
+					() => reject(new Error(`Request timed out after ${timeoutMs}ms`)),
+					timeoutMs,
+				);
+			}),
+		]);
+	}
 
-  private wrapError(error: unknown): Error {
-    if (error instanceof OpenAI.APIError) {
-      const status = error.status;
+	private wrapError(error: unknown): Error {
+		if (error instanceof OpenAI.APIError) {
+			const status = error.status;
 
-      if (status === 401) {
-        return new Error(
-          "xAI authentication failed. Check your API key.",
-        );
-      }
-      if (status === 429) {
-        return new Error(
-          "xAI rate limit exceeded. Please retry after a delay.",
-        );
-      }
-      if (status && status >= 500) {
-        return new Error(
-          `xAI server error (${status}). Please retry later.`,
-        );
-      }
+			if (status === 401) {
+				return new Error("xAI authentication failed. Check your API key.");
+			}
+			if (status === 429) {
+				return new Error(
+					"xAI rate limit exceeded. Please retry after a delay.",
+				);
+			}
+			if (status && status >= 500) {
+				return new Error(`xAI server error (${status}). Please retry later.`);
+			}
 
-      return new Error(`xAI API error (${status}): ${error.message}`);
-    }
+			return new Error(`xAI API error (${status}): ${error.message}`);
+		}
 
-    if (error instanceof Error) {
-      if (error.message.includes("timed out")) {
-        return error;
-      }
-      return error;
-    }
+		if (error instanceof Error) {
+			if (error.message.includes("timed out")) {
+				return error;
+			}
+			return error;
+		}
 
-    return new Error(String(error));
-  }
+		return new Error(String(error));
+	}
 }
 
 function mapToolDefinition(
-  tool: ToolDefinition,
+	tool: ToolDefinition,
 ): OpenAI.Chat.ChatCompletionTool {
-  return {
-    type: "function",
-    function: {
-      name: tool.name,
-      description: tool.description,
-      parameters: tool.inputSchema,
-    },
-  };
+	return {
+		type: "function",
+		function: {
+			name: tool.name,
+			description: tool.description,
+			parameters: tool.inputSchema,
+		},
+	};
 }
 
 /**
@@ -304,65 +302,65 @@ function mapToolDefinition(
  * Handles the common Zod types used in GenerateParams schemas.
  */
 function zodToJsonSchema(schema: unknown): Record<string, unknown> {
-  const zodSchema = schema as {
-    _def?: { typeName?: string };
-    parse?: (v: unknown) => unknown;
-  };
+	const zodSchema = schema as {
+		_def?: { typeName?: string };
+		parse?: (v: unknown) => unknown;
+	};
 
-  if (zodSchema._def && typeof zodSchema._def === "object") {
-    return extractZodShape(zodSchema);
-  }
+	if (zodSchema._def && typeof zodSchema._def === "object") {
+		return extractZodShape(zodSchema);
+	}
 
-  // Fallback: treat as opaque JSON object schema
-  return { type: "object" };
+	// Fallback: treat as opaque JSON object schema
+	return { type: "object" };
 }
 
 function extractZodShape(schema: unknown): Record<string, unknown> {
-  const def = (schema as { _def: Record<string, unknown> })._def;
-  const typeName = def.typeName as string | undefined;
+	const def = (schema as { _def: Record<string, unknown> })._def;
+	const typeName = def.typeName as string | undefined;
 
-  if (typeName === "ZodObject") {
-    const shape = def.shape as
-      | (() => Record<string, unknown>)
-      | Record<string, unknown>;
-    const resolved = typeof shape === "function" ? shape() : shape;
-    const properties: Record<string, unknown> = {};
-    const required: string[] = [];
+	if (typeName === "ZodObject") {
+		const shape = def.shape as
+			| (() => Record<string, unknown>)
+			| Record<string, unknown>;
+		const resolved = typeof shape === "function" ? shape() : shape;
+		const properties: Record<string, unknown> = {};
+		const required: string[] = [];
 
-    for (const [key, value] of Object.entries(resolved)) {
-      properties[key] = extractZodShape(value);
-      const valDef = (value as { _def?: { typeName?: string } })._def;
-      if (valDef?.typeName !== "ZodOptional") {
-        required.push(key);
-      }
-    }
+		for (const [key, value] of Object.entries(resolved)) {
+			properties[key] = extractZodShape(value);
+			const valDef = (value as { _def?: { typeName?: string } })._def;
+			if (valDef?.typeName !== "ZodOptional") {
+				required.push(key);
+			}
+		}
 
-    return {
-      type: "object",
-      properties,
-      required,
-      additionalProperties: false,
-    };
-  }
+		return {
+			type: "object",
+			properties,
+			required,
+			additionalProperties: false,
+		};
+	}
 
-  if (typeName === "ZodString") return { type: "string" };
-  if (typeName === "ZodNumber") return { type: "number" };
-  if (typeName === "ZodBoolean") return { type: "boolean" };
+	if (typeName === "ZodString") return { type: "string" };
+	if (typeName === "ZodNumber") return { type: "number" };
+	if (typeName === "ZodBoolean") return { type: "boolean" };
 
-  if (typeName === "ZodArray") {
-    const innerType = def.type as unknown;
-    return { type: "array", items: extractZodShape(innerType) };
-  }
+	if (typeName === "ZodArray") {
+		const innerType = def.type as unknown;
+		return { type: "array", items: extractZodShape(innerType) };
+	}
 
-  if (typeName === "ZodOptional") {
-    const innerType = def.innerType as unknown;
-    return extractZodShape(innerType);
-  }
+	if (typeName === "ZodOptional") {
+		const innerType = def.innerType as unknown;
+		return extractZodShape(innerType);
+	}
 
-  if (typeName === "ZodEnum") {
-    const values = def.values as string[];
-    return { type: "string", enum: values };
-  }
+	if (typeName === "ZodEnum") {
+		const values = def.values as string[];
+		return { type: "string", enum: values };
+	}
 
-  return { type: "object" };
+	return { type: "object" };
 }
