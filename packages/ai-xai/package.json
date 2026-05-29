@@ -42,5 +42,15 @@
   "author": "Arda Bade <ardabthn@gmail.com>",
   "engines": {
     "node": ">=20.0.0"
-  }
+  },
+  "keywords": [
+    "rot-balance",
+    "ai",
+    "orchestration",
+    "workflow",
+    "multi-model",
+    "xai",
+    "grok",
+    "llm"
+  ]
 }

@@ -1,7 +1,7 @@
 {
   "name": "@rot-balance/plugin-linear",
   "version": "0.2.0",
-  "description": "Linear plugin for rot-balance — manage issues and comments with transactional rollback",
+  "description": "Linear plugin for rot-balance \u2014 manage issues and comments with transactional rollback",
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -41,5 +41,15 @@
   "author": "Arda Bade <ardabthn@gmail.com>",
   "engines": {
     "node": ">=20.0.0"
-  }
+  },
+  "keywords": [
+    "rot-balance",
+    "ai",
+    "orchestration",
+    "workflow",
+    "multi-model",
+    "linear",
+    "issues",
+    "project-management"
+  ]
 }

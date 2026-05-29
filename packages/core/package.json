@@ -1,7 +1,7 @@
 {
   "name": "@rot-balance/core",
   "version": "0.1.0",
-  "description": "Core orchestration engine for rot-balance — AI-driven workflow execution with transactional safety",
+  "description": "Core orchestration engine for rot-balance \u2014 AI-driven workflow execution with transactional safety",
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -41,5 +41,15 @@
   "author": "Arda Bade <ardabthn@gmail.com>",
   "engines": {
     "node": ">=20.0.0"
-  }
+  },
+  "keywords": [
+    "rot-balance",
+    "ai",
+    "orchestration",
+    "workflow",
+    "multi-model",
+    "engine",
+    "transactional",
+    "rollback"
+  ]
 }

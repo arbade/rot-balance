@@ -297,7 +297,7 @@ async function promptModuleSelection(): Promise<Module[]> {
     message: "Which rot-balance modules do you want to install?",
     options: [
       { value: "core", label: "core", hint: "Master orchestrator (always included)" },
-      { value: "security", label: "security", hint: "Key rotation, secret sync, encryption audit" },
+      { value: "security", label: "security", hint: "Key rotation, secret sync, encryption audit, cloud security audit, infra diagram" },
       { value: "compliance", label: "compliance", hint: "GDPR compliance audit (13 domains, 116 checks, scoring)" },
     ],
     required: true,
@@ -415,9 +415,13 @@ function setupRotBalanceDir(cwd: string, modules: Module[]): void {
   if (modules.includes("security")) {
     agentLines.push('"key-guardian","Key Guardian","Key rotation specialist","security",".rot-balance/security/agents/key-guardian.md"');
     agentLines.push('"crypto-auditor","Crypto Auditor","Encryption and secret lifecycle auditor","security",".rot-balance/security/agents/crypto-auditor.md"');
+    agentLines.push('"cloud-sentinel","Cloud Sentinel","Multi-cloud security auditor — CloudTrail, Activity Log, Audit Log threat detection","security",".rot-balance/security/agents/cloud-sentinel.md"');
+    agentLines.push('"infra-mapper","Infra Mapper","Cloud infrastructure scanner and architecture diagram generator","security",".rot-balance/security/agents/infra-mapper.md"');
     workflowLines.push('"rotate-keys","Discover stale credentials and rotate","security",".rot-balance/security/workflows/rotate-keys/workflow.yaml"');
     workflowLines.push('"secret-sync","Sync secrets across providers","security",".rot-balance/security/workflows/secret-sync/workflow.yaml"');
     workflowLines.push('"security-audit","Full security posture audit","security",".rot-balance/security/workflows/security-audit/workflow.yaml"');
+    workflowLines.push('"cloud-security-audit","Multi-account cloud security audit with threat detection","security",".rot-balance/security/workflows/cloud-security-audit/workflow.yaml"');
+    workflowLines.push('"infra-scan","Scan infrastructure and generate architecture diagrams","security",".rot-balance/security/workflows/infra-scan/workflow.yaml"');
   }
   if (modules.includes("compliance")) {
     agentLines.push('"gdpr-inspector","GDPR Inspector","GDPR compliance auditor — 13 domains, 116 checks","compliance",".rot-balance/compliance/agents/gdpr-inspector.md"');

@@ -1,7 +1,7 @@
 {
   "name": "@rot-balance/ai-google",
   "version": "0.1.0",
-  "description": "Google Gemini adapter for rot-balance AI engine — Gemini 2.5 Pro, Flash support with structured output and streaming",
+  "description": "Google Gemini adapter for rot-balance AI engine \u2014 Gemini 2.5 Pro, Flash support with structured output and streaming",
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -42,5 +42,15 @@
   "author": "Arda Bade <ardabthn@gmail.com>",
   "engines": {
     "node": ">=20.0.0"
-  }
+  },
+  "keywords": [
+    "rot-balance",
+    "ai",
+    "orchestration",
+    "workflow",
+    "multi-model",
+    "google",
+    "gemini",
+    "llm"
+  ]
 }

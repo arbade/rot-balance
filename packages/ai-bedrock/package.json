@@ -1,7 +1,7 @@
 {
   "name": "@rot-balance/ai-bedrock",
   "version": "0.1.0",
-  "description": "AWS Bedrock adapter for rot-balance AI engine — Claude, Titan, Llama support via AWS Bedrock",
+  "description": "AWS Bedrock adapter for rot-balance AI engine \u2014 Claude, Titan, Llama support via AWS Bedrock",
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -42,5 +42,17 @@
   "author": "Arda Bade <ardabthn@gmail.com>",
   "engines": {
     "node": ">=20.0.0"
-  }
+  },
+  "keywords": [
+    "rot-balance",
+    "ai",
+    "orchestration",
+    "workflow",
+    "multi-model",
+    "aws",
+    "bedrock",
+    "claude",
+    "titan",
+    "llm"
+  ]
 }

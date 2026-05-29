@@ -1,7 +1,7 @@
 {
   "name": "@rot-balance/ai-ollama",
   "version": "0.1.0",
-  "description": "Ollama adapter for rot-balance AI engine — zero-cloud local inference",
+  "description": "Ollama adapter for rot-balance AI engine \u2014 zero-cloud local inference",
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -41,5 +41,15 @@
   "author": "Arda Bade <ardabthn@gmail.com>",
   "engines": {
     "node": ">=20.0.0"
-  }
+  },
+  "keywords": [
+    "rot-balance",
+    "ai",
+    "orchestration",
+    "workflow",
+    "multi-model",
+    "ollama",
+    "local",
+    "llm"
+  ]
 }

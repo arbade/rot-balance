@@ -1,7 +1,7 @@
 {
   "name": "@rot-balance/plugin-privacy-crawler",
   "version": "0.1.0",
-  "description": "Privacy notice crawler for rot-balance — crawl URLs and verify GDPR Art. 12-14 transparency requirements",
+  "description": "Privacy notice crawler for rot-balance \u2014 crawl URLs and verify GDPR Art. 12-14 transparency requirements",
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -40,5 +40,16 @@
   "author": "Arda Bade <ardabthn@gmail.com>",
   "engines": {
     "node": ">=20.0.0"
-  }
+  },
+  "keywords": [
+    "rot-balance",
+    "ai",
+    "orchestration",
+    "workflow",
+    "multi-model",
+    "gdpr",
+    "privacy",
+    "compliance",
+    "crawler"
+  ]
 }

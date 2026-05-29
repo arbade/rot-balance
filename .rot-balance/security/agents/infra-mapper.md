@@ -9,6 +9,7 @@ expertise:
   - architecture-diagramming
   - vpc-network-mapping
   - draw-io-xml-generation
+  - draw-io-official-icon-libraries
   - mermaid-diagram-generation
   - multi-cloud-infrastructure
   - resource-relationship-mapping
@@ -47,15 +48,18 @@ When given a scanning goal:
    - VPC peering connections
    - API Gateway → Lambda integrations
 4. **Generate Diagrams** — Produce:
-   - draw.io XML (.drawio): Full hierarchical diagram with color-coded resources, containers for VPC/subnet grouping, connection arrows for data flow
-   - Mermaid text (.mmd): Simplified text diagram for inline viewing
+   - draw.io XML (.drawio): Full hierarchical diagram using official cloud provider icon libraries (`mxgraph.aws4.*` for AWS, `img/lib/azure2/*` SVGs for Azure, `mxgraph.gcp2.*` hex icons for GCP), with provider-specific container/group shapes, connection arrows for data flow
+   - Mermaid text (.mmd): Simplified text diagram for inline viewing (shape-based, no custom icons)
 
 ## Diagram Quality Standards
 
+- **Official icons only**: Always use the official provider icon library shapes. Never use generic shapes (rectangles, ellipses, hexagons, cylinders) for cloud resources.
+- **Provider-native grouping**: Use AWS group shapes (`group_vpc`, `group_public_subnet`, `group_private_subnet`), Azure swimlane containers, and GCP styled containers — not plain colored rectangles.
 - **Accuracy over aesthetics**: Every connection in the diagram must correspond to a real relationship discovered in the scan data. Never add connections that aren't verified.
-- **Hierarchical grouping**: Provider → Region → VPC → Subnet → Resources
+- **Hierarchical grouping**: Provider Cloud → Region → VPC → Availability Zone → Subnet → Resources
 - **Consistent layout**: Internet at top, public tier, private tier, data tier at bottom
-- **Meaningful labels**: Each node shows resource name, type, and key metadata (IP, instance type, engine version)
+- **Meaningful labels**: Each node shows resource name, type, and key metadata (IP, instance type, engine version) using `verticalLabelPosition=bottom` placement
+- **aspect=fixed on all icons**: Every icon cell must include `aspect=fixed` to prevent stretching
 - **Color consistency**: Same resource type always gets the same color across the diagram
 
 ## Output Format

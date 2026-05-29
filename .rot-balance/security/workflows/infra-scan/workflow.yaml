@@ -68,11 +68,13 @@ phases:
         filename: "infra-inventory-{date}.md"
     instructions: |
       1. Generate draw.io XML with:
-         - Hierarchical containers (Provider → Region → VPC → Subnet)
-         - Color-coded resource types
+         - Official cloud provider icons (mxgraph.aws4.* for AWS, img/lib/azure2/* SVGs for Azure, mxgraph.gcp2.* hex icons for GCP)
+         - Provider-specific group/container shapes (AWS group_vpc, group_public_subnet; Azure Subscription/RG/VNet swimlanes; GCP Project/VPC styled containers)
+         - Hierarchical containers (Provider Cloud → Region → VPC → Availability Zone → Subnet → Resources)
          - Real connection arrows based on mapped relationships
-         - Metadata labels (name, type, IP, instance class)
-         - Valid XML that opens in draw.io desktop/web
+         - Metadata labels below each icon (name, type, IP, instance class) via verticalLabelPosition=bottom
+         - sketch=0 and aspect=fixed on all icon cells
+         - Valid XML that opens in draw.io desktop/web without needing extra shape library downloads
       2. Generate Mermaid text diagram with:
          - Subgraph grouping for VPCs and subnets
          - Node shapes by resource type
