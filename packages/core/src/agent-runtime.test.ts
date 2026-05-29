@@ -1,16 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import {
-	AgentMaxTurnsError,
-	AgentPermissionError,
-	AgentRuntime,
-	AgentToolCallError,
-} from "./agent-runtime.js";
-import type {
-	AIEngineAdapter,
-	GenerateParams,
-	GenerateResult,
-	ToolDefinition,
-} from "./types/ai-engine.js";
+import { AgentMaxTurnsError, AgentPermissionError, AgentRuntime, AgentToolCallError } from "./agent-runtime.js";
+import type { AIEngineAdapter, GenerateParams, GenerateResult, ToolDefinition } from "./types/ai-engine.js";
 import type { ActionResult, Plugin } from "./types/plugin.js";
 import type { AgentDefinition, AgentSessionState } from "./types/workflow.js";
 
@@ -33,12 +23,10 @@ function makePlugin(name: string, actions: string[]): Plugin {
 		description: `Plugin ${name}`,
 		actions: actionDefs,
 		initialize: vi.fn(async () => {}),
-		execute: vi.fn(
-			async (_action: string, _params: Record<string, unknown>) => ({
-				success: true,
-				data: { result: "ok" },
-			}),
-		),
+		execute: vi.fn(async (_action: string, _params: Record<string, unknown>) => ({
+			success: true,
+			data: { result: "ok" },
+		})),
 		rollback: vi.fn(async () => async () => {}),
 	};
 }
@@ -66,13 +54,9 @@ function makeSession(): AgentSessionState {
 	};
 }
 
-function makeAdapter(
-	responses: Array<Partial<GenerateResult>>,
-): AIEngineAdapter {
+function makeAdapter(responses: Array<Partial<GenerateResult>>): AIEngineAdapter {
 	let callIndex = 0;
-	const generateFn = async (
-		_params: GenerateParams,
-	): Promise<GenerateResult> => {
+	const generateFn = async (_params: GenerateParams): Promise<GenerateResult> => {
 		const resp = responses[callIndex] ?? responses[responses.length - 1];
 		callIndex++;
 		return {
@@ -140,10 +124,7 @@ describe("AgentRuntime", () => {
 			});
 			const tools = runtime.buildToolsForAgent(agent);
 			expect(tools).toHaveLength(2);
-			expect(tools.map((t) => t.name)).toEqual([
-				"aws.list-keys",
-				"github.list-repos",
-			]);
+			expect(tools.map((t) => t.name)).toEqual(["aws.list-keys", "github.list-repos"]);
 		});
 	});
 
@@ -197,9 +178,7 @@ describe("AgentRuntime", () => {
 
 		it("handles tool call failures gracefully", async () => {
 			const failPlugin = makePlugin("aws", ["list-keys"]);
-			(failPlugin.execute as any).mockRejectedValueOnce(
-				new Error("AWS timeout"),
-			);
+			(failPlugin.execute as any).mockRejectedValueOnce(new Error("AWS timeout"));
 			const failPlugins = new Map([["aws", failPlugin]]);
 
 			const adapter = makeAdapter([
@@ -218,9 +197,7 @@ describe("AgentRuntime", () => {
 			const turn = await runtime.runTurn(makeAgent(), session, "Check keys");
 
 			const agentTurns = session.turns.filter((t) => t.role === "agent");
-			const toolCallTurn = agentTurns.find(
-				(t) => t.toolCalls && t.toolCalls.length > 0,
-			);
+			const toolCallTurn = agentTurns.find((t) => t.toolCalls && t.toolCalls.length > 0);
 			expect(toolCallTurn?.toolCalls?.[0].result?.success).toBe(false);
 		});
 
@@ -264,12 +241,7 @@ describe("AgentRuntime", () => {
 			const runtime = new AgentRuntime(plugins, adapter, aiConfig);
 			const session = makeSession();
 
-			const turn = await runtime.runTurn(
-				makeAgent(),
-				session,
-				"Do everything",
-				{ maxToolCalls: 2 },
-			);
+			const turn = await runtime.runTurn(makeAgent(), session, "Do everything", { maxToolCalls: 2 });
 
 			expect(awsPlugin.execute).toHaveBeenCalledTimes(2);
 		});
@@ -285,11 +257,7 @@ describe("AgentRuntime", () => {
 			]);
 			const runtime = new AgentRuntime(plugins, adapter, aiConfig);
 			const session = makeSession();
-			const turns = await runtime.runAgent(
-				makeAgent(),
-				session,
-				"Do something",
-			);
+			const turns = await runtime.runAgent(makeAgent(), session, "Do something");
 
 			expect(turns).toHaveLength(1);
 			expect(turns[0].content).toBe("Task complete.");
@@ -372,11 +340,7 @@ describe("AgentRuntime", () => {
 			const session = makeSession();
 
 			await expect(
-				runtime.handoff(
-					session,
-					{ from: "pm", to: "nonexistent", reason: "test", context: "test" },
-					{},
-				),
+				runtime.handoff(session, { from: "pm", to: "nonexistent", reason: "test", context: "test" }, {}),
 			).rejects.toThrow("Handoff target agent 'nonexistent' not found");
 		});
 	});
@@ -395,11 +359,7 @@ describe("AgentRuntime", () => {
 			const session = makeSession();
 			const agent = makeAgent({ allowedPlugins: ["aws"] });
 
-			const turn = await runtime.runTurn(
-				agent,
-				session,
-				"Update GitHub secret",
-			);
+			const turn = await runtime.runTurn(agent, session, "Update GitHub secret");
 
 			const agentTurns = session.turns.filter((t) => t.toolCalls?.length);
 			const tc = agentTurns[0]?.toolCalls?.[0];

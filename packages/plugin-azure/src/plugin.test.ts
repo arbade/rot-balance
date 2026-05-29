@@ -26,8 +26,7 @@ let uuidCounter = 0;
 const origCrypto = globalThis.crypto;
 vi.stubGlobal("crypto", {
 	...origCrypto,
-	randomUUID: () =>
-		`00000000-0000-0000-0000-${String(++uuidCounter).padStart(12, "0")}`,
+	randomUUID: () => `00000000-0000-0000-0000-${String(++uuidCounter).padStart(12, "0")}`,
 });
 
 // ── Helpers ─────────────────────────────────────────────────────────
@@ -164,21 +163,16 @@ describe("AzurePlugin", () => {
 		delete process.env.AZURE_CLIENT_SECRET;
 
 		try {
-			await expect(plugin.initialize({})).rejects.toThrow(
-				"Azure credentials are required",
-			);
+			await expect(plugin.initialize({})).rejects.toThrow("Azure credentials are required");
 		} finally {
 			if (origTenant !== undefined) process.env.AZURE_TENANT_ID = origTenant;
 			if (origClient !== undefined) process.env.AZURE_CLIENT_ID = origClient;
-			if (origSecret !== undefined)
-				process.env.AZURE_CLIENT_SECRET = origSecret;
+			if (origSecret !== undefined) process.env.AZURE_CLIENT_SECRET = origSecret;
 		}
 	});
 
 	it("throws if not initialized", async () => {
-		await expect(plugin.execute("list-app-registrations", {})).rejects.toThrow(
-			"not initialized",
-		);
+		await expect(plugin.execute("list-app-registrations", {})).rejects.toThrow("not initialized");
 	});
 
 	// ── create-app-secret ─────────────────────────────────────────
@@ -301,9 +295,7 @@ describe("AzurePlugin", () => {
 		});
 
 		expect(result.success).toBe(true);
-		expect(result.data.id).toBe(
-			"https://myvault.vault.azure.net/secrets/mysecret/abc123",
-		);
+		expect(result.data.id).toBe("https://myvault.vault.azure.net/secrets/mysecret/abc123");
 		// Value should be a SecretBox
 		expect(SecretBox.isSecretBox(result.data.value)).toBe(true);
 		expect((result.data.value as SecretBox).unwrap()).toBe("my-secret-value");
@@ -386,9 +378,7 @@ describe("AzurePlugin", () => {
 			secretName: "s",
 		});
 
-		expect(mockGetToken).toHaveBeenCalledWith(
-			"https://vault.azure.net/.default",
-		);
+		expect(mockGetToken).toHaveBeenCalledWith("https://vault.azure.net/.default");
 		expect(mockFetch).toHaveBeenCalledWith(
 			"https://myvault.vault.azure.net/secrets/s?api-version=7.4",
 			expect.objectContaining({
@@ -467,8 +457,7 @@ describe("AzurePlugin", () => {
 
 		const result = await plugin.execute("create-role-assignment", {
 			scope: "subscriptions/sub1",
-			roleDefinitionId:
-				"/subscriptions/sub1/providers/Microsoft.Authorization/roleDefinitions/rd-1",
+			roleDefinitionId: "/subscriptions/sub1/providers/Microsoft.Authorization/roleDefinitions/rd-1",
 			principalId: "principal-1",
 		});
 
@@ -489,9 +478,7 @@ describe("AzurePlugin", () => {
 			principalId: "p-1",
 		});
 
-		expect(mockGetToken).toHaveBeenCalledWith(
-			"https://management.azure.com/.default",
-		);
+		expect(mockGetToken).toHaveBeenCalledWith("https://management.azure.com/.default");
 		expect(mockFetch).toHaveBeenCalledWith(
 			expect.stringContaining(
 				"management.azure.com/subscriptions/sub1/providers/Microsoft.Authorization/roleAssignments/",
@@ -580,9 +567,7 @@ describe("AzurePlugin", () => {
 	it("create-resource-group calls correct ARM URL", async () => {
 		await initPlugin(plugin);
 
-		mockFetch.mockResolvedValueOnce(
-			jsonOk({ id: "id", name: "rg", location: "westus" }),
-		);
+		mockFetch.mockResolvedValueOnce(jsonOk({ id: "id", name: "rg", location: "westus" }));
 
 		await plugin.execute("create-resource-group", {
 			subscriptionId: "sub1",
@@ -755,11 +740,7 @@ describe("AzurePlugin", () => {
 			},
 		};
 
-		const undoFn = await plugin.rollback(
-			"create-app-secret",
-			{ appId: "app-123", displayName: "test" },
-			executeResult,
-		);
+		const undoFn = await plugin.rollback("create-app-secret", { appId: "app-123", displayName: "test" }, executeResult);
 
 		mockFetch.mockResolvedValueOnce({ ok: true });
 		await undoFn();
@@ -812,11 +793,7 @@ describe("AzurePlugin", () => {
 			},
 		};
 
-		const undoFn = await plugin.rollback(
-			"set-key-vault-secret",
-			{},
-			executeResult,
-		);
+		const undoFn = await plugin.rollback("set-key-vault-secret", {}, executeResult);
 
 		mockFetch.mockResolvedValueOnce(jsonOk({}));
 		await undoFn();
@@ -843,11 +820,7 @@ describe("AzurePlugin", () => {
 			},
 		};
 
-		const undoFn = await plugin.rollback(
-			"set-key-vault-secret",
-			{},
-			executeResult,
-		);
+		const undoFn = await plugin.rollback("set-key-vault-secret", {}, executeResult);
 
 		mockFetch.mockResolvedValueOnce({ ok: true });
 		await undoFn();
@@ -872,11 +845,7 @@ describe("AzurePlugin", () => {
 			},
 		};
 
-		const undoFn = await plugin.rollback(
-			"create-role-assignment",
-			{},
-			executeResult,
-		);
+		const undoFn = await plugin.rollback("create-role-assignment", {}, executeResult);
 
 		mockFetch.mockResolvedValueOnce({ ok: true });
 		await undoFn();
@@ -901,11 +870,7 @@ describe("AzurePlugin", () => {
 			},
 		};
 
-		const undoFn = await plugin.rollback(
-			"create-resource-group",
-			{},
-			executeResult,
-		);
+		const undoFn = await plugin.rollback("create-resource-group", {}, executeResult);
 
 		mockFetch.mockResolvedValueOnce({ ok: true });
 		await undoFn();
@@ -931,11 +896,7 @@ describe("AzurePlugin", () => {
 			},
 		};
 
-		const undoFn = await plugin.rollback(
-			"create-managed-identity",
-			{},
-			executeResult,
-		);
+		const undoFn = await plugin.rollback("create-managed-identity", {}, executeResult);
 
 		mockFetch.mockResolvedValueOnce({ ok: true });
 		await undoFn();
@@ -952,64 +913,48 @@ describe("AzurePlugin", () => {
 		await initPlugin(plugin);
 
 		await expect(
-			plugin.rollback(
-				"revoke-app-secret",
-				{ appId: "app-123", keyId: "key-1" },
-				{ success: true, data: {} },
-			),
+			plugin.rollback("revoke-app-secret", { appId: "app-123", keyId: "key-1" }, { success: true, data: {} }),
 		).rejects.toThrow("not reversible");
 	});
 
 	it("rollback for list-app-registrations throws (not reversible)", async () => {
 		await initPlugin(plugin);
 
-		await expect(
-			plugin.rollback(
-				"list-app-registrations",
-				{},
-				{ success: true, data: {} },
-			),
-		).rejects.toThrow("not reversible");
+		await expect(plugin.rollback("list-app-registrations", {}, { success: true, data: {} })).rejects.toThrow(
+			"not reversible",
+		);
 	});
 
 	it("rollback for get-key-vault-secret throws (not reversible)", async () => {
 		await initPlugin(plugin);
 
-		await expect(
-			plugin.rollback("get-key-vault-secret", {}, { success: true, data: {} }),
-		).rejects.toThrow("not reversible");
+		await expect(plugin.rollback("get-key-vault-secret", {}, { success: true, data: {} })).rejects.toThrow(
+			"not reversible",
+		);
 	});
 
 	it("rollback for delete-key-vault-secret throws (not reversible)", async () => {
 		await initPlugin(plugin);
 
-		await expect(
-			plugin.rollback(
-				"delete-key-vault-secret",
-				{},
-				{ success: true, data: {} },
-			),
-		).rejects.toThrow("not reversible");
+		await expect(plugin.rollback("delete-key-vault-secret", {}, { success: true, data: {} })).rejects.toThrow(
+			"not reversible",
+		);
 	});
 
 	it("rollback for delete-role-assignment throws (not reversible)", async () => {
 		await initPlugin(plugin);
 
-		await expect(
-			plugin.rollback(
-				"delete-role-assignment",
-				{},
-				{ success: true, data: {} },
-			),
-		).rejects.toThrow("not reversible");
+		await expect(plugin.rollback("delete-role-assignment", {}, { success: true, data: {} })).rejects.toThrow(
+			"not reversible",
+		);
 	});
 
 	it("rollback for list-resource-groups throws (not reversible)", async () => {
 		await initPlugin(plugin);
 
-		await expect(
-			plugin.rollback("list-resource-groups", {}, { success: true, data: {} }),
-		).rejects.toThrow("not reversible");
+		await expect(plugin.rollback("list-resource-groups", {}, { success: true, data: {} })).rejects.toThrow(
+			"not reversible",
+		);
 	});
 
 	// ── Rollback: missing rollbackData ─────────────────────────────
@@ -1017,49 +962,41 @@ describe("AzurePlugin", () => {
 	it("rollback for create-app-secret throws on missing rollbackData", async () => {
 		await initPlugin(plugin);
 
-		await expect(
-			plugin.rollback("create-app-secret", {}, { success: true, data: {} }),
-		).rejects.toThrow("missing rollbackData");
+		await expect(plugin.rollback("create-app-secret", {}, { success: true, data: {} })).rejects.toThrow(
+			"missing rollbackData",
+		);
 	});
 
 	it("rollback for set-key-vault-secret throws on missing rollbackData", async () => {
 		await initPlugin(plugin);
 
-		await expect(
-			plugin.rollback("set-key-vault-secret", {}, { success: true, data: {} }),
-		).rejects.toThrow("missing rollbackData");
+		await expect(plugin.rollback("set-key-vault-secret", {}, { success: true, data: {} })).rejects.toThrow(
+			"missing rollbackData",
+		);
 	});
 
 	it("rollback for create-role-assignment throws on missing rollbackData", async () => {
 		await initPlugin(plugin);
 
-		await expect(
-			plugin.rollback(
-				"create-role-assignment",
-				{},
-				{ success: true, data: {} },
-			),
-		).rejects.toThrow("missing rollbackData");
+		await expect(plugin.rollback("create-role-assignment", {}, { success: true, data: {} })).rejects.toThrow(
+			"missing rollbackData",
+		);
 	});
 
 	it("rollback for create-resource-group throws on missing rollbackData", async () => {
 		await initPlugin(plugin);
 
-		await expect(
-			plugin.rollback("create-resource-group", {}, { success: true, data: {} }),
-		).rejects.toThrow("missing rollbackData");
+		await expect(plugin.rollback("create-resource-group", {}, { success: true, data: {} })).rejects.toThrow(
+			"missing rollbackData",
+		);
 	});
 
 	it("rollback for create-managed-identity throws on missing rollbackData", async () => {
 		await initPlugin(plugin);
 
-		await expect(
-			plugin.rollback(
-				"create-managed-identity",
-				{},
-				{ success: true, data: {} },
-			),
-		).rejects.toThrow("missing rollbackData");
+		await expect(plugin.rollback("create-managed-identity", {}, { success: true, data: {} })).rejects.toThrow(
+			"missing rollbackData",
+		);
 	});
 
 	// ── Unknown action ────────────────────────────────────────────
@@ -1067,17 +1004,15 @@ describe("AzurePlugin", () => {
 	it("execute throws on unknown action", async () => {
 		await initPlugin(plugin);
 
-		await expect(plugin.execute("nonexistent-action", {})).rejects.toThrow(
-			"Unknown action: nonexistent-action",
-		);
+		await expect(plugin.execute("nonexistent-action", {})).rejects.toThrow("Unknown action: nonexistent-action");
 	});
 
 	it("rollback throws on unknown action", async () => {
 		await initPlugin(plugin);
 
-		await expect(
-			plugin.rollback("nonexistent-action", {}, { success: true, data: {} }),
-		).rejects.toThrow("Unknown action: nonexistent-action");
+		await expect(plugin.rollback("nonexistent-action", {}, { success: true, data: {} })).rejects.toThrow(
+			"Unknown action: nonexistent-action",
+		);
 	});
 
 	// ── Error handling ────────────────────────────────────────────
@@ -1251,9 +1186,7 @@ describe("AzurePlugin", () => {
 		// 2 apps + 1 credential + 1 resource group + 1 role assignment + 1 vault + 1 kv secret = 7
 		expect(discovery.resources).toHaveLength(7);
 
-		const apps = discovery.resources.filter(
-			(r) => r.type === "app-registration",
-		);
+		const apps = discovery.resources.filter((r) => r.type === "app-registration");
 		expect(apps).toHaveLength(2);
 		expect(apps[0].name).toBe("App One");
 		expect(apps[0].metadata.credentialCount).toBe("1");
@@ -1274,9 +1207,7 @@ describe("AzurePlugin", () => {
 		expect(vaults).toHaveLength(1);
 		expect(vaults[0].name).toBe("vault1");
 
-		const kvSecrets = discovery.resources.filter(
-			(r) => r.type === "key-vault-secret",
-		);
+		const kvSecrets = discovery.resources.filter((r) => r.type === "key-vault-secret");
 		expect(kvSecrets).toHaveLength(1);
 		expect(kvSecrets[0].name).toBe("vault1/secret1");
 
@@ -1326,9 +1257,7 @@ describe("AzurePlugin", () => {
 		await initPlugin(plugin);
 		await plugin.destroy();
 
-		await expect(plugin.execute("list-app-registrations", {})).rejects.toThrow(
-			"not initialized",
-		);
+		await expect(plugin.execute("list-app-registrations", {})).rejects.toThrow("not initialized");
 	});
 
 	// ── Missing params ────────────────────────────────────────────
@@ -1336,33 +1265,29 @@ describe("AzurePlugin", () => {
 	it("throws on missing required param for create-app-secret", async () => {
 		await initPlugin(plugin);
 
-		await expect(plugin.execute("create-app-secret", {})).rejects.toThrow(
-			"Missing required parameter: appId",
-		);
+		await expect(plugin.execute("create-app-secret", {})).rejects.toThrow("Missing required parameter: appId");
 	});
 
 	it("throws on missing required param for set-key-vault-secret", async () => {
 		await initPlugin(plugin);
 
-		await expect(
-			plugin.execute("set-key-vault-secret", { vaultName: "v" }),
-		).rejects.toThrow("Missing required parameter: secretName");
+		await expect(plugin.execute("set-key-vault-secret", { vaultName: "v" })).rejects.toThrow(
+			"Missing required parameter: secretName",
+		);
 	});
 
 	it("throws on missing required param for create-role-assignment", async () => {
 		await initPlugin(plugin);
 
-		await expect(plugin.execute("create-role-assignment", {})).rejects.toThrow(
-			"Missing required parameter: scope",
-		);
+		await expect(plugin.execute("create-role-assignment", {})).rejects.toThrow("Missing required parameter: scope");
 	});
 
 	it("throws on missing required param for create-resource-group", async () => {
 		await initPlugin(plugin);
 
-		await expect(
-			plugin.execute("create-resource-group", { subscriptionId: "s" }),
-		).rejects.toThrow("Missing required parameter: resourceGroupName");
+		await expect(plugin.execute("create-resource-group", { subscriptionId: "s" })).rejects.toThrow(
+			"Missing required parameter: resourceGroupName",
+		);
 	});
 
 	it("throws on missing required param for create-managed-identity", async () => {

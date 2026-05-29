@@ -136,12 +136,8 @@ describe("BedrockAdapter", () => {
 		});
 
 		it("lists supported models", () => {
-			expect(adapter.models).toContain(
-				"anthropic.claude-sonnet-4-20250514-v1:0",
-			);
-			expect(adapter.models).toContain(
-				"anthropic.claude-3-5-haiku-20241022-v1:0",
-			);
+			expect(adapter.models).toContain("anthropic.claude-sonnet-4-20250514-v1:0");
+			expect(adapter.models).toContain("anthropic.claude-3-5-haiku-20241022-v1:0");
 			expect(adapter.models).toContain("amazon.titan-text-express-v1");
 			expect(adapter.models).toContain("meta.llama3-1-70b-instruct-v1:0");
 			expect(adapter.models.length).toBeGreaterThan(20);
@@ -194,9 +190,7 @@ describe("BedrockAdapter", () => {
 		});
 
 		it("returns structured output parsed through the schema", async () => {
-			mockSend.mockResolvedValueOnce(
-				makeToolUseResponse({ name: "Alice", age: 30 }),
-			);
+			mockSend.mockResolvedValueOnce(makeToolUseResponse({ name: "Alice", age: 30 }));
 
 			const result = await adapter.generate({
 				model: "anthropic.claude-sonnet-4-20250514-v1:0",
@@ -209,9 +203,7 @@ describe("BedrockAdapter", () => {
 		});
 
 		it("sends tool config with forced tool_choice", async () => {
-			mockSend.mockResolvedValueOnce(
-				makeToolUseResponse({ name: "Bob", age: 25 }),
-			);
+			mockSend.mockResolvedValueOnce(makeToolUseResponse({ name: "Bob", age: 25 }));
 
 			await adapter.generate({
 				model: "anthropic.claude-sonnet-4-20250514-v1:0",
@@ -223,9 +215,7 @@ describe("BedrockAdapter", () => {
 			const command = mockSend.mock.calls[0][0];
 			expect(command.input.toolConfig).toBeDefined();
 			expect(command.input.toolConfig.tools).toHaveLength(1);
-			expect(command.input.toolConfig.tools[0].toolSpec.name).toBe(
-				"structured_output",
-			);
+			expect(command.input.toolConfig.tools[0].toolSpec.name).toBe("structured_output");
 			expect(command.input.toolConfig.toolChoice).toEqual({
 				tool: { name: "structured_output" },
 			});

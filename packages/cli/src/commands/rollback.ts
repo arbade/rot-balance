@@ -1,11 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import {
-	Checkpointer,
-	type ExecutionState,
-	RollbackEngine,
-	type WorkflowDefinition,
-} from "@rot-balance/core";
+import { Checkpointer, type ExecutionState, RollbackEngine, type WorkflowDefinition } from "@rot-balance/core";
 import chalk from "chalk";
 import { loadConfig } from "../config.js";
 import { handleError } from "../error-handler.js";
@@ -19,11 +14,7 @@ export interface RollbackArgs {
 	autoApprove?: boolean;
 }
 
-const ROLLBACK_ELIGIBLE: Set<string> = new Set([
-	"failed",
-	"paused",
-	"partially_failed",
-]);
+const ROLLBACK_ELIGIBLE: Set<string> = new Set(["failed", "paused", "partially_failed"]);
 
 const PLAN_PATH = join(".rot-balance", "plan.json");
 
@@ -33,29 +24,17 @@ export async function handleRollback(argv: RollbackArgs): Promise<void> {
 		const state = checkpointer.load();
 
 		if (!state) {
-			console.log(
-				chalk.dim("\n  No execution state found. Nothing to rollback.\n"),
-			);
+			console.log(chalk.dim("\n  No execution state found. Nothing to rollback.\n"));
 			return;
 		}
 
 		if (argv.runId && state.runId !== argv.runId) {
-			throw new Error(
-				`Run ID mismatch. Checkpoint has ${state.runId}, requested ${argv.runId}`,
-			);
+			throw new Error(`Run ID mismatch. Checkpoint has ${state.runId}, requested ${argv.runId}`);
 		}
 
 		if (!ROLLBACK_ELIGIBLE.has(state.status)) {
-			console.log(
-				chalk.yellow(
-					`\n  Cannot rollback — execution is in "${state.status}" state.`,
-				),
-			);
-			console.log(
-				chalk.dim(
-					"  Rollback is only available for: failed, paused, partially_failed\n",
-				),
-			);
+			console.log(chalk.yellow(`\n  Cannot rollback — execution is in "${state.status}" state.`));
+			console.log(chalk.dim("  Rollback is only available for: failed, paused, partially_failed\n"));
 			return;
 		}
 
@@ -72,9 +51,7 @@ export async function handleRollback(argv: RollbackArgs): Promise<void> {
 		console.log(renderStepTable([...completedSteps].reverse()));
 
 		if (!argv.autoApprove) {
-			const confirmed = await promptConfirmation(
-				`Rollback ${completedSteps.length} completed steps?`,
-			);
+			const confirmed = await promptConfirmation(`Rollback ${completedSteps.length} completed steps?`);
 			if (!confirmed) {
 				console.log(chalk.dim("\n  Rollback cancelled.\n"));
 				return;
@@ -94,9 +71,7 @@ export async function handleRollback(argv: RollbackArgs): Promise<void> {
 		for (const step of completedSteps) {
 			if (!step.result?.rollbackData) continue;
 
-			const workflowStep = workflow?.steps.find(
-				(s) => s.sequence === step.sequence,
-			);
+			const workflowStep = workflow?.steps.find((s) => s.sequence === step.sequence);
 			if (!workflowStep) continue;
 
 			const pluginConfig = config.plugins[workflowStep.plugin];
@@ -105,11 +80,7 @@ export async function handleRollback(argv: RollbackArgs): Promise<void> {
 			try {
 				const plugin = await loadPlugin(workflowStep.plugin, pluginConfig);
 
-				const undoFn = await plugin.rollback(
-					workflowStep.action,
-					workflowStep.parameters,
-					step.result,
-				);
+				const undoFn = await plugin.rollback(workflowStep.action, workflowStep.parameters, step.result);
 
 				rollbackEngine.push(step.sequence, step.name, undoFn);
 
@@ -124,31 +95,18 @@ export async function handleRollback(argv: RollbackArgs): Promise<void> {
 			return;
 		}
 
-		const report = await withSpinner(
-			`Rolling back ${rollbackEngine.depth()} steps...`,
-			() => rollbackEngine.execute(),
-		);
+		const report = await withSpinner(`Rolling back ${rollbackEngine.depth()} steps...`, () => rollbackEngine.execute());
 
 		console.log("");
 		if (report.clean) {
 			console.log(chalk.green.bold("  Rollback completed successfully."));
-			console.log(
-				chalk.dim(
-					`  ${report.succeeded}/${report.totalSteps} steps rolled back.\n`,
-				),
-			);
+			console.log(chalk.dim(`  ${report.succeeded}/${report.totalSteps} steps rolled back.\n`));
 		} else {
 			console.log(chalk.red.bold("  Rollback partially failed."));
-			console.log(
-				chalk.dim(
-					`  ${report.succeeded}/${report.totalSteps} succeeded, ${report.failed} failed.\n`,
-				),
-			);
+			console.log(chalk.dim(`  ${report.succeeded}/${report.totalSteps} succeeded, ${report.failed} failed.\n`));
 
 			for (const err of report.errors) {
-				console.log(
-					chalk.red(`  Step ${err.sequence} (${err.name}): ${err.error}`),
-				);
+				console.log(chalk.red(`  Step ${err.sequence} (${err.name}): ${err.error}`));
 			}
 			console.log("");
 		}

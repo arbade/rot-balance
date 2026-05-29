@@ -1,10 +1,4 @@
-import {
-	existsSync,
-	mkdirSync,
-	readFileSync,
-	rmSync,
-	writeFileSync,
-} from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
@@ -58,10 +52,7 @@ function createTestPlugin(name: string): Plugin {
 
 		async initialize(_config: PluginConfig) {},
 
-		async execute(
-			action: string,
-			params: Record<string, unknown>,
-		): Promise<ActionResult> {
+		async execute(action: string, params: Record<string, unknown>): Promise<ActionResult> {
 			executionLog.push(`${name}.${action}`);
 
 			if (action === "fail") {
@@ -79,11 +70,7 @@ function createTestPlugin(name: string): Plugin {
 			};
 		},
 
-		async rollback(
-			action: string,
-			_params: Record<string, unknown>,
-			_result: ActionResult,
-		) {
+		async rollback(action: string, _params: Record<string, unknown>, _result: ActionResult) {
 			return async () => {
 				rollbackLog.push(`undo:${name}.${action}`);
 			};
@@ -379,9 +366,7 @@ describe("E2E: Full workflow lifecycle", () => {
 			onError: "rollback" as const,
 		};
 
-		await expect(orchestrator.execute(workflow)).rejects.toThrow(
-			"PLUGIN_NOT_ALLOWED",
-		);
+		await expect(orchestrator.execute(workflow)).rejects.toThrow("PLUGIN_NOT_ALLOWED");
 	});
 
 	it("orchestrator rejects undeclared actions", async () => {
@@ -410,9 +395,7 @@ describe("E2E: Full workflow lifecycle", () => {
 			onError: "rollback" as const,
 		};
 
-		await expect(orchestrator.execute(workflow)).rejects.toThrow(
-			"UNDECLARED_ACTION",
-		);
+		await expect(orchestrator.execute(workflow)).rejects.toThrow("UNDECLARED_ACTION");
 	});
 
 	it("policy enforcement: blocks workflows exceeding maxSteps", async () => {
@@ -510,9 +493,7 @@ describe("E2E: Full workflow lifecycle", () => {
 		// Step 3: Discover
 		const awsDiscovery = await aws.discover!({ credentials: {} });
 		const githubDiscovery = await github.discover!({ credentials: {} });
-		expect(
-			awsDiscovery.resources.length + githubDiscovery.resources.length,
-		).toBe(4);
+		expect(awsDiscovery.resources.length + githubDiscovery.resources.length).toBe(4);
 
 		// Step 4: Build orchestrator and execute
 		const orchestrator = new Orchestrator(config.policy);

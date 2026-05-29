@@ -9,9 +9,7 @@ async function main() {
 			{ model: "gemini-2.5-flash-preview-05-20" },
 			{
 				model: "gemini-2.5-flash-preview-05-20",
-				messages: [
-					{ role: "user", content: "Hello, reply with only the word OK." },
-				],
+				messages: [{ role: "user", content: "Hello, reply with only the word OK." }],
 			},
 		);
 		console.log("Success:", res);

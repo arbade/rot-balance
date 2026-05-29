@@ -213,38 +213,26 @@ describe("OpenAIAdapter", () => {
 
 		it("handles rate limit errors (429)", async () => {
 			const { APIError } = await import("openai");
-			mockCreate.mockRejectedValueOnce(
-				new APIError(429, undefined, "Rate limited", undefined),
-			);
+			mockCreate.mockRejectedValueOnce(new APIError(429, undefined, "Rate limited", undefined));
 
 			const adapter = new OpenAIAdapter();
-			await expect(adapter.generate(baseParams())).rejects.toThrow(
-				"rate limit exceeded",
-			);
+			await expect(adapter.generate(baseParams())).rejects.toThrow("rate limit exceeded");
 		});
 
 		it("handles auth errors (401)", async () => {
 			const { APIError } = await import("openai");
-			mockCreate.mockRejectedValueOnce(
-				new APIError(401, undefined, "Unauthorized", undefined),
-			);
+			mockCreate.mockRejectedValueOnce(new APIError(401, undefined, "Unauthorized", undefined));
 
 			const adapter = new OpenAIAdapter();
-			await expect(adapter.generate(baseParams())).rejects.toThrow(
-				"authentication failed",
-			);
+			await expect(adapter.generate(baseParams())).rejects.toThrow("authentication failed");
 		});
 
 		it("handles server errors (5xx)", async () => {
 			const { APIError } = await import("openai");
-			mockCreate.mockRejectedValueOnce(
-				new APIError(500, undefined, "Internal Server Error", undefined),
-			);
+			mockCreate.mockRejectedValueOnce(new APIError(500, undefined, "Internal Server Error", undefined));
 
 			const adapter = new OpenAIAdapter();
-			await expect(adapter.generate(baseParams())).rejects.toThrow(
-				"server error",
-			);
+			await expect(adapter.generate(baseParams())).rejects.toThrow("server error");
 		});
 
 		it("handles timeout", async () => {
@@ -256,9 +244,7 @@ describe("OpenAIAdapter", () => {
 			);
 
 			const adapter = new OpenAIAdapter();
-			await expect(
-				adapter.generate(baseParams({ timeout: 10 })),
-			).rejects.toThrow("timed out");
+			await expect(adapter.generate(baseParams({ timeout: 10 }))).rejects.toThrow("timed out");
 		});
 	});
 

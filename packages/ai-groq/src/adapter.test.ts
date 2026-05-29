@@ -41,10 +41,7 @@ function baseParams(overrides: Record<string, unknown> = {}) {
 	};
 }
 
-function completionResponse(
-	content: string,
-	model = "llama-3.3-70b-versatile",
-) {
+function completionResponse(content: string, model = "llama-3.3-70b-versatile") {
 	return {
 		id: "chatcmpl-abc",
 		object: "chat.completion",
@@ -272,38 +269,26 @@ describe("GroqAdapter", () => {
 	describe("wrapError", () => {
 		it("normalizes 401 errors", async () => {
 			const { APIError } = await import("openai");
-			mockCreate.mockRejectedValueOnce(
-				new APIError(401, undefined, "Unauthorized", undefined),
-			);
+			mockCreate.mockRejectedValueOnce(new APIError(401, undefined, "Unauthorized", undefined));
 
 			const adapter = new GroqAdapter();
-			await expect(adapter.generate(baseParams())).rejects.toThrow(
-				"Groq authentication failed",
-			);
+			await expect(adapter.generate(baseParams())).rejects.toThrow("Groq authentication failed");
 		});
 
 		it("normalizes 429 errors", async () => {
 			const { APIError } = await import("openai");
-			mockCreate.mockRejectedValueOnce(
-				new APIError(429, undefined, "Rate limited", undefined),
-			);
+			mockCreate.mockRejectedValueOnce(new APIError(429, undefined, "Rate limited", undefined));
 
 			const adapter = new GroqAdapter();
-			await expect(adapter.generate(baseParams())).rejects.toThrow(
-				"Groq rate limit exceeded",
-			);
+			await expect(adapter.generate(baseParams())).rejects.toThrow("Groq rate limit exceeded");
 		});
 
 		it("normalizes 5xx errors", async () => {
 			const { APIError } = await import("openai");
-			mockCreate.mockRejectedValueOnce(
-				new APIError(500, undefined, "Internal Server Error", undefined),
-			);
+			mockCreate.mockRejectedValueOnce(new APIError(500, undefined, "Internal Server Error", undefined));
 
 			const adapter = new GroqAdapter();
-			await expect(adapter.generate(baseParams())).rejects.toThrow(
-				"Groq server error",
-			);
+			await expect(adapter.generate(baseParams())).rejects.toThrow("Groq server error");
 		});
 	});
 });

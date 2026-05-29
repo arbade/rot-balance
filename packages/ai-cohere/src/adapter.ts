@@ -61,10 +61,7 @@ export class CohereAdapter implements AIEngineAdapter {
 	async generate<T>(params: GenerateParams<T>): Promise<GenerateResult<T>> {
 		const start = performance.now();
 
-		const { message, chatHistory, preamble } = this.buildChatParams(
-			params.systemPrompt,
-			params.messages,
-		);
+		const { message, chatHistory, preamble } = this.buildChatParams(params.systemPrompt, params.messages);
 
 		const requestParams: Record<string, unknown> = {
 			model: params.model,
@@ -72,9 +69,7 @@ export class CohereAdapter implements AIEngineAdapter {
 			chatHistory,
 			preamble,
 			maxTokens: params.maxTokens ?? DEFAULT_MAX_TOKENS,
-			...(params.temperature !== undefined
-				? { temperature: params.temperature }
-				: {}),
+			...(params.temperature !== undefined ? { temperature: params.temperature } : {}),
 		};
 
 		if (params.schema) {
@@ -114,10 +109,7 @@ export class CohereAdapter implements AIEngineAdapter {
 	}
 
 	async *stream(params: GenerateParams): AsyncIterable<StreamChunk> {
-		const { message, chatHistory, preamble } = this.buildChatParams(
-			params.systemPrompt,
-			params.messages,
-		);
+		const { message, chatHistory, preamble } = this.buildChatParams(params.systemPrompt, params.messages);
 
 		const requestParams: Record<string, unknown> = {
 			model: params.model,
@@ -125,9 +117,7 @@ export class CohereAdapter implements AIEngineAdapter {
 			chatHistory,
 			preamble,
 			maxTokens: params.maxTokens ?? DEFAULT_MAX_TOKENS,
-			...(params.temperature !== undefined
-				? { temperature: params.temperature }
-				: {}),
+			...(params.temperature !== undefined ? { temperature: params.temperature } : {}),
 		};
 
 		try {
@@ -234,20 +224,14 @@ export class CohereAdapter implements AIEngineAdapter {
 	/**
 	 * Wrap a promise with an optional timeout.
 	 */
-	private async withTimeout<T>(
-		promise: Promise<T>,
-		timeoutMs?: number,
-	): Promise<T> {
+	private async withTimeout<T>(promise: Promise<T>, timeoutMs?: number): Promise<T> {
 		if (!timeoutMs) {
 			return promise;
 		}
 		return Promise.race([
 			promise,
 			new Promise<never>((_, reject) =>
-				setTimeout(
-					() => reject(new Error(`Request timed out after ${timeoutMs}ms`)),
-					timeoutMs,
-				),
+				setTimeout(() => reject(new Error(`Request timed out after ${timeoutMs}ms`)), timeoutMs),
 			),
 		]);
 	}
@@ -256,28 +240,17 @@ export class CohereAdapter implements AIEngineAdapter {
 	 * Normalise SDK / HTTP errors into plain Error instances with clear messages.
 	 */
 	wrapError(error: unknown): Error {
-		if (
-			error instanceof Error &&
-			error.message.startsWith("Request timed out")
-		) {
+		if (error instanceof Error && error.message.startsWith("Request timed out")) {
 			return error;
 		}
 
 		const message = error instanceof Error ? error.message : String(error);
 		const statusCode = (error as { statusCode?: number }).statusCode;
 
-		if (
-			statusCode === 401 ||
-			message.includes("Unauthorized") ||
-			message.includes("invalid api token")
-		) {
+		if (statusCode === 401 || message.includes("Unauthorized") || message.includes("invalid api token")) {
 			return new Error("Cohere authentication failed: invalid API key.");
 		}
-		if (
-			statusCode === 429 ||
-			message.includes("rate limit") ||
-			message.includes("too many requests")
-		) {
+		if (statusCode === 429 || message.includes("rate limit") || message.includes("too many requests")) {
 			return new Error("Cohere rate limit exceeded. Please retry later.");
 		}
 		if (statusCode !== undefined && statusCode >= 500) {

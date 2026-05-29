@@ -1,16 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { ComplianceScanner } from "./compliance-scanner.js";
-import type {
-	ComplianceCheck,
-	ComplianceDomain,
-} from "./compliance-scanner.js";
-import type {
-	ActionDefinition,
-	ActionResult,
-	Plugin,
-	PluginConfig,
-	UndoFunction,
-} from "./types/plugin.js";
+import type { ComplianceCheck, ComplianceDomain } from "./compliance-scanner.js";
+import type { ActionDefinition, ActionResult, Plugin, PluginConfig, UndoFunction } from "./types/plugin.js";
 
 function mockPlugin(executeResult: ActionResult): Plugin {
 	return {
@@ -25,9 +16,7 @@ function mockPlugin(executeResult: ActionResult): Plugin {
 	};
 }
 
-function makeDomain(
-	overrides: Partial<ComplianceDomain> = {},
-): ComplianceDomain {
+function makeDomain(overrides: Partial<ComplianceDomain> = {}): ComplianceDomain {
 	return {
 		domain: "test-domain",
 		name: "Test Domain",
@@ -292,9 +281,7 @@ describe("ComplianceScanner", () => {
 		const report = await scanner.scan();
 		expect(report.summary.na).toBe(1);
 		expect(report.domains[0].checkResults[0].status).toBe("n/a");
-		expect(report.domains[0].checkResults[0].findings[0].message).toBe(
-			"No child data processing",
-		);
+		expect(report.domains[0].checkResults[0].findings[0].message).toBe("No child data processing");
 	});
 
 	it("handles partial findings (high but not critical)", async () => {

@@ -3,34 +3,19 @@ import { LockManager } from "./lock-manager.js";
 import { RollbackEngine } from "./rollback.js";
 import { validateAIOutput } from "./security/ai-output-guard.js";
 import type { ExecutionPolicy } from "./security/policy.js";
-import {
-	DEFAULT_POLICY,
-	PolicyViolationError,
-	validateWorkflowAgainstPolicy,
-} from "./security/policy.js";
+import { DEFAULT_POLICY, PolicyViolationError, validateWorkflowAgainstPolicy } from "./security/policy.js";
 import { assertNoSecrets } from "./security/sanitizer.js";
 import { scrubSecrets } from "./security/secret-box.js";
 import { onShutdown, setup as setupSignals } from "./signal-handler.js";
 import { StateMachine } from "./state-machine.js";
 import type { AIEngineAdapter, GenerateParams } from "./types/ai-engine.js";
 import type { ExecutionState } from "./types/execution.js";
-import type {
-	ActionResult,
-	Plugin,
-	SanitizedResource,
-	UndoFunction,
-} from "./types/plugin.js";
-import type {
-	AIConfig,
-	StepDefinition,
-	WorkflowDefinition,
-} from "./types/workflow.js";
+import type { ActionResult, Plugin, SanitizedResource, UndoFunction } from "./types/plugin.js";
+import type { AIConfig, StepDefinition, WorkflowDefinition } from "./types/workflow.js";
 
 export class PluginNotFoundError extends Error {
 	constructor(name: string, available: string[]) {
-		const list = available.length
-			? `Available: ${available.join(", ")}`
-			: "No plugins registered";
+		const list = available.length ? `Available: ${available.join(", ")}` : "No plugins registered";
 		super(`Plugin '${name}' not found. ${list}`);
 		this.name = "PluginNotFoundError";
 	}
@@ -41,9 +26,7 @@ export class StepExecutionError extends Error {
 		public readonly step: StepDefinition,
 		public readonly result: ActionResult,
 	) {
-		super(
-			`Step ${step.sequence} (${step.name}) failed: ${JSON.stringify(scrubSecrets(result.data))}`,
-		);
+		super(`Step ${step.sequence} (${step.name}) failed: ${JSON.stringify(scrubSecrets(result.data))}`);
 		this.name = "StepExecutionError";
 	}
 }
@@ -76,10 +59,7 @@ export type FailureDirective = "rollback" | "ignore" | "abort";
 export interface ExecuteOptions {
 	onStepStart?: (step: StepDefinition, index: number, total: number) => void;
 	onStepComplete?: (step: StepDefinition, result: ActionResult) => void;
-	onStepFailed?: (
-		step: StepDefinition,
-		error: Error,
-	) => Promise<FailureDirective | void> | FailureDirective | void;
+	onStepFailed?: (step: StepDefinition, error: Error) => Promise<FailureDirective | void> | FailureDirective | void;
 	onRollbackStart?: () => void;
 	onRollbackComplete?: (clean: boolean) => void;
 }
@@ -111,10 +91,7 @@ export class Orchestrator {
 		return this;
 	}
 
-	async execute(
-		workflow: WorkflowDefinition,
-		options?: ExecuteOptions,
-	): Promise<ExecutionState> {
+	async execute(workflow: WorkflowDefinition, options?: ExecuteOptions): Promise<ExecutionState> {
 		// GATE 1: Validate workflow against execution policy BEFORE anything runs
 		validateWorkflowAgainstPolicy(workflow, this.policy, this.plugins);
 
@@ -135,10 +112,7 @@ export class Orchestrator {
 			// GATE 2: Verify all referenced plugins exist
 			for (const step of workflow.steps) {
 				if (!this.plugins.has(step.plugin)) {
-					throw new PluginNotFoundError(
-						step.plugin,
-						Array.from(this.plugins.keys()),
-					);
+					throw new PluginNotFoundError(step.plugin, Array.from(this.plugins.keys()));
 				}
 			}
 
@@ -153,11 +127,7 @@ export class Orchestrator {
 				// GATE 3: Action MUST be declared in plugin.actions
 				const declaredActions = Object.keys(plugin.actions);
 				if (!declaredActions.includes(step.action)) {
-					throw new ActionNotDeclaredError(
-						plugin.name,
-						step.action,
-						declaredActions,
-					);
+					throw new ActionNotDeclaredError(plugin.name, step.action, declaredActions);
 				}
 
 				options?.onStepStart?.(step, i, totalSteps);
@@ -169,15 +139,8 @@ export class Orchestrator {
 
 				// GATE 4: Validate resolved params against plugin's input schema
 				const actionDef = plugin.actions[step.action];
-				if (
-					actionDef.inputSchema &&
-					Object.keys(actionDef.inputSchema).length > 0
-				) {
-					validateParamsAgainstSchema(
-						step,
-						resolvedParams,
-						actionDef.inputSchema,
-					);
+				if (actionDef.inputSchema && Object.keys(actionDef.inputSchema).length > 0) {
+					validateParamsAgainstSchema(step, resolvedParams, actionDef.inputSchema);
 				}
 
 				try {
@@ -188,11 +151,7 @@ export class Orchestrator {
 					}
 
 					if (actionDef.reversible !== false) {
-						const undo = await plugin.rollback(
-							step.action,
-							resolvedParams,
-							result,
-						);
+						const undo = await plugin.rollback(step.action, resolvedParams, result);
 						rollback.push(step.sequence, step.name, undo);
 					}
 
@@ -265,15 +224,9 @@ export class Orchestrator {
 		}
 	}
 
-	async generatePlan<T>(
-		config: AIConfig,
-		params: GenerateParams<T>,
-	): Promise<T> {
+	async generatePlan<T>(config: AIConfig, params: GenerateParams<T>): Promise<T> {
 		// GATE: No secrets in AI payload
-		assertNoSecrets(
-			params as unknown as Record<string, unknown>,
-			"AI plan generation payload",
-		);
+		assertNoSecrets(params as unknown as Record<string, unknown>, "AI plan generation payload");
 
 		const chain = this.buildFallbackChain(config);
 		const errors: Error[] = [];
@@ -281,9 +234,7 @@ export class Orchestrator {
 		for (const engineConfig of chain) {
 			const adapter = this.aiEngines.get(engineConfig.engine);
 			if (!adapter) {
-				errors.push(
-					new Error(`Adapter for engine '${engineConfig.engine}' not found.`),
-				);
+				errors.push(new Error(`Adapter for engine '${engineConfig.engine}' not found.`));
 				continue;
 			}
 
@@ -307,18 +258,13 @@ export class Orchestrator {
 			}
 		}
 
-		const errorMessages = errors
-			.map((e, i) => `[Attempt ${i + 1}]: ${e.message}`)
-			.join("\n  ");
+		const errorMessages = errors.map((e, i) => `[Attempt ${i + 1}]: ${e.message}`).join("\n  ");
 		throw new Error(
 			`All AI engines failed.\nTried: ${chain.map((c) => c.engine).join(" → ")}\nErrors:\n  ${errorMessages}`,
 		);
 	}
 
-	async chat(
-		config: AIConfig,
-		params: Omit<GenerateParams, "schema">,
-	): Promise<string> {
+	async chat(config: AIConfig, params: Omit<GenerateParams, "schema">): Promise<string> {
 		const chain = this.buildFallbackChain(config);
 		const errors: Error[] = [];
 
@@ -338,9 +284,7 @@ export class Orchestrator {
 			}
 		}
 
-		throw new Error(
-			`Chat generation failed: ${errors.map((e) => e.message).join(", ")}`,
-		);
+		throw new Error(`Chat generation failed: ${errors.map((e) => e.message).join(", ")}`);
 	}
 
 	getPlugin(name: string): Plugin {
@@ -384,9 +328,7 @@ export class Orchestrator {
 
 						const result = stepResults.get(refStep);
 						if (!result) {
-							throw new Error(
-								`Step ${refStep} result not found for parameter '${key}'`,
-							);
+							throw new Error(`Step ${refStep} result not found for parameter '${key}'`);
 						}
 						resolved[key] = getNestedValue(result, refPath);
 						break;
@@ -395,10 +337,7 @@ export class Orchestrator {
 						const varName = value.variable as string;
 
 						// GUARD: Env var allowlist
-						if (
-							this.policy.allowedEnvVars.length > 0 &&
-							!this.policy.allowedEnvVars.includes(varName)
-						) {
+						if (this.policy.allowedEnvVars.length > 0 && !this.policy.allowedEnvVars.includes(varName)) {
 							throw new PolicyViolationError(
 								"ENV_VAR_NOT_ALLOWED",
 								`Environment variable '${varName}' is not in the allowed list`,
@@ -461,22 +400,16 @@ function validatePluginInterface(plugin: Plugin): void {
 		throw new Error("Plugin must have a non-empty 'name' string");
 	}
 	if (!plugin.version || typeof plugin.version !== "string") {
-		throw new Error(
-			`Plugin '${plugin.name}' must have a non-empty 'version' string`,
-		);
+		throw new Error(`Plugin '${plugin.name}' must have a non-empty 'version' string`);
 	}
 	if (!plugin.actions || typeof plugin.actions !== "object") {
 		throw new Error(`Plugin '${plugin.name}' must have an 'actions' object`);
 	}
 	if (typeof plugin.execute !== "function") {
-		throw new Error(
-			`Plugin '${plugin.name}' must implement 'execute()' method`,
-		);
+		throw new Error(`Plugin '${plugin.name}' must implement 'execute()' method`);
 	}
 	if (typeof plugin.rollback !== "function") {
-		throw new Error(
-			`Plugin '${plugin.name}' must implement 'rollback()' method`,
-		);
+		throw new Error(`Plugin '${plugin.name}' must implement 'rollback()' method`);
 	}
 }
 
@@ -509,9 +442,7 @@ function validateParamsAgainstSchema(
 	}
 }
 
-function isParameterRef(
-	value: unknown,
-): value is { type: string; [key: string]: unknown } {
+function isParameterRef(value: unknown): value is { type: string; [key: string]: unknown } {
 	return (
 		typeof value === "object" &&
 		value !== null &&

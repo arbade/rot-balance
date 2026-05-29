@@ -1,11 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Plugin } from "../types/plugin.js";
 import type { WorkflowDefinition } from "../types/workflow.js";
-import {
-	DEFAULT_POLICY,
-	PolicyViolationError,
-	validateWorkflowAgainstPolicy,
-} from "./policy.js";
+import { DEFAULT_POLICY, PolicyViolationError, validateWorkflowAgainstPolicy } from "./policy.js";
 import type { ExecutionPolicy } from "./policy.js";
 
 function makePlugin(name: string, actions: string[]): Plugin {
@@ -44,11 +40,7 @@ function makeWorkflow(steps: any[]): WorkflowDefinition {
 	};
 }
 
-const awsPlugin = makePlugin("aws", [
-	"create-access-key",
-	"deactivate-access-key",
-	"delete-access-key",
-]);
+const awsPlugin = makePlugin("aws", ["create-access-key", "deactivate-access-key", "delete-access-key"]);
 const githubPlugin = makePlugin("github", ["update-secret"]);
 const plugins = new Map([
 	["aws", awsPlugin],
@@ -82,12 +74,8 @@ describe("Execution Policy", () => {
 			},
 		]);
 
-		expect(() =>
-			validateWorkflowAgainstPolicy(workflow, policy, plugins),
-		).toThrow(PolicyViolationError);
-		expect(() =>
-			validateWorkflowAgainstPolicy(workflow, policy, plugins),
-		).toThrow("MAX_STEPS_EXCEEDED");
+		expect(() => validateWorkflowAgainstPolicy(workflow, policy, plugins)).toThrow(PolicyViolationError);
+		expect(() => validateWorkflowAgainstPolicy(workflow, policy, plugins)).toThrow("MAX_STEPS_EXCEEDED");
 	});
 
 	it("rejects plugin not in allowlist", () => {
@@ -105,9 +93,7 @@ describe("Execution Policy", () => {
 			},
 		]);
 
-		expect(() =>
-			validateWorkflowAgainstPolicy(workflow, policy, plugins),
-		).toThrow("PLUGIN_NOT_ALLOWED");
+		expect(() => validateWorkflowAgainstPolicy(workflow, policy, plugins)).toThrow("PLUGIN_NOT_ALLOWED");
 	});
 
 	it("rejects action not declared by plugin", () => {
@@ -122,9 +108,7 @@ describe("Execution Policy", () => {
 			},
 		]);
 
-		expect(() =>
-			validateWorkflowAgainstPolicy(workflow, policy, plugins),
-		).toThrow("UNDECLARED_ACTION");
+		expect(() => validateWorkflowAgainstPolicy(workflow, policy, plugins)).toThrow("UNDECLARED_ACTION");
 	});
 
 	it("rejects action not in per-plugin allowlist", () => {
@@ -142,9 +126,7 @@ describe("Execution Policy", () => {
 			},
 		]);
 
-		expect(() =>
-			validateWorkflowAgainstPolicy(workflow, policy, plugins),
-		).toThrow("ACTION_NOT_ALLOWED");
+		expect(() => validateWorkflowAgainstPolicy(workflow, policy, plugins)).toThrow("ACTION_NOT_ALLOWED");
 	});
 
 	it("rejects env var not in allowlist", () => {
@@ -164,9 +146,7 @@ describe("Execution Policy", () => {
 			},
 		]);
 
-		expect(() =>
-			validateWorkflowAgainstPolicy(workflow, policy, plugins),
-		).toThrow("ENV_VAR_NOT_ALLOWED");
+		expect(() => validateWorkflowAgainstPolicy(workflow, policy, plugins)).toThrow("ENV_VAR_NOT_ALLOWED");
 	});
 
 	it("rejects AI-generated parameters when policy forbids it", () => {
@@ -184,9 +164,7 @@ describe("Execution Policy", () => {
 			},
 		]);
 
-		expect(() =>
-			validateWorkflowAgainstPolicy(workflow, policy, plugins),
-		).toThrow("AI_PARAMETER_NOT_ALLOWED");
+		expect(() => validateWorkflowAgainstPolicy(workflow, policy, plugins)).toThrow("AI_PARAMETER_NOT_ALLOWED");
 	});
 
 	it("rejects __proto__ in parameter reference paths", () => {
@@ -203,9 +181,7 @@ describe("Execution Policy", () => {
 			},
 		]);
 
-		expect(() =>
-			validateWorkflowAgainstPolicy(workflow, policy, plugins),
-		).toThrow("PATH_TRAVERSAL_BLOCKED");
+		expect(() => validateWorkflowAgainstPolicy(workflow, policy, plugins)).toThrow("PATH_TRAVERSAL_BLOCKED");
 	});
 
 	it("rejects constructor in parameter reference paths", () => {
@@ -226,9 +202,7 @@ describe("Execution Policy", () => {
 			},
 		]);
 
-		expect(() =>
-			validateWorkflowAgainstPolicy(workflow, policy, plugins),
-		).toThrow("PATH_TRAVERSAL_BLOCKED");
+		expect(() => validateWorkflowAgainstPolicy(workflow, policy, plugins)).toThrow("PATH_TRAVERSAL_BLOCKED");
 	});
 
 	it("rejects non-contiguous step sequences", () => {
@@ -250,9 +224,7 @@ describe("Execution Policy", () => {
 			},
 		]);
 
-		expect(() =>
-			validateWorkflowAgainstPolicy(workflow, policy, plugins),
-		).toThrow("SEQUENCE_INTEGRITY");
+		expect(() => validateWorkflowAgainstPolicy(workflow, policy, plugins)).toThrow("SEQUENCE_INTEGRITY");
 	});
 
 	it("rejects circular dependencies", () => {
@@ -268,9 +240,7 @@ describe("Execution Policy", () => {
 			},
 		]);
 
-		expect(() =>
-			validateWorkflowAgainstPolicy(workflow, policy, plugins),
-		).toThrow("CIRCULAR_DEPENDENCY");
+		expect(() => validateWorkflowAgainstPolicy(workflow, policy, plugins)).toThrow("CIRCULAR_DEPENDENCY");
 	});
 
 	it("rejects forward dependencies", () => {
@@ -293,9 +263,7 @@ describe("Execution Policy", () => {
 			},
 		]);
 
-		expect(() =>
-			validateWorkflowAgainstPolicy(workflow, policy, plugins),
-		).toThrow("FORWARD_DEPENDENCY");
+		expect(() => validateWorkflowAgainstPolicy(workflow, policy, plugins)).toThrow("FORWARD_DEPENDENCY");
 	});
 
 	it("passes valid workflow with strict policy", () => {
@@ -335,8 +303,6 @@ describe("Execution Policy", () => {
 			},
 		]);
 
-		expect(() =>
-			validateWorkflowAgainstPolicy(workflow, policy, plugins),
-		).not.toThrow();
+		expect(() => validateWorkflowAgainstPolicy(workflow, policy, plugins)).not.toThrow();
 	});
 });

@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-	AI_REGISTRY,
-	PLUGIN_REGISTRY,
-	getAvailableAIEngines,
-	getAvailablePlugins,
-} from "./loader.js";
+import { AI_REGISTRY, PLUGIN_REGISTRY, getAvailableAIEngines, getAvailablePlugins } from "./loader.js";
 
 describe("PLUGIN_REGISTRY", () => {
 	it("contains all 11 plugins", () => {

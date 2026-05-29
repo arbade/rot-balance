@@ -1,10 +1,6 @@
 import { Orchestrator } from "@rot-balance/core";
 import type { AIEngineAdapter, Plugin } from "@rot-balance/core";
-import type {
-	AIConfigBlock,
-	PluginConfigBlock,
-	RotBalanceConfig,
-} from "./config.js";
+import type { AIConfigBlock, PluginConfigBlock, RotBalanceConfig } from "./config.js";
 import { resolveAIConfig, resolveCredentials } from "./config.js";
 
 // ── Static registries ─────────────────────────────────────────────
@@ -75,15 +71,10 @@ export function getAvailableAIEngines(): string[] {
 	return Object.keys(AI_REGISTRY);
 }
 
-export async function loadPlugin(
-	name: string,
-	pluginConfig: PluginConfigBlock,
-): Promise<Plugin> {
+export async function loadPlugin(name: string, pluginConfig: PluginConfigBlock): Promise<Plugin> {
 	const entry = PLUGIN_REGISTRY[name];
 	if (!entry) {
-		throw new Error(
-			`Unknown plugin: "${name}". Available: ${getAvailablePlugins().join(", ")}`,
-		);
+		throw new Error(`Unknown plugin: "${name}". Available: ${getAvailablePlugins().join(", ")}`);
 	}
 
 	try {
@@ -91,9 +82,7 @@ export async function loadPlugin(
 		const PluginClass = mod[entry.className] ?? mod.default;
 
 		if (!PluginClass) {
-			throw new Error(
-				`Class "${entry.className}" not found in ${entry.package}`,
-			);
+			throw new Error(`Class "${entry.className}" not found in ${entry.package}`);
 		}
 
 		const plugin: Plugin = new PluginClass();
@@ -103,22 +92,16 @@ export async function loadPlugin(
 		return plugin;
 	} catch (err) {
 		if ((err as NodeJS.ErrnoException).code === "ERR_MODULE_NOT_FOUND") {
-			throw new Error(
-				`Plugin package not installed: ${entry.package}\nRun: pnpm add ${entry.package}`,
-			);
+			throw new Error(`Plugin package not installed: ${entry.package}\nRun: pnpm add ${entry.package}`);
 		}
 		throw err;
 	}
 }
 
-export async function loadAIAdapter(
-	engineName: string,
-): Promise<AIEngineAdapter> {
+export async function loadAIAdapter(engineName: string): Promise<AIEngineAdapter> {
 	const entry = AI_REGISTRY[engineName];
 	if (!entry) {
-		throw new Error(
-			`Unknown AI engine: "${engineName}". Available: ${getAvailableAIEngines().join(", ")}`,
-		);
+		throw new Error(`Unknown AI engine: "${engineName}". Available: ${getAvailableAIEngines().join(", ")}`);
 	}
 
 	try {
@@ -126,17 +109,13 @@ export async function loadAIAdapter(
 		const AdapterClass = mod[entry.className] ?? mod.default;
 
 		if (!AdapterClass) {
-			throw new Error(
-				`Class "${entry.className}" not found in ${entry.package}`,
-			);
+			throw new Error(`Class "${entry.className}" not found in ${entry.package}`);
 		}
 
 		return new AdapterClass();
 	} catch (err) {
 		if ((err as NodeJS.ErrnoException).code === "ERR_MODULE_NOT_FOUND") {
-			throw new Error(
-				`AI adapter package not installed: ${entry.package}\nRun: pnpm add ${entry.package}`,
-			);
+			throw new Error(`AI adapter package not installed: ${entry.package}\nRun: pnpm add ${entry.package}`);
 		}
 		throw err;
 	}

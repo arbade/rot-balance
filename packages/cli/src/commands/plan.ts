@@ -26,9 +26,7 @@ const PLAN_PATH = join(".rot-balance", "plan.json");
 export async function handlePlan(argv: PlanArgs): Promise<void> {
 	try {
 		if (!argv.goal && !argv.template) {
-			console.log(
-				chalk.yellow("Note: Interactive mode is now handled by the Agent."),
-			);
+			console.log(chalk.yellow("Note: Interactive mode is now handled by the Agent."));
 			console.log(chalk.dim("Redirecting to Party Mode...\n"));
 			return handleAgent();
 		}
@@ -46,12 +44,7 @@ export async function handlePlan(argv: PlanArgs): Promise<void> {
 async function handleTemplate(argv: PlanArgs): Promise<void> {
 	const templateName = argv.template!;
 	const templatePaths = [
-		join(
-			dirname(new URL(import.meta.url).pathname),
-			"..",
-			"templates",
-			`${templateName}.yaml`,
-		),
+		join(dirname(new URL(import.meta.url).pathname), "..", "templates", `${templateName}.yaml`),
 		join(process.cwd(), "workflows", `${templateName}.yaml`),
 		join(process.cwd(), `${templateName}.yaml`),
 	];
@@ -65,9 +58,7 @@ async function handleTemplate(argv: PlanArgs): Promise<void> {
 	}
 
 	if (!templateContent) {
-		throw new Error(
-			`Template not found: "${templateName}"\nSearched: ${templatePaths.join(", ")}`,
-		);
+		throw new Error(`Template not found: "${templateName}"\nSearched: ${templatePaths.join(", ")}`);
 	}
 
 	const workflow = parseYAML(templateContent) as WorkflowDefinition;
@@ -88,9 +79,8 @@ async function handleAIPlan(argv: PlanArgs): Promise<void> {
 
 	const goal = argv.goal ?? (await promptGoal());
 
-	const { orchestrator, plugins } = await withSpinner(
-		"Loading plugins and AI engine...",
-		() => buildOrchestrator(config),
+	const { orchestrator, plugins } = await withSpinner("Loading plugins and AI engine...", () =>
+		buildOrchestrator(config),
 	);
 
 	const availableActions: string[] = [];
@@ -106,9 +96,7 @@ async function handleAIPlan(argv: PlanArgs): Promise<void> {
 	}
 
 	const aiConfig = resolveAIConfig(
-		argv.engine
-			? { engine: argv.engine, model: argv.model ?? config.ai.model }
-			: config.ai,
+		argv.engine ? { engine: argv.engine, model: argv.model ?? config.ai.model } : config.ai,
 	);
 
 	const systemPrompt = [

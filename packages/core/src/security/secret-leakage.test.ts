@@ -33,10 +33,7 @@ describe("SecretBox — core behavior", () => {
 
 	it("console.log representation never leaks", () => {
 		const box = new SecretBox(SECRET_VALUE);
-		const inspect =
-			box[
-				Symbol.for("nodejs.util.inspect.custom") as unknown as keyof SecretBox
-			];
+		const inspect = box[Symbol.for("nodejs.util.inspect.custom") as unknown as keyof SecretBox];
 		expect((inspect as () => string)()).toBe(REDACTED);
 	});
 

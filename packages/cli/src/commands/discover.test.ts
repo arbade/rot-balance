@@ -47,18 +47,14 @@ describe("handleDiscover", () => {
 	it("shows message when no matching plugins found", async () => {
 		mockLoadConfig.mockReturnValue({ plugins: { aws: {} } });
 		await handleDiscover({ providers: ["nonexistent"] });
-		expect(consoleErrors.some((s) => s.includes("No matching plugins"))).toBe(
-			true,
-		);
+		expect(consoleErrors.some((s) => s.includes("No matching plugins"))).toBe(true);
 	});
 
 	it("discovers resources from plugins", async () => {
 		mockLoadConfig.mockReturnValue({ plugins: { aws: {} } });
 		mockLoadPlugin.mockResolvedValue({
 			discover: vi.fn().mockResolvedValue({
-				resources: [
-					{ id: "key-1", type: "access-key", name: "test-key", metadata: {} },
-				],
+				resources: [{ id: "key-1", type: "access-key", name: "test-key", metadata: {} }],
 			}),
 			destroy: vi.fn(),
 		});
@@ -115,8 +111,6 @@ describe("handleDiscover", () => {
 		mockLoadPlugin.mockRejectedValue(new Error("connection refused"));
 
 		await handleDiscover({ providers: ["aws"] });
-		expect(consoleErrors.some((s) => s.includes("connection refused"))).toBe(
-			true,
-		);
+		expect(consoleErrors.some((s) => s.includes("connection refused"))).toBe(true);
 	});
 });

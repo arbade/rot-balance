@@ -72,25 +72,19 @@ const SEVERITY_MULTIPLIER: Record<string, number> = {
 	low: 0.25,
 };
 
-const SCAN_METHOD_BINDINGS: Record<
-	string,
-	{ plugin: string; action: string; params?: Record<string, unknown> }
-> = {
-	"check S3 default encryption, RDS encryption, EBS encryption, GCS encryption":
-		{
-			plugin: "aws",
-			action: "check-s3-encryption",
-		},
-	"check ALB/CloudFront TLS policy, API Gateway TLS version, certificate expiry":
-		{
-			plugin: "aws",
-			action: "check-s3-encryption",
-		},
-	"check KMS key policies, key rotation status, key age via AWS/GCP/Azure APIs":
-		{
-			plugin: "aws",
-			action: "check-kms-rotation",
-		},
+const SCAN_METHOD_BINDINGS: Record<string, { plugin: string; action: string; params?: Record<string, unknown> }> = {
+	"check S3 default encryption, RDS encryption, EBS encryption, GCS encryption": {
+		plugin: "aws",
+		action: "check-s3-encryption",
+	},
+	"check ALB/CloudFront TLS policy, API Gateway TLS version, certificate expiry": {
+		plugin: "aws",
+		action: "check-s3-encryption",
+	},
+	"check KMS key policies, key rotation status, key age via AWS/GCP/Azure APIs": {
+		plugin: "aws",
+		action: "check-kms-rotation",
+	},
 	"check IAM policies for least-privilege, overly permissive policies (*/*)": {
 		plugin: "aws",
 		action: "check-iam-password-policy",
@@ -99,25 +93,22 @@ const SCAN_METHOD_BINDINGS: Record<
 		plugin: "aws",
 		action: "check-access-key-age",
 	},
-	"check CloudTrail enabled in all regions, S3 access logging, RDS audit logs":
-		{
-			plugin: "aws",
-			action: "check-cloudtrail",
-		},
+	"check CloudTrail enabled in all regions, S3 access logging, RDS audit logs": {
+		plugin: "aws",
+		action: "check-cloudtrail",
+	},
 	"check AWS Inspector, GuardDuty, SecurityHub status": {
 		plugin: "aws",
 		action: "security-posture-scan",
 	},
-	"check backup existence, RDS Multi-AZ, S3 versioning, disaster recovery config":
-		{
-			plugin: "aws",
-			action: "check-s3-encryption",
-		},
-	"check S3 lifecycle policies, RDS retention settings, CloudWatch log retention":
-		{
-			plugin: "aws",
-			action: "check-s3-encryption",
-		},
+	"check backup existence, RDS Multi-AZ, S3 versioning, disaster recovery config": {
+		plugin: "aws",
+		action: "check-s3-encryption",
+	},
+	"check S3 lifecycle policies, RDS retention settings, CloudWatch log retention": {
+		plugin: "aws",
+		action: "check-s3-encryption",
+	},
 	"check AWS Backup plans, RDS automated backup retention, S3 versioning": {
 		plugin: "aws",
 		action: "check-s3-encryption",
@@ -207,15 +198,9 @@ export class ComplianceScanner {
 				errors: allCheckResults.filter((r) => r.status === "error").length,
 				skipped: allCheckResults.filter((r) => r.status === "skipped").length,
 				na: allCheckResults.filter((r) => r.status === "n/a").length,
-				critical: allCheckResults.filter(
-					(r) => r.severity === "critical" && r.status === "fail",
-				).length,
-				high: allCheckResults.filter(
-					(r) => r.severity === "high" && r.status === "fail",
-				).length,
-				medium: allCheckResults.filter(
-					(r) => r.severity === "medium" && r.status === "fail",
-				).length,
+				critical: allCheckResults.filter((r) => r.severity === "critical" && r.status === "fail").length,
+				high: allCheckResults.filter((r) => r.severity === "high" && r.status === "fail").length,
+				medium: allCheckResults.filter((r) => r.severity === "medium" && r.status === "fail").length,
 			},
 		};
 
@@ -236,9 +221,7 @@ export class ComplianceScanner {
 				article: check.article,
 				status: "n/a",
 				score: 0,
-				findings: [
-					{ severity: "info", message: "Not applicable to this organization" },
-				],
+				findings: [{ severity: "info", message: "Not applicable to this organization" }],
 			};
 		}
 
@@ -327,8 +310,7 @@ export class ComplianceScanner {
 					findings: [
 						{
 							severity: "info",
-							message:
-								(actionResult.data?.reason as string) ?? "Not applicable",
+							message: (actionResult.data?.reason as string) ?? "Not applicable",
 						},
 					],
 					rawResult: actionResult,
@@ -340,9 +322,7 @@ export class ComplianceScanner {
 					severity: string;
 					message: string;
 				}>) ?? [];
-			const criticalFindings = findings.filter(
-				(f) => f.severity === "critical",
-			).length;
+			const criticalFindings = findings.filter((f) => f.severity === "critical").length;
 			const highFindings = findings.filter((f) => f.severity === "high").length;
 
 			let status: CheckResult["status"];
@@ -408,9 +388,7 @@ export class ComplianceScanner {
 	}
 
 	private calculateDomainScore(results: CheckResult[]): number {
-		const scorableResults = results.filter(
-			(r) => r.status !== "skipped" && r.status !== "n/a",
-		);
+		const scorableResults = results.filter((r) => r.status !== "skipped" && r.status !== "n/a");
 		if (scorableResults.length === 0) return 0;
 
 		let weightedSum = 0;
@@ -430,9 +408,7 @@ export class ComplianceScanner {
 		let weightTotal = 0;
 
 		for (const domain of domains) {
-			const scorableChecks = domain.checkResults.filter(
-				(r) => r.status !== "skipped" && r.status !== "n/a",
-			);
+			const scorableChecks = domain.checkResults.filter((r) => r.status !== "skipped" && r.status !== "n/a");
 			if (scorableChecks.length === 0) continue;
 			weightedSum += domain.score * domain.weight;
 			weightTotal += domain.weight;

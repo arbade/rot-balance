@@ -156,18 +156,14 @@ describe("LinearPlugin", () => {
 		delete process.env.LINEAR_API_KEY;
 
 		try {
-			await expect(plugin.initialize({})).rejects.toThrow(
-				"Linear API key is required",
-			);
+			await expect(plugin.initialize({})).rejects.toThrow("Linear API key is required");
 		} finally {
 			if (original !== undefined) process.env.LINEAR_API_KEY = original;
 		}
 	});
 
 	it("throws if not initialized", async () => {
-		await expect(
-			plugin.execute("create-issue", { teamId: "t", title: "x" }),
-		).rejects.toThrow("not initialized");
+		await expect(plugin.execute("create-issue", { teamId: "t", title: "x" })).rejects.toThrow("not initialized");
 	});
 
 	// ── create-issue ──────────────────────────────────────────────
@@ -302,17 +298,17 @@ describe("LinearPlugin", () => {
 	it("create-project throws on missing teamIds", async () => {
 		await plugin.initialize({ credentials: { apiKey: "lin_api_test" } });
 
-		await expect(
-			plugin.execute("create-project", { name: "Test" }),
-		).rejects.toThrow("Missing required parameter: teamIds");
+		await expect(plugin.execute("create-project", { name: "Test" })).rejects.toThrow(
+			"Missing required parameter: teamIds",
+		);
 	});
 
 	it("create-project throws on empty teamIds array", async () => {
 		await plugin.initialize({ credentials: { apiKey: "lin_api_test" } });
 
-		await expect(
-			plugin.execute("create-project", { teamIds: [], name: "Test" }),
-		).rejects.toThrow("Missing required parameter: teamIds");
+		await expect(plugin.execute("create-project", { teamIds: [], name: "Test" })).rejects.toThrow(
+			"Missing required parameter: teamIds",
+		);
 	});
 
 	// ── create-cycle ──────────────────────────────────────────────
@@ -566,11 +562,7 @@ describe("LinearPlugin", () => {
 			rollbackData: { issueId: "issue-abc-123" },
 		};
 
-		const undoFn = await plugin.rollback(
-			"create-issue",
-			{ teamId: "team-eng", title: "Test" },
-			executeResult,
-		);
+		const undoFn = await plugin.rollback("create-issue", { teamId: "team-eng", title: "Test" }, executeResult);
 
 		mockArchiveIssue.mockResolvedValueOnce({});
 		await undoFn();
@@ -621,11 +613,7 @@ describe("LinearPlugin", () => {
 			rollbackData: { commentId: "comment-xyz-789" },
 		};
 
-		const undoFn = await plugin.rollback(
-			"add-comment",
-			{ issueId: "issue-abc-123", body: "comment" },
-			executeResult,
-		);
+		const undoFn = await plugin.rollback("add-comment", { issueId: "issue-abc-123", body: "comment" }, executeResult);
 
 		mockDeleteComment.mockResolvedValueOnce({});
 		await undoFn();
@@ -644,11 +632,7 @@ describe("LinearPlugin", () => {
 			rollbackData: { projectId: "proj-abc-123" },
 		};
 
-		const undoFn = await plugin.rollback(
-			"create-project",
-			{ teamIds: ["team-eng"], name: "Test" },
-			executeResult,
-		);
+		const undoFn = await plugin.rollback("create-project", { teamIds: ["team-eng"], name: "Test" }, executeResult);
 
 		mockDeleteProject.mockResolvedValueOnce({});
 		await undoFn();
@@ -660,11 +644,7 @@ describe("LinearPlugin", () => {
 		await plugin.initialize({ credentials: { apiKey: "lin_api_test" } });
 
 		await expect(
-			plugin.rollback(
-				"create-project",
-				{ teamIds: ["team-eng"], name: "Test" },
-				{ success: true, data: {} },
-			),
+			plugin.rollback("create-project", { teamIds: ["team-eng"], name: "Test" }, { success: true, data: {} }),
 		).rejects.toThrow("missing rollbackData");
 	});
 
@@ -749,11 +729,7 @@ describe("LinearPlugin", () => {
 			rollbackData: { labelId: "label-abc-123" },
 		};
 
-		const undoFn = await plugin.rollback(
-			"create-label",
-			{ teamId: "team-eng", name: "Bug" },
-			executeResult,
-		);
+		const undoFn = await plugin.rollback("create-label", { teamId: "team-eng", name: "Bug" }, executeResult);
 
 		mockDeleteIssueLabel.mockResolvedValueOnce({});
 		await undoFn();
@@ -765,11 +741,7 @@ describe("LinearPlugin", () => {
 		await plugin.initialize({ credentials: { apiKey: "lin_api_test" } });
 
 		await expect(
-			plugin.rollback(
-				"create-label",
-				{ teamId: "team-eng", name: "Bug" },
-				{ success: true, data: {} },
-			),
+			plugin.rollback("create-label", { teamId: "team-eng", name: "Bug" }, { success: true, data: {} }),
 		).rejects.toThrow("missing rollbackData");
 	});
 
@@ -844,13 +816,9 @@ describe("LinearPlugin", () => {
 	it("rollback for search-issues throws (read-only)", async () => {
 		await plugin.initialize({ credentials: { apiKey: "lin_api_test" } });
 
-		await expect(
-			plugin.rollback(
-				"search-issues",
-				{ query: "bug" },
-				{ success: true, data: {} },
-			),
-		).rejects.toThrow("read-only and cannot be rolled back");
+		await expect(plugin.rollback("search-issues", { query: "bug" }, { success: true, data: {} })).rejects.toThrow(
+			"read-only and cannot be rolled back",
+		);
 	});
 
 	// ── Rollback: archive-issue ───────────────────────────────────
@@ -864,11 +832,7 @@ describe("LinearPlugin", () => {
 			rollbackData: { issueId: "issue-abc-123" },
 		};
 
-		const undoFn = await plugin.rollback(
-			"archive-issue",
-			{ issueId: "issue-abc-123" },
-			executeResult,
-		);
+		const undoFn = await plugin.rollback("archive-issue", { issueId: "issue-abc-123" }, executeResult);
 
 		mockUnarchiveIssue.mockResolvedValueOnce({});
 		await undoFn();
@@ -880,11 +844,7 @@ describe("LinearPlugin", () => {
 		await plugin.initialize({ credentials: { apiKey: "lin_api_test" } });
 
 		await expect(
-			plugin.rollback(
-				"archive-issue",
-				{ issueId: "issue-abc-123" },
-				{ success: true, data: {} },
-			),
+			plugin.rollback("archive-issue", { issueId: "issue-abc-123" }, { success: true, data: {} }),
 		).rejects.toThrow("missing rollbackData");
 	});
 
@@ -893,17 +853,15 @@ describe("LinearPlugin", () => {
 	it("execute throws on unknown action", async () => {
 		await plugin.initialize({ credentials: { apiKey: "lin_api_test" } });
 
-		await expect(plugin.execute("nonexistent-action", {})).rejects.toThrow(
-			"Unknown action: nonexistent-action",
-		);
+		await expect(plugin.execute("nonexistent-action", {})).rejects.toThrow("Unknown action: nonexistent-action");
 	});
 
 	it("rollback throws on unknown action", async () => {
 		await plugin.initialize({ credentials: { apiKey: "lin_api_test" } });
 
-		await expect(
-			plugin.rollback("nonexistent-action", {}, { success: true, data: {} }),
-		).rejects.toThrow("Unknown action: nonexistent-action");
+		await expect(plugin.rollback("nonexistent-action", {}, { success: true, data: {} })).rejects.toThrow(
+			"Unknown action: nonexistent-action",
+		);
 	});
 
 	// ── Error handling ────────────────────────────────────────────
@@ -1078,9 +1036,7 @@ describe("LinearPlugin", () => {
 
 		mockTeams.mockRejectedValueOnce(new Error("401 authentication failed"));
 
-		await expect(plugin.discover({})).rejects.toThrow(
-			"Access denied while discovering Linear resources",
-		);
+		await expect(plugin.discover({})).rejects.toThrow("Access denied while discovering Linear resources");
 	});
 
 	it("discover returns partial results on non-auth errors", async () => {
@@ -1112,9 +1068,7 @@ describe("LinearPlugin", () => {
 		await plugin.initialize({ credentials: { apiKey: "lin_api_test" } });
 		await plugin.destroy();
 
-		await expect(
-			plugin.execute("create-issue", { teamId: "t", title: "x" }),
-		).rejects.toThrow("not initialized");
+		await expect(plugin.execute("create-issue", { teamId: "t", title: "x" })).rejects.toThrow("not initialized");
 	});
 
 	// ── Missing params ────────────────────────────────────────────
@@ -1122,24 +1076,24 @@ describe("LinearPlugin", () => {
 	it("throws on missing required param", async () => {
 		await plugin.initialize({ credentials: { apiKey: "lin_api_test" } });
 
-		await expect(
-			plugin.execute("create-issue", { teamId: "team-eng" }),
-		).rejects.toThrow("Missing required parameter: title");
+		await expect(plugin.execute("create-issue", { teamId: "team-eng" })).rejects.toThrow(
+			"Missing required parameter: title",
+		);
 	});
 
 	it("throws on missing required param for assign-issue", async () => {
 		await plugin.initialize({ credentials: { apiKey: "lin_api_test" } });
 
-		await expect(
-			plugin.execute("assign-issue", { issueId: "issue-abc" }),
-		).rejects.toThrow("Missing required parameter: assigneeId");
+		await expect(plugin.execute("assign-issue", { issueId: "issue-abc" })).rejects.toThrow(
+			"Missing required parameter: assigneeId",
+		);
 	});
 
 	it("throws on missing required param for create-label", async () => {
 		await plugin.initialize({ credentials: { apiKey: "lin_api_test" } });
 
-		await expect(
-			plugin.execute("create-label", { teamId: "team-eng" }),
-		).rejects.toThrow("Missing required parameter: name");
+		await expect(plugin.execute("create-label", { teamId: "team-eng" })).rejects.toThrow(
+			"Missing required parameter: name",
+		);
 	});
 });

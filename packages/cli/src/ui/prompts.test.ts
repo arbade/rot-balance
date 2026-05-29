@@ -3,16 +3,7 @@ import { AI_ENV_VARS, PLUGIN_CREDENTIALS } from "./prompts.js";
 
 describe("PLUGIN_CREDENTIALS", () => {
 	it("has entries for all 8 plugins", () => {
-		const expected = [
-			"aws",
-			"github",
-			"slack",
-			"kubernetes",
-			"gcp",
-			"azure",
-			"jira",
-			"linear",
-		];
+		const expected = ["aws", "github", "slack", "kubernetes", "gcp", "azure", "jira", "linear"];
 		for (const name of expected) {
 			expect(PLUGIN_CREDENTIALS[name]).toBeDefined();
 			expect(Array.isArray(PLUGIN_CREDENTIALS[name])).toBe(true);
@@ -30,12 +21,8 @@ describe("PLUGIN_CREDENTIALS", () => {
 	});
 
 	it("marks secrets correctly", () => {
-		const awsKey = PLUGIN_CREDENTIALS.aws.find(
-			(f) => f.field === "accessKeyId",
-		);
-		const awsSecret = PLUGIN_CREDENTIALS.aws.find(
-			(f) => f.field === "secretAccessKey",
-		);
+		const awsKey = PLUGIN_CREDENTIALS.aws.find((f) => f.field === "accessKeyId");
+		const awsSecret = PLUGIN_CREDENTIALS.aws.find((f) => f.field === "secretAccessKey");
 		expect(awsKey?.secret).toBe(false);
 		expect(awsSecret?.secret).toBe(true);
 	});

@@ -350,9 +350,7 @@ describe("KubernetesPlugin", () => {
 
 		expect(result.success).toBe(true);
 		expect(result.data.updated).toBe(true);
-		expect(result.rollbackData?.previousData).toBe(
-			JSON.stringify({ LOG_LEVEL: "info", PORT: "3000" }),
-		);
+		expect(result.rollbackData?.previousData).toBe(JSON.stringify({ LOG_LEVEL: "info", PORT: "3000" }));
 	});
 
 	// ── delete-configmap ─────────────────────────────────────────
@@ -420,9 +418,7 @@ describe("KubernetesPlugin", () => {
 	it("get-pod-logs retrieves logs from a pod", async () => {
 		await plugin.initialize({});
 
-		mockReadNamespacedPodLog.mockResolvedValueOnce(
-			"2024-01-01 INFO Starting app\n2024-01-01 INFO Listening on :8080",
-		);
+		mockReadNamespacedPodLog.mockResolvedValueOnce("2024-01-01 INFO Starting app\n2024-01-01 INFO Listening on :8080");
 
 		const result = await plugin.execute("get-pod-logs", {
 			namespace: "default",
@@ -679,9 +675,7 @@ describe("KubernetesPlugin", () => {
 	it("rollback for update-secret restores previous data", async () => {
 		await plugin.initialize({});
 
-		const previousData = new SecretBox(
-			JSON.stringify({ username: "b2xkLWFkbWlu", password: "b2xkLXBhc3M=" }),
-		);
+		const previousData = new SecretBox(JSON.stringify({ username: "b2xkLWFkbWlu", password: "b2xkLXBhc3M=" }));
 
 		const executeResult = {
 			success: true,
@@ -723,11 +717,7 @@ describe("KubernetesPlugin", () => {
 		await plugin.initialize({});
 
 		await expect(
-			plugin.rollback(
-				"delete-secret",
-				{ namespace: "default", name: "test" },
-				{ success: true, data: {} },
-			),
+			plugin.rollback("delete-secret", { namespace: "default", name: "test" }, { success: true, data: {} }),
 		).rejects.toThrow("not reversible");
 	});
 
@@ -735,11 +725,7 @@ describe("KubernetesPlugin", () => {
 		await plugin.initialize({});
 
 		await expect(
-			plugin.rollback(
-				"rollout-restart",
-				{ namespace: "default", deploymentName: "app" },
-				{ success: true, data: {} },
-			),
+			plugin.rollback("rollout-restart", { namespace: "default", deploymentName: "app" }, { success: true, data: {} }),
 		).rejects.toThrow("not reversible");
 	});
 
@@ -856,11 +842,7 @@ describe("KubernetesPlugin", () => {
 			rollbackData: { name: "staging" },
 		};
 
-		const undoFn = await plugin.rollback(
-			"create-namespace",
-			{ name: "staging" },
-			executeResult,
-		);
+		const undoFn = await plugin.rollback("create-namespace", { name: "staging" }, executeResult);
 
 		mockDeleteNamespace.mockResolvedValueOnce({});
 		await undoFn();
@@ -918,11 +900,7 @@ describe("KubernetesPlugin", () => {
 		await plugin.initialize({});
 
 		await expect(
-			plugin.rollback(
-				"delete-configmap",
-				{ namespace: "default", name: "test" },
-				{ success: true, data: {} },
-			),
+			plugin.rollback("delete-configmap", { namespace: "default", name: "test" }, { success: true, data: {} }),
 		).rejects.toThrow("not reversible");
 	});
 
@@ -930,11 +908,7 @@ describe("KubernetesPlugin", () => {
 		await plugin.initialize({});
 
 		await expect(
-			plugin.rollback(
-				"get-pod-logs",
-				{ namespace: "default", name: "pod-1" },
-				{ success: true, data: {} },
-			),
+			plugin.rollback("get-pod-logs", { namespace: "default", name: "pod-1" }, { success: true, data: {} }),
 		).rejects.toThrow("read-only");
 	});
 
@@ -942,11 +916,7 @@ describe("KubernetesPlugin", () => {
 		await plugin.initialize({});
 
 		await expect(
-			plugin.rollback(
-				"delete-pod",
-				{ namespace: "default", name: "pod-1" },
-				{ success: true, data: {} },
-			),
+			plugin.rollback("delete-pod", { namespace: "default", name: "pod-1" }, { success: true, data: {} }),
 		).rejects.toThrow("not reversible");
 	});
 
@@ -955,17 +925,15 @@ describe("KubernetesPlugin", () => {
 	it("execute throws on unknown action", async () => {
 		await plugin.initialize({});
 
-		await expect(plugin.execute("nonexistent-action", {})).rejects.toThrow(
-			"Unknown action: nonexistent-action",
-		);
+		await expect(plugin.execute("nonexistent-action", {})).rejects.toThrow("Unknown action: nonexistent-action");
 	});
 
 	it("rollback throws on unknown action", async () => {
 		await plugin.initialize({});
 
-		await expect(
-			plugin.rollback("nonexistent-action", {}, { success: true, data: {} }),
-		).rejects.toThrow("Unknown action: nonexistent-action");
+		await expect(plugin.rollback("nonexistent-action", {}, { success: true, data: {} })).rejects.toThrow(
+			"Unknown action: nonexistent-action",
+		);
 	});
 
 	// ── Error handling ────────────────────────────────────────────
@@ -1103,9 +1071,7 @@ describe("KubernetesPlugin", () => {
 		expect(discovery.scannedAt).toBeInstanceOf(Date);
 		expect(discovery.resources).toHaveLength(4); // 2 namespaces + 2 secrets
 
-		const namespaces = discovery.resources.filter(
-			(r) => r.type === "namespace",
-		);
+		const namespaces = discovery.resources.filter((r) => r.type === "namespace");
 		expect(namespaces).toHaveLength(2);
 		expect(namespaces[0].name).toBe("default");
 
@@ -1142,9 +1108,9 @@ describe("KubernetesPlugin", () => {
 	it("throws on missing required param", async () => {
 		await plugin.initialize({});
 
-		await expect(
-			plugin.execute("create-secret", { namespace: "default" }),
-		).rejects.toThrow("Missing required parameter: name");
+		await expect(plugin.execute("create-secret", { namespace: "default" })).rejects.toThrow(
+			"Missing required parameter: name",
+		);
 	});
 
 	it("throws on missing data param", async () => {

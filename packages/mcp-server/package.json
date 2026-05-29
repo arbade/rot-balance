@@ -27,16 +27,7 @@
 		"typescript": "^5.7.0",
 		"vitest": "^2.1.0"
 	},
-	"keywords": [
-		"mcp",
-		"model-context-protocol",
-		"rot-balance",
-		"ai",
-		"orchestration",
-		"cursor",
-		"vscode",
-		"copilot"
-	],
+	"keywords": ["mcp", "model-context-protocol", "rot-balance", "ai", "orchestration", "cursor", "vscode", "copilot"],
 	"license": "MIT",
 	"repository": {
 		"type": "git",

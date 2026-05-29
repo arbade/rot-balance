@@ -24,9 +24,7 @@ export class SecretBox {
 	 */
 	unwrap(): string {
 		if (this.value === null) {
-			throw new Error(
-				"SecretBox has been destroyed — value is no longer accessible",
-			);
+			throw new Error("SecretBox has been destroyed — value is no longer accessible");
 		}
 		return this.value;
 	}
@@ -70,9 +68,7 @@ export class SecretBox {
 	}
 
 	static isSecretBox(value: unknown): value is SecretBox {
-		return (
-			typeof value === "object" && value !== null && SECRET_SYMBOL in value
-		);
+		return typeof value === "object" && value !== null && SECRET_SYMBOL in value;
 	}
 }
 

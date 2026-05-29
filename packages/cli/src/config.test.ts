@@ -42,9 +42,7 @@ afterEach(() => {
 
 describe("getConfigPath", () => {
 	it("returns path with custom cwd", () => {
-		expect(getConfigPath("/some/dir")).toBe(
-			"/some/dir/rot-balance.config.yaml",
-		);
+		expect(getConfigPath("/some/dir")).toBe("/some/dir/rot-balance.config.yaml");
 	});
 
 	it("uses process.cwd when no cwd given", () => {
@@ -75,9 +73,7 @@ describe("loadConfig", () => {
 		expect(config.version).toBe("1");
 		expect(config.ai.engine).toBe("anthropic");
 		expect(config.ai.model).toBe("claude-sonnet-4-20250514");
-		expect(config.plugins.aws.credentials?.accessKeyId).toBe(
-			"$AWS_ACCESS_KEY_ID",
-		);
+		expect(config.plugins.aws.credentials?.accessKeyId).toBe("$AWS_ACCESS_KEY_ID");
 		expect(config.plugins.github.credentials?.token).toBe("$GITHUB_TOKEN");
 	});
 

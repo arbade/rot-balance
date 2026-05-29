@@ -40,14 +40,5 @@
 	"engines": {
 		"node": ">=20.0.0"
 	},
-	"keywords": [
-		"rot-balance",
-		"ai",
-		"orchestration",
-		"workflow",
-		"multi-model",
-		"jira",
-		"issues",
-		"project-management"
-	]
+	"keywords": ["rot-balance", "ai", "orchestration", "workflow", "multi-model", "jira", "issues", "project-management"]
 }

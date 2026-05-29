@@ -50,10 +50,7 @@ vi.mock("@rot-balance/core", () => ({
 
 describe("registerTools", () => {
 	let server: McpServer;
-	let registeredTools: Map<
-		string,
-		{ description: string; schema: unknown; handler: Function }
-	>;
+	let registeredTools: Map<string, { description: string; schema: unknown; handler: Function }>;
 
 	beforeEach(() => {
 		vi.clearAllMocks();
@@ -104,9 +101,7 @@ describe("registerTools", () => {
 		it("returns no-execution message when no state exists", async () => {
 			const handler = registeredTools.get("status")!.handler;
 			const result = await handler({});
-			expect(result.content[0].text).toContain(
-				"No active or previous execution found",
-			);
+			expect(result.content[0].text).toContain("No active or previous execution found");
 		});
 
 		it("returns formatted state when execution exists", async () => {
@@ -116,9 +111,7 @@ describe("registerTools", () => {
 				status: "completed",
 				startedAt: "2026-05-25T00:00:00Z",
 				completedAt: "2026-05-25T00:01:00Z",
-				steps: [
-					{ sequence: 1, name: "step-1", status: "completed", retryCount: 0 },
-				],
+				steps: [{ sequence: 1, name: "step-1", status: "completed", retryCount: 0 }],
 			});
 
 			const handler = registeredTools.get("status")!.handler;
@@ -272,21 +265,15 @@ describe("registerTools", () => {
 
 	describe("tool descriptions", () => {
 		it("status has appropriate description", () => {
-			expect(registeredTools.get("status")!.description).toContain(
-				"execution state",
-			);
+			expect(registeredTools.get("status")!.description).toContain("execution state");
 		});
 
 		it("discover has appropriate description", () => {
-			expect(registeredTools.get("discover")!.description).toContain(
-				"Discover",
-			);
+			expect(registeredTools.get("discover")!.description).toContain("Discover");
 		});
 
 		it("plan has appropriate description", () => {
-			expect(registeredTools.get("plan")!.description).toContain(
-				"workflow plan",
-			);
+			expect(registeredTools.get("plan")!.description).toContain("workflow plan");
 		});
 
 		it("apply has appropriate description", () => {
@@ -294,9 +281,7 @@ describe("registerTools", () => {
 		});
 
 		it("rollback has appropriate description", () => {
-			expect(registeredTools.get("rollback")!.description).toContain(
-				"Rollback",
-			);
+			expect(registeredTools.get("rollback")!.description).toContain("Rollback");
 		});
 	});
 });

@@ -40,14 +40,5 @@
 	"engines": {
 		"node": ">=20.0.0"
 	},
-	"keywords": [
-		"rot-balance",
-		"ai",
-		"orchestration",
-		"workflow",
-		"multi-model",
-		"engine",
-		"transactional",
-		"rollback"
-	]
+	"keywords": ["rot-balance", "ai", "orchestration", "workflow", "multi-model", "engine", "transactional", "rollback"]
 }

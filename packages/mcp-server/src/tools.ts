@@ -16,26 +16,25 @@ import {
 } from "@rot-balance/core";
 import { z } from "zod";
 
-const PLUGIN_REGISTRY: Record<string, { package: string; className: string }> =
-	{
-		aws: { package: "@rot-balance/plugin-aws", className: "AWSPlugin" },
-		github: {
-			package: "@rot-balance/plugin-github",
-			className: "GitHubPlugin",
-		},
-		slack: { package: "@rot-balance/plugin-slack", className: "SlackPlugin" },
-		kubernetes: {
-			package: "@rot-balance/plugin-kubernetes",
-			className: "KubernetesPlugin",
-		},
-		gcp: { package: "@rot-balance/plugin-gcp", className: "GCPPlugin" },
-		azure: { package: "@rot-balance/plugin-azure", className: "AzurePlugin" },
-		jira: { package: "@rot-balance/plugin-jira", className: "JiraPlugin" },
-		linear: {
-			package: "@rot-balance/plugin-linear",
-			className: "LinearPlugin",
-		},
-	};
+const PLUGIN_REGISTRY: Record<string, { package: string; className: string }> = {
+	aws: { package: "@rot-balance/plugin-aws", className: "AWSPlugin" },
+	github: {
+		package: "@rot-balance/plugin-github",
+		className: "GitHubPlugin",
+	},
+	slack: { package: "@rot-balance/plugin-slack", className: "SlackPlugin" },
+	kubernetes: {
+		package: "@rot-balance/plugin-kubernetes",
+		className: "KubernetesPlugin",
+	},
+	gcp: { package: "@rot-balance/plugin-gcp", className: "GCPPlugin" },
+	azure: { package: "@rot-balance/plugin-azure", className: "AzurePlugin" },
+	jira: { package: "@rot-balance/plugin-jira", className: "JiraPlugin" },
+	linear: {
+		package: "@rot-balance/plugin-linear",
+		className: "LinearPlugin",
+	},
+};
 
 const AI_REGISTRY: Record<string, { package: string; className: string }> = {
 	anthropic: {
@@ -64,15 +63,10 @@ const AI_REGISTRY: Record<string, { package: string; className: string }> = {
 	},
 };
 
-async function loadPlugin(
-	name: string,
-	credentials?: Record<string, string>,
-): Promise<Plugin> {
+async function loadPlugin(name: string, credentials?: Record<string, string>): Promise<Plugin> {
 	const entry = PLUGIN_REGISTRY[name];
 	if (!entry) {
-		throw new Error(
-			`Unknown plugin: "${name}". Available: ${Object.keys(PLUGIN_REGISTRY).join(", ")}`,
-		);
+		throw new Error(`Unknown plugin: "${name}". Available: ${Object.keys(PLUGIN_REGISTRY).join(", ")}`);
 	}
 	const mod = await import(entry.package);
 	const PluginClass = mod[entry.className] ?? mod.default;
@@ -85,9 +79,7 @@ async function loadPlugin(
 async function loadAIAdapter(engineName: string): Promise<AIEngineAdapter> {
 	const entry = AI_REGISTRY[engineName];
 	if (!entry) {
-		throw new Error(
-			`Unknown AI engine: "${engineName}". Available: ${Object.keys(AI_REGISTRY).join(", ")}`,
-		);
+		throw new Error(`Unknown AI engine: "${engineName}". Available: ${Object.keys(AI_REGISTRY).join(", ")}`);
 	}
 	const mod = await import(entry.package);
 	const AdapterClass = mod[entry.className] ?? mod.default;
@@ -104,8 +96,7 @@ function formatState(state: ExecutionState): string {
 	if (state.completedAt) lines.push(`Completed: ${state.completedAt}`);
 	lines.push("", "Steps:");
 	for (const step of state.steps) {
-		const icon =
-			step.status === "completed" ? "✓" : step.status === "failed" ? "✗" : "○";
+		const icon = step.status === "completed" ? "✓" : step.status === "failed" ? "✗" : "○";
 		lines.push(`  ${icon} [${step.sequence}] ${step.name} — ${step.status}`);
 		if (step.error) lines.push(`    Error: ${step.error}`);
 	}
@@ -117,30 +108,25 @@ function formatState(state: ExecutionState): string {
 
 export function registerTools(server: McpServer): void {
 	// ── status ───────────────────────────────────────────────────────
-	server.tool(
-		"status",
-		"Get the current execution state of the last rot-balance workflow run",
-		{},
-		async () => {
-			const checkpointer = new Checkpointer();
-			const state = checkpointer.load();
+	server.tool("status", "Get the current execution state of the last rot-balance workflow run", {}, async () => {
+		const checkpointer = new Checkpointer();
+		const state = checkpointer.load();
 
-			if (!state) {
-				return {
-					content: [
-						{
-							type: "text" as const,
-							text: "No active or previous execution found.",
-						},
-					],
-				};
-			}
-
+		if (!state) {
 			return {
-				content: [{ type: "text" as const, text: formatState(state) }],
+				content: [
+					{
+						type: "text" as const,
+						text: "No active or previous execution found.",
+					},
+				],
 			};
-		},
-	);
+		}
+
+		return {
+			content: [{ type: "text" as const, text: formatState(state) }],
+		};
+	});
 
 	// ── discover ─────────────────────────────────────────────────────
 	server.tool(
@@ -149,15 +135,11 @@ export function registerTools(server: McpServer): void {
 		{
 			plugins: z
 				.array(z.string())
-				.describe(
-					"Plugin names to discover (e.g. ['aws', 'github']). Uses all configured if empty.",
-				),
+				.describe("Plugin names to discover (e.g. ['aws', 'github']). Uses all configured if empty."),
 			credentials: z
 				.record(z.record(z.string()))
 				.optional()
-				.describe(
-					"Per-plugin credentials: { aws: { accessKeyId: '...', secretAccessKey: '...' } }",
-				),
+				.describe("Per-plugin credentials: { aws: { accessKeyId: '...', secretAccessKey: '...' } }"),
 		},
 		async ({ plugins: pluginNames, credentials }) => {
 			if (pluginNames.length === 0) {
@@ -165,9 +147,7 @@ export function registerTools(server: McpServer): void {
 					content: [
 						{
 							type: "text" as const,
-							text:
-								"No plugins specified. Available: " +
-								Object.keys(PLUGIN_REGISTRY).join(", "),
+							text: "No plugins specified. Available: " + Object.keys(PLUGIN_REGISTRY).join(", "),
 						},
 					],
 				};
@@ -187,9 +167,7 @@ export function registerTools(server: McpServer): void {
 					}
 
 					const discovery = await plugin.discover({ credentials: creds ?? {} });
-					results.push(
-						`${name}: ${discovery.resources.length} resources found`,
-					);
+					results.push(`${name}: ${discovery.resources.length} resources found`);
 					for (const r of discovery.resources) {
 						results.push(`  - [${r.type}] ${r.name} (${r.id})`);
 					}
@@ -213,25 +191,11 @@ export function registerTools(server: McpServer): void {
 		{
 			goal: z
 				.string()
-				.describe(
-					"What the workflow should accomplish (e.g. 'Rotate all AWS IAM access keys older than 90 days')",
-				),
-			engine: z
-				.string()
-				.default("anthropic")
-				.describe("AI engine to use (anthropic, openai, ollama, etc.)"),
-			model: z
-				.string()
-				.default("claude-sonnet-4-20250514")
-				.describe("Model name"),
-			plugins: z
-				.array(z.string())
-				.default([])
-				.describe("Plugins to make available for the plan"),
-			credentials: z
-				.record(z.record(z.string()))
-				.optional()
-				.describe("Per-plugin credentials"),
+				.describe("What the workflow should accomplish (e.g. 'Rotate all AWS IAM access keys older than 90 days')"),
+			engine: z.string().default("anthropic").describe("AI engine to use (anthropic, openai, ollama, etc.)"),
+			model: z.string().default("claude-sonnet-4-20250514").describe("Model name"),
+			plugins: z.array(z.string()).default([]).describe("Plugins to make available for the plan"),
+			credentials: z.record(z.record(z.string())).optional().describe("Per-plugin credentials"),
 		},
 		async ({ goal, engine, model, plugins: pluginNames, credentials }) => {
 			const orchestrator = new Orchestrator();
@@ -246,9 +210,7 @@ export function registerTools(server: McpServer): void {
 					orchestrator.usePlugin(plugin);
 					loadedPlugins.push(plugin);
 					for (const action of Object.values(plugin.actions)) {
-						availableActions.push(
-							`${name}.${action.name}: ${action.description}`,
-						);
+						availableActions.push(`${name}.${action.name}: ${action.description}`);
 					}
 				} catch (err) {
 					const msg = err instanceof Error ? err.message : String(err);
@@ -306,9 +268,7 @@ export function registerTools(server: McpServer): void {
 
 				const planJson = JSON.stringify(plan, null, 2);
 				return {
-					content: [
-						{ type: "text" as const, text: `Plan generated:\n\n${planJson}` },
-					],
+					content: [{ type: "text" as const, text: `Plan generated:\n\n${planJson}` }],
 				};
 			} catch (err) {
 				for (const p of loadedPlugins) {
@@ -316,9 +276,7 @@ export function registerTools(server: McpServer): void {
 				}
 				const msg = err instanceof Error ? err.message : String(err);
 				return {
-					content: [
-						{ type: "text" as const, text: `Plan generation failed: ${msg}` },
-					],
+					content: [{ type: "text" as const, text: `Plan generation failed: ${msg}` }],
 					isError: true,
 				};
 			}
@@ -331,10 +289,7 @@ export function registerTools(server: McpServer): void {
 		"Execute a rot-balance workflow plan with real-time step tracking",
 		{
 			workflow: z.string().describe("Workflow definition as JSON string"),
-			credentials: z
-				.record(z.record(z.string()))
-				.optional()
-				.describe("Per-plugin credentials"),
+			credentials: z.record(z.record(z.string())).optional().describe("Per-plugin credentials"),
 			dryRun: z.boolean().default(false).describe("Validate without executing"),
 		},
 		async ({ workflow: workflowJson, credentials, dryRun }) => {
@@ -412,11 +367,7 @@ export function registerTools(server: McpServer): void {
 						progressLog.push("\nRolling back...");
 					},
 					onRollbackComplete: (clean) => {
-						progressLog.push(
-							clean
-								? "Rollback completed successfully."
-								: "Rollback partially failed.",
-						);
+						progressLog.push(clean ? "Rollback completed successfully." : "Rollback partially failed.");
 					},
 				});
 
@@ -455,14 +406,8 @@ export function registerTools(server: McpServer): void {
 		"rollback",
 		"Rollback a previously failed or paused workflow execution",
 		{
-			runId: z
-				.string()
-				.optional()
-				.describe("Specific run ID to rollback (validates against checkpoint)"),
-			credentials: z
-				.record(z.record(z.string()))
-				.optional()
-				.describe("Per-plugin credentials for rollback operations"),
+			runId: z.string().optional().describe("Specific run ID to rollback (validates against checkpoint)"),
+			credentials: z.record(z.record(z.string())).optional().describe("Per-plugin credentials for rollback operations"),
 		},
 		async ({ runId, credentials }) => {
 			const checkpointer = new Checkpointer();
@@ -503,14 +448,10 @@ export function registerTools(server: McpServer): void {
 				};
 			}
 
-			const completedSteps = state.steps.filter(
-				(s) => s.status === "completed",
-			);
+			const completedSteps = state.steps.filter((s) => s.status === "completed");
 			if (completedSteps.length === 0) {
 				return {
-					content: [
-						{ type: "text" as const, text: "No completed steps to rollback." },
-					],
+					content: [{ type: "text" as const, text: "No completed steps to rollback." }],
 				};
 			}
 
@@ -527,11 +468,7 @@ export function registerTools(server: McpServer): void {
 					const creds = credentials?.[pluginName];
 					const plugin = await loadPlugin(pluginName, creds);
 
-					const undoFn = await plugin.rollback(
-						step.name,
-						step.result.rollbackData,
-						step.result,
-					);
+					const undoFn = await plugin.rollback(step.name, step.result.rollbackData, step.result);
 					rollbackEngine.push(step.sequence, step.name, undoFn);
 
 					if (plugin.destroy) await plugin.destroy();
@@ -589,45 +526,20 @@ export function registerTools(server: McpServer): void {
 					name: z.string().describe("Agent display name"),
 					role: z.string().describe("Agent role description"),
 					icon: z.string().default("[AGENT]").describe("Agent icon prefix"),
-					expertise: z
-						.array(z.string())
-						.default([])
-						.describe("Domain expertise areas"),
+					expertise: z.array(z.string()).default([]).describe("Domain expertise areas"),
 					systemPrompt: z.string().describe("Full system prompt for the agent"),
-					guidelines: z
-						.array(z.string())
-						.default([])
-						.describe("Behavioral guidelines"),
-					allowedPlugins: z
-						.array(z.string())
-						.optional()
-						.describe("Plugin allowlist"),
-					temperature: z
-						.number()
-						.optional()
-						.describe("AI temperature override"),
+					guidelines: z.array(z.string()).default([]).describe("Behavioral guidelines"),
+					allowedPlugins: z.array(z.string()).optional().describe("Plugin allowlist"),
+					temperature: z.number().optional().describe("AI temperature override"),
 				})
 				.describe("Agent definition"),
 			goal: z.string().describe("What the agent should accomplish"),
 			engine: z.string().default("anthropic").describe("AI engine"),
-			model: z
-				.string()
-				.default("claude-sonnet-4-20250514")
-				.describe("Model name"),
+			model: z.string().default("claude-sonnet-4-20250514").describe("Model name"),
 			plugins: z.array(z.string()).default([]).describe("Plugins to load"),
-			credentials: z
-				.record(z.record(z.string()))
-				.optional()
-				.describe("Per-plugin credentials"),
+			credentials: z.record(z.record(z.string())).optional().describe("Per-plugin credentials"),
 		},
-		async ({
-			agent: agentDef,
-			goal,
-			engine,
-			model,
-			plugins: pluginNames,
-			credentials,
-		}) => {
+		async ({ agent: agentDef, goal, engine, model, plugins: pluginNames, credentials }) => {
 			const loadedPlugins = new Map<string, Plugin>();
 
 			for (const name of pluginNames) {
@@ -671,28 +583,22 @@ export function registerTools(server: McpServer): void {
 			const log: string[] = [];
 
 			try {
-				const turns = await runtime.runAgent(
-					agentDef as AgentDefinition,
-					session,
-					goal,
-					{
-						onToolCall: (tc) => {
-							log.push(`  → ${tc.plugin}.${tc.action}`);
-						},
-						onToolResult: (tc) => {
-							const status = tc.result?.success ? "✓" : "✗";
-							log.push(`  ${status} ${tc.plugin}.${tc.action}`);
-						},
+				const turns = await runtime.runAgent(agentDef as AgentDefinition, session, goal, {
+					onToolCall: (tc) => {
+						log.push(`  → ${tc.plugin}.${tc.action}`);
 					},
-				);
+					onToolResult: (tc) => {
+						const status = tc.result?.success ? "✓" : "✗";
+						log.push(`  ${status} ${tc.plugin}.${tc.action}`);
+					},
+				});
 
 				const output = turns
 					.filter((t) => t.role === "agent" && t.content)
 					.map((t) => t.content)
 					.join("\n\n");
 
-				const toolLog =
-					log.length > 0 ? `\n\nTool calls:\n${log.join("\n")}` : "";
+				const toolLog = log.length > 0 ? `\n\nTool calls:\n${log.join("\n")}` : "";
 
 				for (const p of loadedPlugins.values()) {
 					if (p.destroy) await p.destroy();
@@ -761,9 +667,7 @@ export function registerTools(server: McpServer): void {
 							temperature: z.number().optional(),
 						}),
 					),
-					onError: z
-						.enum(["rollback", "continue", "pause"])
-						.default("rollback"),
+					onError: z.enum(["rollback", "continue", "pause"]).default("rollback"),
 				})
 				.describe("Workflow template definition"),
 			goal: z.string().describe("What the workflow should accomplish"),
@@ -771,20 +675,9 @@ export function registerTools(server: McpServer): void {
 			model: z.string().default("claude-sonnet-4-20250514"),
 			plugins: z.array(z.string()).default([]),
 			credentials: z.record(z.record(z.string())).optional(),
-			autoApproveGates: z
-				.boolean()
-				.default(true)
-				.describe("Auto-approve all phase gates"),
+			autoApproveGates: z.boolean().default(true).describe("Auto-approve all phase gates"),
 		},
-		async ({
-			workflow: template,
-			goal,
-			engine,
-			model,
-			plugins: pluginNames,
-			credentials,
-			autoApproveGates,
-		}) => {
+		async ({ workflow: template, goal, engine, model, plugins: pluginNames, credentials, autoApproveGates }) => {
 			const loadedPlugins = new Map<string, Plugin>();
 
 			for (const name of pluginNames) {
@@ -846,9 +739,7 @@ export function registerTools(server: McpServer): void {
 						log.push(`  → ${tc.plugin}.${tc.action}`);
 					},
 					onToolResult: (tc) => {
-						log.push(
-							`  ${tc.result?.success ? "✓" : "✗"} ${tc.plugin}.${tc.action}`,
-						);
+						log.push(`  ${tc.result?.success ? "✓" : "✗"} ${tc.plugin}.${tc.action}`);
 					},
 					onGateApproval: async () => autoApproveGates,
 				});

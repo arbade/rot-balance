@@ -13,12 +13,7 @@ vi.mock("@anthropic-ai/sdk", () => {
 		status: number;
 		headers: unknown;
 		error: unknown;
-		constructor(
-			status: number,
-			error: unknown,
-			message: string | undefined,
-			headers: unknown,
-		) {
+		constructor(status: number, error: unknown, message: string | undefined, headers: unknown) {
 			super(message ?? String(error));
 			this.status = status;
 			this.error = error;
@@ -56,10 +51,7 @@ function makeTextResponse(text: string, model = "claude-sonnet-4-20250514") {
 	};
 }
 
-function makeToolUseResponse(
-	input: unknown,
-	model = "claude-sonnet-4-20250514",
-) {
+function makeToolUseResponse(input: unknown, model = "claude-sonnet-4-20250514") {
 	return {
 		content: [
 			{
@@ -123,9 +115,7 @@ describe("AnthropicAdapter", () => {
 			const original = process.env.ANTHROPIC_API_KEY;
 			delete process.env.ANTHROPIC_API_KEY;
 			try {
-				expect(() => new AnthropicAdapter()).toThrow(
-					/Anthropic API key is required/,
-				);
+				expect(() => new AnthropicAdapter()).toThrow(/Anthropic API key is required/);
 			} finally {
 				if (original !== undefined) {
 					process.env.ANTHROPIC_API_KEY = original;
@@ -225,9 +215,7 @@ describe("AnthropicAdapter", () => {
 		});
 
 		it("returns structured output parsed through the schema", async () => {
-			mockCreate.mockResolvedValueOnce(
-				makeToolUseResponse({ name: "Alice", age: 30 }),
-			);
+			mockCreate.mockResolvedValueOnce(makeToolUseResponse({ name: "Alice", age: 30 }));
 
 			const result = await adapter.generate({
 				model: "claude-sonnet-4-20250514",
@@ -241,9 +229,7 @@ describe("AnthropicAdapter", () => {
 		});
 
 		it("sends a tool with forced tool_choice", async () => {
-			mockCreate.mockResolvedValueOnce(
-				makeToolUseResponse({ name: "Bob", age: 25 }),
-			);
+			mockCreate.mockResolvedValueOnce(makeToolUseResponse({ name: "Bob", age: 25 }));
 
 			await adapter.generate({
 				model: "claude-sonnet-4-20250514",
@@ -374,9 +360,7 @@ describe("AnthropicAdapter", () => {
 
 	describe("healthCheck()", () => {
 		it("returns ok:true on success", async () => {
-			mockCreate.mockResolvedValueOnce(
-				makeTextResponse("hi", "claude-sonnet-4-20250514"),
-			);
+			mockCreate.mockResolvedValueOnce(makeTextResponse("hi", "claude-sonnet-4-20250514"));
 
 			const result = await adapter.healthCheck();
 
@@ -411,9 +395,7 @@ describe("AnthropicAdapter", () => {
 	describe("error handling", () => {
 		it("wraps 401 as authentication error", async () => {
 			const { APIError } = await import("@anthropic-ai/sdk");
-			mockCreate.mockRejectedValueOnce(
-				new APIError(401, undefined, "Unauthorized", undefined),
-			);
+			mockCreate.mockRejectedValueOnce(new APIError(401, undefined, "Unauthorized", undefined));
 
 			await expect(
 				adapter.generate({
@@ -426,9 +408,7 @@ describe("AnthropicAdapter", () => {
 
 		it("wraps 429 as rate limit error", async () => {
 			const { APIError } = await import("@anthropic-ai/sdk");
-			mockCreate.mockRejectedValueOnce(
-				new APIError(429, undefined, "Rate limited", undefined),
-			);
+			mockCreate.mockRejectedValueOnce(new APIError(429, undefined, "Rate limited", undefined));
 
 			await expect(
 				adapter.generate({
@@ -441,9 +421,7 @@ describe("AnthropicAdapter", () => {
 
 		it("wraps 5xx as server error", async () => {
 			const { APIError } = await import("@anthropic-ai/sdk");
-			mockCreate.mockRejectedValueOnce(
-				new APIError(502, undefined, "Bad Gateway", undefined),
-			);
+			mockCreate.mockRejectedValueOnce(new APIError(502, undefined, "Bad Gateway", undefined));
 
 			await expect(
 				adapter.generate({

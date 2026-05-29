@@ -5,20 +5,16 @@ import { AI_REGISTRY, PLUGIN_REGISTRY } from "../loader.js";
 
 const PLUGIN_DESCRIPTIONS: Record<string, string> = {
 	aws: "AWS IAM — key rotation, Secrets Manager, SSM, Lambda, STS, security posture scan",
-	github:
-		"GitHub — secrets, issues, PRs, branches, workflows, releases, app secrets",
+	github: "GitHub — secrets, issues, PRs, branches, workflows, releases, app secrets",
 	slack: "Slack — messaging, channels, reactions, files, users",
 	kubernetes: "Kubernetes — secrets, configmaps, deployments, pods, namespaces",
 	gcp: "GCP — service account keys, Secret Manager, Cloud Run, Pub/Sub",
 	azure: "Azure — app secrets, Key Vault, RBAC, resource groups, identity",
 	jira: "Jira — issues, sprints, epics, JQL search, watchers",
 	linear: "Linear — issues, projects, cycles, labels, search",
-	bitbucket:
-		"Bitbucket — pipeline/workspace/deployment variables, branch restrictions, security scan",
-	gitlab:
-		"GitLab — CI/CD variables (project/group), protected branches, security scan",
-	"privacy-crawler":
-		"Privacy Crawler — crawl & analyze GDPR Art. 12-14 privacy notices",
+	bitbucket: "Bitbucket — pipeline/workspace/deployment variables, branch restrictions, security scan",
+	gitlab: "GitLab — CI/CD variables (project/group), protected branches, security scan",
+	"privacy-crawler": "Privacy Crawler — crawl & analyze GDPR Art. 12-14 privacy notices",
 };
 
 const AI_DESCRIPTIONS: Record<string, string> = {

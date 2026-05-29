@@ -57,9 +57,7 @@ export class AnthropicAdapter implements AIEngineAdapter {
 			max_tokens: params.maxTokens ?? DEFAULT_MAX_TOKENS,
 			messages,
 			...(params.systemPrompt ? { system: params.systemPrompt } : {}),
-			...(params.temperature !== undefined
-				? { temperature: params.temperature }
-				: {}),
+			...(params.temperature !== undefined ? { temperature: params.temperature } : {}),
 		};
 
 		// If a schema is provided, use tool_use to force structured output
@@ -68,8 +66,7 @@ export class AnthropicAdapter implements AIEngineAdapter {
 			requestParams.tools = [
 				{
 					name: "structured_output",
-					description:
-						"Return the result conforming to the required JSON schema.",
+					description: "Return the result conforming to the required JSON schema.",
 					input_schema: jsonSchema as Anthropic.Tool.InputSchema,
 				},
 			];
@@ -89,29 +86,21 @@ export class AnthropicAdapter implements AIEngineAdapter {
 		}
 
 		try {
-			const response = await this.withTimeout(
-				this.client.messages.create(requestParams),
-				params.timeout,
-			);
+			const response = await this.withTimeout(this.client.messages.create(requestParams), params.timeout);
 
 			const latencyMs = performance.now() - start;
 
 			let content: T;
 			if (params.schema) {
 				const toolBlock = response.content.find(
-					(block): block is Anthropic.ContentBlock & { type: "tool_use" } =>
-						block.type === "tool_use",
+					(block): block is Anthropic.ContentBlock & { type: "tool_use" } => block.type === "tool_use",
 				);
 				if (!toolBlock) {
-					throw new Error(
-						"Expected structured output via tool_use but received none.",
-					);
+					throw new Error("Expected structured output via tool_use but received none.");
 				}
 				content = params.schema.parse(toolBlock.input) as T;
 			} else {
-				const textBlock = response.content.find(
-					(block): block is Anthropic.TextBlock => block.type === "text",
-				);
+				const textBlock = response.content.find((block): block is Anthropic.TextBlock => block.type === "text");
 				content = (textBlock?.text ?? "") as T;
 			}
 
@@ -150,9 +139,7 @@ export class AnthropicAdapter implements AIEngineAdapter {
 				},
 				model: response.model,
 				latencyMs,
-				cached: response.usage.cache_read_input_tokens
-					? response.usage.cache_read_input_tokens > 0
-					: false,
+				cached: response.usage.cache_read_input_tokens ? response.usage.cache_read_input_tokens > 0 : false,
 				toolCalls,
 				stopReason,
 			};
@@ -169,9 +156,7 @@ export class AnthropicAdapter implements AIEngineAdapter {
 			messages,
 			stream: true,
 			...(params.systemPrompt ? { system: params.systemPrompt } : {}),
-			...(params.temperature !== undefined
-				? { temperature: params.temperature }
-				: {}),
+			...(params.temperature !== undefined ? { temperature: params.temperature } : {}),
 		};
 
 		if (params.tools?.length) {
@@ -186,18 +171,12 @@ export class AnthropicAdapter implements AIEngineAdapter {
 			const stream = this.client.messages.stream(requestParams);
 
 			for await (const event of stream) {
-				if (
-					event.type === "content_block_delta" &&
-					event.delta.type === "text_delta"
-				) {
+				if (event.type === "content_block_delta" && event.delta.type === "text_delta") {
 					yield {
 						type: "text",
 						content: event.delta.text,
 					};
-				} else if (
-					event.type === "content_block_delta" &&
-					event.delta.type === "input_json_delta"
-				) {
+				} else if (event.type === "content_block_delta" && event.delta.type === "input_json_delta") {
 					yield {
 						type: "tool_call",
 						content: event.delta.partial_json,
@@ -243,9 +222,7 @@ export class AnthropicAdapter implements AIEngineAdapter {
 	 * Map GenerateParams messages to Anthropic message format.
 	 * System messages are filtered out (they go to the system param).
 	 */
-	private mapMessages(
-		messages: GenerateParams["messages"],
-	): Anthropic.MessageParam[] {
+	private mapMessages(messages: GenerateParams["messages"]): Anthropic.MessageParam[] {
 		return messages
 			.filter((m) => m.role !== "system")
 			.map((m) => ({
@@ -257,20 +234,14 @@ export class AnthropicAdapter implements AIEngineAdapter {
 	/**
 	 * Wrap a promise with an optional timeout.
 	 */
-	private async withTimeout<T>(
-		promise: Promise<T>,
-		timeoutMs?: number,
-	): Promise<T> {
+	private async withTimeout<T>(promise: Promise<T>, timeoutMs?: number): Promise<T> {
 		if (!timeoutMs) {
 			return promise;
 		}
 		return Promise.race([
 			promise,
 			new Promise<never>((_, reject) =>
-				setTimeout(
-					() => reject(new Error(`Request timed out after ${timeoutMs}ms`)),
-					timeoutMs,
-				),
+				setTimeout(() => reject(new Error(`Request timed out after ${timeoutMs}ms`)), timeoutMs),
 			),
 		]);
 	}
@@ -279,10 +250,7 @@ export class AnthropicAdapter implements AIEngineAdapter {
 	 * Normalise SDK / HTTP errors into plain Error instances with clear messages.
 	 */
 	private wrapError(error: unknown): Error {
-		if (
-			error instanceof Error &&
-			error.message.startsWith("Request timed out")
-		) {
+		if (error instanceof Error && error.message.startsWith("Request timed out")) {
 			return error;
 		}
 
@@ -295,9 +263,7 @@ export class AnthropicAdapter implements AIEngineAdapter {
 				return new Error("Anthropic rate limit exceeded. Please retry later.");
 			}
 			if (status >= 500) {
-				return new Error(
-					`Anthropic server error (${status}): ${error.message}`,
-				);
+				return new Error(`Anthropic server error (${status}): ${error.message}`);
 			}
 			return new Error(`Anthropic API error (${status}): ${error.message}`);
 		}

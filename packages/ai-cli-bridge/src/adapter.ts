@@ -11,10 +11,7 @@ import type {
 	ToolCallResult,
 } from "@rot-balance/core";
 
-const execAsync = (
-	cmd: string,
-	options?: any,
-): Promise<{ stdout: string; stderr: string }> => {
+const execAsync = (cmd: string, options?: any): Promise<{ stdout: string; stderr: string }> => {
 	return new Promise((resolve, reject) => {
 		exec(cmd, options, (error, stdout, stderr) => {
 			if (error) {
@@ -74,16 +71,12 @@ export class CLIBridgeAdapter implements AIEngineAdapter {
 			}
 
 			if (!rawContent) {
-				throw new Error(
-					`CLI '${params.model}' returned no output. Stderr: ${stderr}`,
-				);
+				throw new Error(`CLI '${params.model}' returned no output. Stderr: ${stderr}`);
 			}
 
 			if (params.schema) {
 				if (rawContent.startsWith("```json")) {
-					rawContent = rawContent
-						.replace(/^```json\n/, "")
-						.replace(/\n```$/, "");
+					rawContent = rawContent.replace(/^```json\n/, "").replace(/\n```$/, "");
 				} else if (rawContent.startsWith("```")) {
 					rawContent = rawContent.replace(/^```.*\n/, "").replace(/\n```$/, "");
 				}
@@ -92,11 +85,7 @@ export class CLIBridgeAdapter implements AIEngineAdapter {
 			const { text, toolCalls } = this.parseToolCalls(rawContent);
 			const hasToolCalls = toolCalls.length > 0;
 
-			const content = params.schema
-				? JSON.parse(rawContent)
-				: hasToolCalls
-					? text
-					: rawContent;
+			const content = params.schema ? JSON.parse(rawContent) : hasToolCalls ? text : rawContent;
 
 			return {
 				content,
@@ -180,9 +169,7 @@ export class CLIBridgeAdapter implements AIEngineAdapter {
 			.map((t) => {
 				const params = t.inputSchema?.properties
 					? Object.entries(t.inputSchema.properties as Record<string, any>)
-							.map(
-								([k, v]) => `    - ${k}: ${v.description || v.type || "any"}`,
-							)
+							.map(([k, v]) => `    - ${k}: ${v.description || v.type || "any"}`)
 							.join("\n")
 					: "    (no parameters)";
 				return `  ${t.name}: ${t.description}\n    Parameters:\n${params}`;
@@ -240,8 +227,7 @@ IMPORTANT: When you need data (e.g., list repos, check secrets, scan resources),
 
 		// Also try to detect tool calls in JSON code blocks as fallback
 		if (toolCalls.length === 0) {
-			const jsonBlockRegex =
-				/```json\s*\n(\{[\s\S]*?"name"\s*:\s*"[^"]+\.[^"]+"[\s\S]*?\})\s*\n```/g;
+			const jsonBlockRegex = /```json\s*\n(\{[\s\S]*?"name"\s*:\s*"[^"]+\.[^"]+"[\s\S]*?\})\s*\n```/g;
 			while ((match = jsonBlockRegex.exec(rawContent)) !== null) {
 				try {
 					const parsed = JSON.parse(match[1]);

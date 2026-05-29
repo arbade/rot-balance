@@ -39,14 +39,5 @@
 	"engines": {
 		"node": ">=20.0.0"
 	},
-	"keywords": [
-		"rot-balance",
-		"ai",
-		"orchestration",
-		"workflow",
-		"multi-model",
-		"bitbucket",
-		"ci",
-		"devops"
-	]
+	"keywords": ["rot-balance", "ai", "orchestration", "workflow", "multi-model", "bitbucket", "ci", "devops"]
 }

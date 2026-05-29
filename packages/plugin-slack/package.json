@@ -40,14 +40,5 @@
 	"engines": {
 		"node": ">=20.0.0"
 	},
-	"keywords": [
-		"rot-balance",
-		"ai",
-		"orchestration",
-		"workflow",
-		"multi-model",
-		"slack",
-		"notifications",
-		"messaging"
-	]
+	"keywords": ["rot-balance", "ai", "orchestration", "workflow", "multi-model", "slack", "notifications", "messaging"]
 }

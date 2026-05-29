@@ -1,16 +1,8 @@
 import * as p from "@clack/prompts";
 import { AgentRuntime, WorkflowRunner } from "@rot-balance/core";
-import type {
-	AgentDefinition,
-	AgentToolCall,
-	AgentWorkflowTemplate,
-	WorkflowPhase,
-} from "@rot-balance/core";
+import type { AgentDefinition, AgentToolCall, AgentWorkflowTemplate, WorkflowPhase } from "@rot-balance/core";
 import chalk from "chalk";
-import {
-	loadAgentDefinitions,
-	loadWorkflowTemplates,
-} from "../agents/loader.js";
+import { loadAgentDefinitions, loadWorkflowTemplates } from "../agents/loader.js";
 import { loadConfig, resolveAIConfig } from "../config.js";
 import { handleError } from "../error-handler.js";
 import { buildOrchestrator, loadAIAdapter } from "../loader.js";
@@ -31,9 +23,7 @@ export async function handleAgent(argv?: AgentArgs): Promise<void> {
 			const agents = loadAgentDefinitions();
 			console.log(chalk.bold("\nAvailable Agents:\n"));
 			for (const agent of Object.values(agents)) {
-				console.log(
-					`  ${chalk.cyan(agent.icon)} ${chalk.bold(agent.name)} (${agent.id})`,
-				);
+				console.log(`  ${chalk.cyan(agent.icon)} ${chalk.bold(agent.name)} (${agent.id})`);
 				console.log(`     ${chalk.dim(agent.role)}`);
 				console.log(`     Expertise: ${agent.expertise.join(", ")}`);
 				console.log();
@@ -47,9 +37,7 @@ export async function handleAgent(argv?: AgentArgs): Promise<void> {
 			for (const tmpl of Object.values(templates)) {
 				console.log(`  ${chalk.bold(tmpl.name)} (${tmpl.id})`);
 				console.log(`  ${chalk.dim(tmpl.description)}`);
-				console.log(
-					`  Phases: ${tmpl.phases.map((ph) => `${ph.name}(${ph.agents.join("+")})`).join(" → ")}`,
-				);
+				console.log(`  Phases: ${tmpl.phases.map((ph) => `${ph.name}(${ph.agents.join("+")})`).join(" → ")}`);
 				console.log();
 			}
 			return;
@@ -66,14 +54,11 @@ export async function handleAgent(argv?: AgentArgs): Promise<void> {
 			return;
 		}
 
-		const { orchestrator, plugins } = await withSpinner(
-			"Loading orchestrator and plugins...",
-			() => buildOrchestrator(config),
+		const { orchestrator, plugins } = await withSpinner("Loading orchestrator and plugins...", () =>
+			buildOrchestrator(config),
 		);
 
-		const aiAdapter = await withSpinner("Connecting AI engine...", () =>
-			loadAIAdapter(config.ai.engine),
-		);
+		const aiAdapter = await withSpinner("Connecting AI engine...", () => loadAIAdapter(config.ai.engine));
 
 		const aiConfig = resolveAIConfig(config.ai);
 		const agents = loadAgentDefinitions(config);
@@ -87,17 +72,13 @@ export async function handleAgent(argv?: AgentArgs): Promise<void> {
 		if (argv?.workflow) {
 			selectedTemplate = templates[argv.workflow];
 			if (!selectedTemplate) {
-				p.cancel(
-					`Workflow '${argv.workflow}' not found. Available: ${Object.keys(templates).join(", ")}`,
-				);
+				p.cancel(`Workflow '${argv.workflow}' not found. Available: ${Object.keys(templates).join(", ")}`);
 				return;
 			}
 		} else if (argv?.agent) {
 			selectedAgent = agents[argv.agent];
 			if (!selectedAgent) {
-				p.cancel(
-					`Agent '${argv.agent}' not found. Available: ${Object.keys(agents).join(", ")}`,
-				);
+				p.cancel(`Agent '${argv.agent}' not found. Available: ${Object.keys(agents).join(", ")}`);
 				return;
 			}
 		} else {
@@ -157,11 +138,7 @@ export async function handleAgent(argv?: AgentArgs): Promise<void> {
 			const runner = new WorkflowRunner(runtime);
 
 			p.log.info(chalk.bold(`Workflow: ${selectedTemplate.name}`));
-			p.log.info(
-				chalk.dim(
-					`Phases: ${selectedTemplate.phases.map((ph) => ph.name).join(" → ")}`,
-				),
-			);
+			p.log.info(chalk.dim(`Phases: ${selectedTemplate.phases.map((ph) => ph.name).join(" → ")}`));
 
 			const session = await runner.run(selectedTemplate, goal, {
 				onPhaseStart: (phase: WorkflowPhase) => {
@@ -171,34 +148,22 @@ export async function handleAgent(argv?: AgentArgs): Promise<void> {
 				},
 				onPhaseComplete: (phase: WorkflowPhase, summary: string) => {
 					console.log(chalk.green(`\n  ✓ ${phase.name} complete`));
-					console.log(
-						chalk.dim(
-							`  ${summary.slice(0, 200)}${summary.length > 200 ? "..." : ""}`,
-						),
-					);
+					console.log(chalk.dim(`  ${summary.slice(0, 200)}${summary.length > 200 ? "..." : ""}`));
 				},
 				onTurn: (turn) => {
 					if (turn.role === "agent") {
 						const agent = agents[turn.agentId];
 						const icon = agent?.icon ?? `[${turn.agentId}]`;
-						console.log(
-							chalk.cyan(`\n${icon} ${agent?.name ?? turn.agentId}:`),
-						);
+						console.log(chalk.cyan(`\n${icon} ${agent?.name ?? turn.agentId}:`));
 						console.log(turn.content);
 					}
 				},
 				onToolCall: (tc: AgentToolCall) => {
-					console.log(
-						chalk.yellow(
-							`  → ${tc.plugin}.${tc.action}(${JSON.stringify(tc.parameters).slice(0, 80)})`,
-						),
-					);
+					console.log(chalk.yellow(`  → ${tc.plugin}.${tc.action}(${JSON.stringify(tc.parameters).slice(0, 80)})`));
 				},
 				onToolResult: (tc: AgentToolCall) => {
 					const icon = tc.result?.success ? chalk.green("✓") : chalk.red("✗");
-					console.log(
-						`  ${icon} ${tc.plugin}.${tc.action}: ${tc.result?.success ? "success" : "failed"}`,
-					);
+					console.log(`  ${icon} ${tc.plugin}.${tc.action}: ${tc.result?.success ? "success" : "failed"}`);
 				},
 				onGateApproval: async (phase: WorkflowPhase, summary: string) => {
 					console.log(chalk.bold.yellow(`\n⊘ Gate: ${phase.name}`));
@@ -211,11 +176,7 @@ export async function handleAgent(argv?: AgentArgs): Promise<void> {
 				},
 			});
 
-			p.outro(
-				chalk.bold.green(
-					`Workflow complete. ${Object.keys(session.phaseResults).length} phases executed.`,
-				),
-			);
+			p.outro(chalk.bold.green(`Workflow complete. ${Object.keys(session.phaseResults).length} phases executed.`));
 			return;
 		}
 
@@ -228,24 +189,16 @@ export async function handleAgent(argv?: AgentArgs): Promise<void> {
 			const turns = await runtime.runAgent(selectedAgent, session, goal, {
 				onTurn: (turn) => {
 					if (turn.role === "agent") {
-						console.log(
-							chalk.cyan(`\n${selectedAgent!.icon} ${selectedAgent!.name}:`),
-						);
+						console.log(chalk.cyan(`\n${selectedAgent!.icon} ${selectedAgent!.name}:`));
 						console.log(turn.content);
 					}
 				},
 				onToolCall: (tc: AgentToolCall) => {
-					console.log(
-						chalk.yellow(
-							`  → ${tc.plugin}.${tc.action}(${JSON.stringify(tc.parameters).slice(0, 80)})`,
-						),
-					);
+					console.log(chalk.yellow(`  → ${tc.plugin}.${tc.action}(${JSON.stringify(tc.parameters).slice(0, 80)})`));
 				},
 				onToolResult: (tc: AgentToolCall) => {
 					const icon = tc.result?.success ? chalk.green("✓") : chalk.red("✗");
-					console.log(
-						`  ${icon} ${tc.plugin}.${tc.action}: ${tc.result?.success ? "success" : "failed"}`,
-					);
+					console.log(`  ${icon} ${tc.plugin}.${tc.action}: ${tc.result?.success ? "success" : "failed"}`);
 				},
 			});
 
@@ -261,9 +214,7 @@ export async function handleAgent(argv?: AgentArgs): Promise<void> {
 				await runtime.runAgent(selectedAgent, session, followUp as string, {
 					onTurn: (turn) => {
 						if (turn.role === "agent") {
-							console.log(
-								chalk.cyan(`\n${selectedAgent!.icon} ${selectedAgent!.name}:`),
-							);
+							console.log(chalk.cyan(`\n${selectedAgent!.icon} ${selectedAgent!.name}:`));
 							console.log(turn.content);
 						}
 					},

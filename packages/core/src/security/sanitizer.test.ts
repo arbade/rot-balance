@@ -41,9 +41,7 @@ describe("sanitize", () => {
 		};
 		const result = sanitize(input);
 		expect((result.metadata as Record<string, unknown>).safe).toBe("hello");
-		expect((result.metadata as Record<string, unknown>).secret).toBe(
-			"[REDACTED]",
-		);
+		expect((result.metadata as Record<string, unknown>).secret).toBe("[REDACTED]");
 	});
 
 	it("handles arrays with secrets", () => {
@@ -90,9 +88,7 @@ describe("assertNoSecrets", () => {
 			assertNoSecrets(input, "test");
 			expect.fail("should have thrown");
 		} catch (err) {
-			expect((err as SecretLeakageError).fieldPath).toBe(
-				"test.nested.deeply.secret",
-			);
+			expect((err as SecretLeakageError).fieldPath).toBe("test.nested.deeply.secret");
 		}
 	});
 });

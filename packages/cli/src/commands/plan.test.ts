@@ -92,9 +92,7 @@ describe("handlePlan — template mode", () => {
 	});
 
 	it("throws when template not found", async () => {
-		await expect(
-			handlePlan({ template: "nonexistent-template" }),
-		).rejects.toThrow("Template not found");
+		await expect(handlePlan({ template: "nonexistent-template" })).rejects.toThrow("Template not found");
 	});
 });
 

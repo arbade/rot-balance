@@ -5,10 +5,7 @@ export function createSpinner(text: string): Ora {
 	return ora({ text, spinner: "dots" });
 }
 
-export async function withSpinner<T>(
-	text: string,
-	fn: () => Promise<T>,
-): Promise<T> {
+export async function withSpinner<T>(text: string, fn: () => Promise<T>): Promise<T> {
 	const spinner = createSpinner(text);
 	spinner.start();
 

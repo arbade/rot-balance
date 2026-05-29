@@ -30,26 +30,14 @@ interface ServiceAccount {
 }
 
 export interface IAMAdminClient {
-	createServiceAccountKey(params: { name: string }): Promise<
-		[ServiceAccountKey]
-	>;
-	disableServiceAccountKey(params: { name: string }): Promise<
-		[Record<string, unknown>]
-	>;
-	enableServiceAccountKey(params: { name: string }): Promise<
-		[Record<string, unknown>]
-	>;
-	deleteServiceAccountKey(params: { name: string }): Promise<
-		[Record<string, unknown>]
-	>;
+	createServiceAccountKey(params: { name: string }): Promise<[ServiceAccountKey]>;
+	disableServiceAccountKey(params: { name: string }): Promise<[Record<string, unknown>]>;
+	enableServiceAccountKey(params: { name: string }): Promise<[Record<string, unknown>]>;
+	deleteServiceAccountKey(params: { name: string }): Promise<[Record<string, unknown>]>;
 	listServiceAccounts(params: { name: string }): Promise<[ServiceAccount[]]>;
-	listServiceAccountKeys(params: { name: string }): Promise<
-		[ServiceAccountKey[]]
-	>;
+	listServiceAccountKeys(params: { name: string }): Promise<[ServiceAccountKey[]]>;
 	getIamPolicy(params: { resource: string }): Promise<[IAMPolicy]>;
-	setIamPolicy(params: { resource: string; policy: IAMPolicy }): Promise<
-		[IAMPolicy]
-	>;
+	setIamPolicy(params: { resource: string; policy: IAMPolicy }): Promise<[IAMPolicy]>;
 	close(): Promise<void>;
 }
 
@@ -156,11 +144,7 @@ const CLOUD_RUN_BASE_URL = "https://run.googleapis.com/v2";
 const PUBSUB_BASE_URL = "https://pubsub.googleapis.com/v1";
 
 function createRestRequest(accessToken?: string) {
-	return async function request(
-		method: string,
-		url: string,
-		body?: unknown,
-	): Promise<unknown> {
+	return async function request(method: string, url: string, body?: unknown): Promise<unknown> {
 		const headers: Record<string, string> = {
 			"Content-Type": "application/json",
 		};
@@ -176,9 +160,7 @@ function createRestRequest(accessToken?: string) {
 
 		if (!response.ok) {
 			const errorBody = await response.text();
-			const error = new Error(
-				`GCP API error (${response.status}): ${errorBody}`,
-			) as Error & { code?: number };
+			const error = new Error(`GCP API error (${response.status}): ${errorBody}`) as Error & { code?: number };
 			if (response.status === 403) error.code = 7;
 			if (response.status === 401) error.code = 16;
 			if (response.status === 404) error.code = 5;
@@ -198,24 +180,15 @@ function createIAMRestClient(options: {
 
 	return {
 		async createServiceAccountKey(params) {
-			const result = await request(
-				"POST",
-				`${IAM_BASE_URL}/${params.name}/keys`,
-			);
+			const result = await request("POST", `${IAM_BASE_URL}/${params.name}/keys`);
 			return [result as ServiceAccountKey];
 		},
 		async disableServiceAccountKey(params) {
-			const result = await request(
-				"POST",
-				`${IAM_BASE_URL}/${params.name}:disable`,
-			);
+			const result = await request("POST", `${IAM_BASE_URL}/${params.name}:disable`);
 			return [result as Record<string, unknown>];
 		},
 		async enableServiceAccountKey(params) {
-			const result = await request(
-				"POST",
-				`${IAM_BASE_URL}/${params.name}:enable`,
-			);
+			const result = await request("POST", `${IAM_BASE_URL}/${params.name}:enable`);
 			return [result as Record<string, unknown>];
 		},
 		async deleteServiceAccountKey(params) {
@@ -223,38 +196,25 @@ function createIAMRestClient(options: {
 			return [result as Record<string, unknown>];
 		},
 		async listServiceAccounts(params) {
-			const result = (await request(
-				"GET",
-				`${IAM_BASE_URL}/${params.name}/serviceAccounts`,
-			)) as {
+			const result = (await request("GET", `${IAM_BASE_URL}/${params.name}/serviceAccounts`)) as {
 				accounts?: ServiceAccount[];
 			};
 			return [result.accounts ?? []];
 		},
 		async listServiceAccountKeys(params) {
-			const result = (await request(
-				"GET",
-				`${IAM_BASE_URL}/${params.name}/keys`,
-			)) as {
+			const result = (await request("GET", `${IAM_BASE_URL}/${params.name}/keys`)) as {
 				keys?: ServiceAccountKey[];
 			};
 			return [result.keys ?? []];
 		},
 		async getIamPolicy(params) {
-			const result = await request(
-				"POST",
-				`${IAM_BASE_URL}/${params.resource}:getIamPolicy`,
-			);
+			const result = await request("POST", `${IAM_BASE_URL}/${params.resource}:getIamPolicy`);
 			return [result as IAMPolicy];
 		},
 		async setIamPolicy(params) {
-			const result = await request(
-				"POST",
-				`${IAM_BASE_URL}/${params.resource}:setIamPolicy`,
-				{
-					policy: params.policy,
-				},
-			);
+			const result = await request("POST", `${IAM_BASE_URL}/${params.resource}:setIamPolicy`, {
+				policy: params.policy,
+			});
 			return [result as IAMPolicy];
 		},
 		async close() {
@@ -377,8 +337,7 @@ const ACTION_CREATE_SA_KEY: ActionDefinition = {
 		properties: {
 			serviceAccountEmail: {
 				type: "string",
-				description:
-					"Service account email (e.g. sa@project.iam.gserviceaccount.com)",
+				description: "Service account email (e.g. sa@project.iam.gserviceaccount.com)",
 			},
 		},
 		required: ["serviceAccountEmail"],
@@ -481,8 +440,7 @@ const ACTION_SET_IAM_POLICY: ActionDefinition = {
 		properties: {
 			resource: {
 				type: "string",
-				description:
-					"Full resource name (e.g. projects/my-project/serviceAccounts/sa@proj.iam.gserviceaccount.com)",
+				description: "Full resource name (e.g. projects/my-project/serviceAccounts/sa@proj.iam.gserviceaccount.com)",
 			},
 			policy: {
 				type: "object",
@@ -558,8 +516,7 @@ const ACTION_GET_SECRET_VERSION: ActionDefinition = {
 		properties: {
 			secretName: {
 				type: "string",
-				description:
-					"Full resource name (e.g. projects/my-project/secrets/my-secret/versions/latest)",
+				description: "Full resource name (e.g. projects/my-project/secrets/my-secret/versions/latest)",
 			},
 		},
 		required: ["secretName"],
@@ -570,8 +527,7 @@ const ACTION_GET_SECRET_VERSION: ActionDefinition = {
 			secretName: { type: "string" },
 			payload: {
 				type: "string",
-				description:
-					"Secret payload wrapped in SecretBox — never logged or serialized",
+				description: "Secret payload wrapped in SecretBox — never logged or serialized",
 			},
 		},
 	},
@@ -582,15 +538,13 @@ const ACTION_GET_SECRET_VERSION: ActionDefinition = {
 
 const ACTION_DELETE_SECRET: ActionDefinition = {
 	name: "delete-secret",
-	description:
-		"Permanently delete a secret from GCP Secret Manager (irreversible)",
+	description: "Permanently delete a secret from GCP Secret Manager (irreversible)",
 	inputSchema: {
 		type: "object",
 		properties: {
 			secretName: {
 				type: "string",
-				description:
-					"Full resource name (e.g. projects/my-project/secrets/my-secret)",
+				description: "Full resource name (e.g. projects/my-project/secrets/my-secret)",
 			},
 		},
 		required: ["secretName"],
@@ -629,8 +583,7 @@ const ACTION_DEPLOY_SERVICE: ActionDefinition = {
 			},
 			image: {
 				type: "string",
-				description:
-					"Container image URL (e.g. gcr.io/my-project/my-service:latest)",
+				description: "Container image URL (e.g. gcr.io/my-project/my-service:latest)",
 			},
 		},
 		required: ["serviceName", "projectId", "region", "image"],
@@ -779,10 +732,8 @@ export class GCPPlugin implements Plugin {
 	// ── Lifecycle ──────────────────────────────────────────────────────
 
 	async initialize(config: PluginConfig): Promise<void> {
-		const projectId =
-			config.credentials?.projectId ?? process.env.GOOGLE_CLOUD_PROJECT ?? null;
-		const accessToken =
-			(config.credentials?.accessToken as string | undefined) ?? undefined;
+		const projectId = config.credentials?.projectId ?? process.env.GOOGLE_CLOUD_PROJECT ?? null;
+		const accessToken = (config.credentials?.accessToken as string | undefined) ?? undefined;
 
 		this.projectId = projectId;
 		this.iamClient = this.buildIAMClient({ accessToken });
@@ -830,10 +781,7 @@ export class GCPPlugin implements Plugin {
 
 	// ── Execute ────────────────────────────────────────────────────────
 
-	async execute(
-		action: string,
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	async execute(action: string, params: Record<string, unknown>): Promise<ActionResult> {
 		this.ensureInitialized();
 
 		switch (action) {
@@ -868,11 +816,7 @@ export class GCPPlugin implements Plugin {
 
 	// ── Rollback ───────────────────────────────────────────────────────
 
-	async rollback(
-		action: string,
-		_params: Record<string, unknown>,
-		result: ActionResult,
-	): Promise<UndoFunction> {
+	async rollback(action: string, _params: Record<string, unknown>, result: ActionResult): Promise<UndoFunction> {
 		this.ensureInitialized();
 
 		switch (action) {
@@ -883,33 +827,23 @@ export class GCPPlugin implements Plugin {
 			case "enable-service-account-key":
 				return this.rollbackEnableKey(result);
 			case "delete-service-account-key":
-				throw new Error(
-					"Action 'delete-service-account-key' is not reversible — cannot rollback a permanent deletion",
-				);
+				throw new Error("Action 'delete-service-account-key' is not reversible — cannot rollback a permanent deletion");
 			case "set-iam-policy":
 				return this.rollbackSetIamPolicy(result);
 			case "create-secret":
 				return this.rollbackCreateSecret(result);
 			case "get-secret-version":
-				throw new Error(
-					"Action 'get-secret-version' is not reversible — read-only action",
-				);
+				throw new Error("Action 'get-secret-version' is not reversible — read-only action");
 			case "delete-secret":
-				throw new Error(
-					"Action 'delete-secret' is not reversible — cannot rollback a permanent deletion",
-				);
+				throw new Error("Action 'delete-secret' is not reversible — cannot rollback a permanent deletion");
 			case "deploy-service":
 				return this.rollbackDeployService(result);
 			case "get-service":
-				throw new Error(
-					"Action 'get-service' is not reversible — read-only action",
-				);
+				throw new Error("Action 'get-service' is not reversible — read-only action");
 			case "create-topic":
 				return this.rollbackCreateTopic(result);
 			case "publish-message":
-				throw new Error(
-					"Action 'publish-message' is not reversible — cannot unpublish a message",
-				);
+				throw new Error("Action 'publish-message' is not reversible — cannot unpublish a message");
 			default:
 				throw new Error(`Unknown action: ${action}`);
 		}
@@ -947,10 +881,7 @@ export class GCPPlugin implements Plugin {
 
 	// ── Discovery helpers ─────────────────────────────────────────────
 
-	private async discoverIAMResources(
-		resources: SanitizedResource[],
-		projectId: string,
-	): Promise<void> {
+	private async discoverIAMResources(resources: SanitizedResource[], projectId: string): Promise<void> {
 		try {
 			const [serviceAccounts] = await this.iamClient!.listServiceAccounts({
 				name: `projects/${projectId}`,
@@ -1001,17 +932,12 @@ export class GCPPlugin implements Plugin {
 		} catch (err) {
 			const error = err as Error & { code?: number };
 			if (error.code === 7 || error.code === 16) {
-				throw new Error(
-					`Access denied while discovering GCP IAM resources: ${error.message}`,
-				);
+				throw new Error(`Access denied while discovering GCP IAM resources: ${error.message}`);
 			}
 		}
 	}
 
-	private async discoverSecrets(
-		resources: SanitizedResource[],
-		projectId: string,
-	): Promise<void> {
+	private async discoverSecrets(resources: SanitizedResource[], projectId: string): Promise<void> {
 		try {
 			const [secrets] = await this.secretManagerClient!.listSecrets({
 				parent: `projects/${projectId}`,
@@ -1036,10 +962,7 @@ export class GCPPlugin implements Plugin {
 		}
 	}
 
-	private async discoverCloudRunServices(
-		resources: SanitizedResource[],
-		projectId: string,
-	): Promise<void> {
+	private async discoverCloudRunServices(resources: SanitizedResource[], projectId: string): Promise<void> {
 		try {
 			const [services] = await this.cloudRunClient!.listServices({
 				parent: `projects/${projectId}/locations/-`,
@@ -1065,10 +988,7 @@ export class GCPPlugin implements Plugin {
 		}
 	}
 
-	private async discoverPubSubTopics(
-		resources: SanitizedResource[],
-		projectId: string,
-	): Promise<void> {
+	private async discoverPubSubTopics(resources: SanitizedResource[], projectId: string): Promise<void> {
 		try {
 			const [topics] = await this.pubSubClient!.listTopics({
 				project: `projects/${projectId}`,
@@ -1094,13 +1014,8 @@ export class GCPPlugin implements Plugin {
 
 	// ── Private action implementations ─────────────────────────────────
 
-	private async createServiceAccountKey(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
-		const serviceAccountEmail = this.requireString(
-			params,
-			"serviceAccountEmail",
-		);
+	private async createServiceAccountKey(params: Record<string, unknown>): Promise<ActionResult> {
+		const serviceAccountEmail = this.requireString(params, "serviceAccountEmail");
 		const projectId = this.projectId ?? "unknown";
 
 		try {
@@ -1132,9 +1047,7 @@ export class GCPPlugin implements Plugin {
 		}
 	}
 
-	private async disableServiceAccountKey(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async disableServiceAccountKey(params: Record<string, unknown>): Promise<ActionResult> {
 		const keyName = this.requireString(params, "keyName");
 
 		try {
@@ -1155,9 +1068,7 @@ export class GCPPlugin implements Plugin {
 		}
 	}
 
-	private async enableServiceAccountKey(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async enableServiceAccountKey(params: Record<string, unknown>): Promise<ActionResult> {
 		const keyName = this.requireString(params, "keyName");
 
 		try {
@@ -1178,9 +1089,7 @@ export class GCPPlugin implements Plugin {
 		}
 	}
 
-	private async deleteServiceAccountKey(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async deleteServiceAccountKey(params: Record<string, unknown>): Promise<ActionResult> {
 		const keyName = this.requireString(params, "keyName");
 
 		try {
@@ -1198,9 +1107,7 @@ export class GCPPlugin implements Plugin {
 		}
 	}
 
-	private async setIamPolicy(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async setIamPolicy(params: Record<string, unknown>): Promise<ActionResult> {
 		const resource = this.requireString(params, "resource");
 		const policy = params.policy as IAMPolicy | undefined;
 		if (!policy || typeof policy !== "object") {
@@ -1232,13 +1139,10 @@ export class GCPPlugin implements Plugin {
 		}
 	}
 
-	private async createSecret(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async createSecret(params: Record<string, unknown>): Promise<ActionResult> {
 		const secretId = this.requireString(params, "secretId");
 		const projectId = this.requireString(params, "projectId");
-		const secretData =
-			typeof params.secretData === "string" ? params.secretData : undefined;
+		const secretData = typeof params.secretData === "string" ? params.secretData : undefined;
 
 		try {
 			const [secret] = await this.secretManagerClient!.createSecret({
@@ -1249,8 +1153,7 @@ export class GCPPlugin implements Plugin {
 				},
 			});
 
-			const secretName =
-				secret.name ?? `projects/${projectId}/secrets/${secretId}`;
+			const secretName = secret.name ?? `projects/${projectId}/secrets/${secretId}`;
 			let versionName: string | undefined;
 
 			// If initial secret data was provided, add it as the first version
@@ -1277,9 +1180,7 @@ export class GCPPlugin implements Plugin {
 		}
 	}
 
-	private async getSecretVersion(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async getSecretVersion(params: Record<string, unknown>): Promise<ActionResult> {
 		const secretName = this.requireString(params, "secretName");
 
 		try {
@@ -1303,9 +1204,7 @@ export class GCPPlugin implements Plugin {
 		}
 	}
 
-	private async deleteSecret(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async deleteSecret(params: Record<string, unknown>): Promise<ActionResult> {
 		const secretName = this.requireString(params, "secretName");
 
 		try {
@@ -1323,9 +1222,7 @@ export class GCPPlugin implements Plugin {
 		}
 	}
 
-	private async deployService(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async deployService(params: Record<string, unknown>): Promise<ActionResult> {
 		const serviceName = this.requireString(params, "serviceName");
 		const projectId = this.requireString(params, "projectId");
 		const region = this.requireString(params, "region");
@@ -1394,9 +1291,7 @@ export class GCPPlugin implements Plugin {
 		}
 	}
 
-	private async getService(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async getService(params: Record<string, unknown>): Promise<ActionResult> {
 		const serviceName = this.requireString(params, "serviceName");
 		const projectId = this.requireString(params, "projectId");
 		const region = this.requireString(params, "region");
@@ -1422,9 +1317,7 @@ export class GCPPlugin implements Plugin {
 		}
 	}
 
-	private async createTopic(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async createTopic(params: Record<string, unknown>): Promise<ActionResult> {
 		const topicName = this.requireString(params, "topicName");
 		const projectId = this.requireString(params, "projectId");
 
@@ -1448,9 +1341,7 @@ export class GCPPlugin implements Plugin {
 		}
 	}
 
-	private async publishMessage(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async publishMessage(params: Record<string, unknown>): Promise<ActionResult> {
 		const topicName = this.requireString(params, "topicName");
 		const projectId = this.requireString(params, "projectId");
 		const message = this.requireString(params, "message");
@@ -1480,9 +1371,7 @@ export class GCPPlugin implements Plugin {
 	private async rollbackCreateKey(result: ActionResult): Promise<UndoFunction> {
 		const keyName = result.rollbackData?.keyName as string;
 		if (!keyName) {
-			throw new Error(
-				"Cannot rollback create-service-account-key: missing rollbackData (keyName)",
-			);
+			throw new Error("Cannot rollback create-service-account-key: missing rollbackData (keyName)");
 		}
 
 		const client = this.iamClient!;
@@ -1492,14 +1381,10 @@ export class GCPPlugin implements Plugin {
 		};
 	}
 
-	private async rollbackDisableKey(
-		result: ActionResult,
-	): Promise<UndoFunction> {
+	private async rollbackDisableKey(result: ActionResult): Promise<UndoFunction> {
 		const keyName = result.rollbackData?.keyName as string;
 		if (!keyName) {
-			throw new Error(
-				"Cannot rollback disable-service-account-key: missing rollbackData (keyName)",
-			);
+			throw new Error("Cannot rollback disable-service-account-key: missing rollbackData (keyName)");
 		}
 
 		const client = this.iamClient!;
@@ -1512,9 +1397,7 @@ export class GCPPlugin implements Plugin {
 	private async rollbackEnableKey(result: ActionResult): Promise<UndoFunction> {
 		const keyName = result.rollbackData?.keyName as string;
 		if (!keyName) {
-			throw new Error(
-				"Cannot rollback enable-service-account-key: missing rollbackData (keyName)",
-			);
+			throw new Error("Cannot rollback enable-service-account-key: missing rollbackData (keyName)");
 		}
 
 		const client = this.iamClient!;
@@ -1524,17 +1407,11 @@ export class GCPPlugin implements Plugin {
 		};
 	}
 
-	private async rollbackSetIamPolicy(
-		result: ActionResult,
-	): Promise<UndoFunction> {
+	private async rollbackSetIamPolicy(result: ActionResult): Promise<UndoFunction> {
 		const resource = result.rollbackData?.resource as string;
-		const previousPolicy = result.rollbackData?.previousPolicy as
-			| IAMPolicy
-			| undefined;
+		const previousPolicy = result.rollbackData?.previousPolicy as IAMPolicy | undefined;
 		if (!resource || !previousPolicy) {
-			throw new Error(
-				"Cannot rollback set-iam-policy: missing rollbackData (resource or previousPolicy)",
-			);
+			throw new Error("Cannot rollback set-iam-policy: missing rollbackData (resource or previousPolicy)");
 		}
 
 		const client = this.iamClient!;
@@ -1544,14 +1421,10 @@ export class GCPPlugin implements Plugin {
 		};
 	}
 
-	private async rollbackCreateSecret(
-		result: ActionResult,
-	): Promise<UndoFunction> {
+	private async rollbackCreateSecret(result: ActionResult): Promise<UndoFunction> {
 		const secretName = result.rollbackData?.secretName as string;
 		if (!secretName) {
-			throw new Error(
-				"Cannot rollback create-secret: missing rollbackData (secretName)",
-			);
+			throw new Error("Cannot rollback create-secret: missing rollbackData (secretName)");
 		}
 
 		const client = this.secretManagerClient!;
@@ -1561,17 +1434,13 @@ export class GCPPlugin implements Plugin {
 		};
 	}
 
-	private async rollbackDeployService(
-		result: ActionResult,
-	): Promise<UndoFunction> {
+	private async rollbackDeployService(result: ActionResult): Promise<UndoFunction> {
 		const fullName = result.rollbackData?.fullName as string;
 		const isNewService = result.rollbackData?.isNewService as boolean;
 		const previousImage = result.rollbackData?.previousImage as string;
 
 		if (!fullName) {
-			throw new Error(
-				"Cannot rollback deploy-service: missing rollbackData (fullName)",
-			);
+			throw new Error("Cannot rollback deploy-service: missing rollbackData (fullName)");
 		}
 
 		const client = this.cloudRunClient!;
@@ -1594,14 +1463,10 @@ export class GCPPlugin implements Plugin {
 		};
 	}
 
-	private async rollbackCreateTopic(
-		result: ActionResult,
-	): Promise<UndoFunction> {
+	private async rollbackCreateTopic(result: ActionResult): Promise<UndoFunction> {
 		const fullName = result.rollbackData?.fullName as string;
 		if (!fullName) {
-			throw new Error(
-				"Cannot rollback create-topic: missing rollbackData (fullName)",
-			);
+			throw new Error("Cannot rollback create-topic: missing rollbackData (fullName)");
 		}
 
 		const client = this.pubSubClient!;
@@ -1615,9 +1480,7 @@ export class GCPPlugin implements Plugin {
 
 	private ensureInitialized(): void {
 		if (!this.iamClient) {
-			throw new Error(
-				"GCPPlugin is not initialized. Call initialize() before using the plugin.",
-			);
+			throw new Error("GCPPlugin is not initialized. Call initialize() before using the plugin.");
 		}
 	}
 

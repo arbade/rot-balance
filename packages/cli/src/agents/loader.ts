@@ -6,15 +6,9 @@ import type { RotBalanceConfig } from "../config.js";
 import { DEFAULT_AGENTS } from "./definitions.js";
 import { DEFAULT_WORKFLOW_TEMPLATES } from "./templates.js";
 
-const USER_AGENTS_PATH = join(
-	process.env.HOME ?? process.env.USERPROFILE ?? ".",
-	".rot-balance",
-	"agents.yaml",
-);
+const USER_AGENTS_PATH = join(process.env.HOME ?? process.env.USERPROFILE ?? ".", ".rot-balance", "agents.yaml");
 
-export function loadAgentDefinitions(
-	config?: RotBalanceConfig,
-): Record<string, AgentDefinition> {
+export function loadAgentDefinitions(config?: RotBalanceConfig): Record<string, AgentDefinition> {
 	const agents = structuredClone(DEFAULT_AGENTS);
 
 	if (config?.agents) {
@@ -32,10 +26,7 @@ export function loadAgentDefinitions(
 	if (existsSync(USER_AGENTS_PATH)) {
 		try {
 			const raw = readFileSync(USER_AGENTS_PATH, "utf-8");
-			const userAgents = parseYAML(raw) as Record<
-				string,
-				Partial<AgentDefinition>
-			> | null;
+			const userAgents = parseYAML(raw) as Record<string, Partial<AgentDefinition>> | null;
 			if (userAgents && typeof userAgents === "object") {
 				for (const [id, overrides] of Object.entries(userAgents)) {
 					if (agents[id]) {
@@ -78,31 +69,24 @@ export function loadWorkflowTemplates(
 	return templates;
 }
 
-export function mergeAgentDefinition(
-	base: AgentDefinition,
-	override: Partial<AgentDefinition>,
-): AgentDefinition {
+export function mergeAgentDefinition(base: AgentDefinition, override: Partial<AgentDefinition>): AgentDefinition {
 	const merged = { ...base };
 
 	if (override.name !== undefined) merged.name = override.name;
 	if (override.role !== undefined) merged.role = override.role;
 	if (override.icon !== undefined) merged.icon = override.icon;
-	if (override.temperature !== undefined)
-		merged.temperature = override.temperature;
+	if (override.temperature !== undefined) merged.temperature = override.temperature;
 	if (override.maxTokens !== undefined) merged.maxTokens = override.maxTokens;
 
 	// systemPrompt: full replace (not appended)
-	if (override.systemPrompt !== undefined)
-		merged.systemPrompt = override.systemPrompt;
+	if (override.systemPrompt !== undefined) merged.systemPrompt = override.systemPrompt;
 
 	// Arrays: append unique values
 	if (override.expertise) {
 		merged.expertise = [...new Set([...base.expertise, ...override.expertise])];
 	}
 	if (override.guidelines) {
-		merged.guidelines = [
-			...new Set([...base.guidelines, ...override.guidelines]),
-		];
+		merged.guidelines = [...new Set([...base.guidelines, ...override.guidelines])];
 	}
 	if (override.allowedPlugins) {
 		merged.allowedPlugins = override.allowedPlugins;

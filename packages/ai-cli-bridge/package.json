@@ -30,15 +30,5 @@
 	"bugs": "https://github.com/arbade/rot-balance/issues",
 	"author": "Arda Bade <ardabthn@gmail.com>",
 	"license": "MIT",
-	"keywords": [
-		"rot-balance",
-		"ai",
-		"orchestration",
-		"workflow",
-		"multi-model",
-		"cli",
-		"local",
-		"gemini",
-		"claude"
-	]
+	"keywords": ["rot-balance", "ai", "orchestration", "workflow", "multi-model", "cli", "local", "gemini", "claude"]
 }

@@ -41,14 +41,10 @@ describe("BitbucketPlugin", () => {
 	});
 
 	it("throws when not initialized", async () => {
-		await expect(
-			plugin.execute("security-scan", { workspace: "test" }),
-		).rejects.toThrow("not initialized");
+		await expect(plugin.execute("security-scan", { workspace: "test" })).rejects.toThrow("not initialized");
 	});
 
 	it("requires auth credentials on initialize", async () => {
-		await expect(plugin.initialize({})).rejects.toThrow(
-			"requires either an OAuth2 token",
-		);
+		await expect(plugin.initialize({})).rejects.toThrow("requires either an OAuth2 token");
 	});
 });

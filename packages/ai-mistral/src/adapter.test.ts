@@ -25,10 +25,7 @@ import { MistralAdapter } from "./adapter.js";
 // Helpers
 // ---------------------------------------------------------------------------
 
-function makeCompletionResponse(
-	content: string,
-	model = "mistral-large-latest",
-) {
+function makeCompletionResponse(content: string, model = "mistral-large-latest") {
 	return {
 		choices: [
 			{
@@ -70,9 +67,7 @@ describe("MistralAdapter", () => {
 			const original = process.env.MISTRAL_API_KEY;
 			delete process.env.MISTRAL_API_KEY;
 			try {
-				expect(() => new MistralAdapter()).toThrow(
-					/Mistral API key is required/,
-				);
+				expect(() => new MistralAdapter()).toThrow(/Mistral API key is required/);
 			} finally {
 				if (original !== undefined) {
 					process.env.MISTRAL_API_KEY = original;
@@ -121,9 +116,7 @@ describe("MistralAdapter", () => {
 
 	describe("generate() without schema", () => {
 		it("returns correct content", async () => {
-			mockComplete.mockResolvedValueOnce(
-				makeCompletionResponse("Hello from Mistral!"),
-			);
+			mockComplete.mockResolvedValueOnce(makeCompletionResponse("Hello from Mistral!"));
 
 			const result = await adapter.generate({
 				model: "mistral-large-latest",
@@ -186,9 +179,7 @@ describe("MistralAdapter", () => {
 		});
 
 		it("parses structured output through the schema", async () => {
-			mockComplete.mockResolvedValueOnce(
-				makeCompletionResponse(JSON.stringify({ name: "Alice", age: 30 })),
-			);
+			mockComplete.mockResolvedValueOnce(makeCompletionResponse(JSON.stringify({ name: "Alice", age: 30 })));
 
 			const result = await adapter.generate({
 				model: "mistral-large-latest",
@@ -201,9 +192,7 @@ describe("MistralAdapter", () => {
 		});
 
 		it("sends responseFormat json_object when schema is provided", async () => {
-			mockComplete.mockResolvedValueOnce(
-				makeCompletionResponse(JSON.stringify({ name: "Bob", age: 25 })),
-			);
+			mockComplete.mockResolvedValueOnce(makeCompletionResponse(JSON.stringify({ name: "Bob", age: 25 })));
 
 			await adapter.generate({
 				model: "mistral-large-latest",

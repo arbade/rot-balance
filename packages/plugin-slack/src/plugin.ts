@@ -12,30 +12,20 @@ import { WebClient } from "@slack/web-api";
  * Wraps Slack API errors into a safe message that never leaks tokens.
  */
 function safeSlackError(err: unknown): Error {
-	if (
-		err &&
-		typeof err === "object" &&
-		"data" in err &&
-		typeof (err as Record<string, unknown>).data === "object"
-	) {
+	if (err && typeof err === "object" && "data" in err && typeof (err as Record<string, unknown>).data === "object") {
 		const data = (err as { data: Record<string, unknown> }).data;
 		const code = typeof data.error === "string" ? data.error : "unknown_error";
 
 		switch (code) {
 			case "not_authed":
-				return new Error(
-					"Slack API error: not authenticated — check your token configuration",
-				);
+				return new Error("Slack API error: not authenticated — check your token configuration");
 			case "channel_not_found":
 				return new Error("Slack API error: channel not found");
 			case "message_not_found":
 				return new Error("Slack API error: message not found");
 			case "ratelimited": {
-				const retryAfter = (err as { headers?: Record<string, string> })
-					.headers?.["retry-after"];
-				return new Error(
-					`Slack API error: rate limited${retryAfter ? ` — retry after ${retryAfter}s` : ""}`,
-				);
+				const retryAfter = (err as { headers?: Record<string, string> }).headers?.["retry-after"];
+				return new Error(`Slack API error: rate limited${retryAfter ? ` — retry after ${retryAfter}s` : ""}`);
 			}
 			default:
 				return new Error(`Slack API error: ${code}`);
@@ -422,8 +412,7 @@ const SEND_DM: ActionDefinition = {
 export class SlackPlugin implements Plugin {
 	readonly name = "slack";
 	readonly version = "0.1.0";
-	readonly description =
-		"Slack integration with transactional rollback support";
+	readonly description = "Slack integration with transactional rollback support";
 	readonly actions: Record<string, ActionDefinition> = {
 		"send-message": SEND_MESSAGE,
 		"update-message": UPDATE_MESSAGE,
@@ -447,18 +436,13 @@ export class SlackPlugin implements Plugin {
 		const token = config.credentials?.token ?? process.env.SLACK_TOKEN;
 
 		if (!token) {
-			throw new Error(
-				"Slack token is required — provide credentials.token or set SLACK_TOKEN env var",
-			);
+			throw new Error("Slack token is required — provide credentials.token or set SLACK_TOKEN env var");
 		}
 
 		this.client = new WebClient(token);
 	}
 
-	async execute(
-		action: string,
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	async execute(action: string, params: Record<string, unknown>): Promise<ActionResult> {
 		const client = this.requireClient();
 
 		switch (action) {
@@ -495,11 +479,7 @@ export class SlackPlugin implements Plugin {
 		}
 	}
 
-	async rollback(
-		action: string,
-		params: Record<string, unknown>,
-		result: ActionResult,
-	): Promise<UndoFunction> {
+	async rollback(action: string, params: Record<string, unknown>, result: ActionResult): Promise<UndoFunction> {
 		const client = this.requireClient();
 
 		switch (action) {
@@ -574,17 +554,12 @@ export class SlackPlugin implements Plugin {
 
 	private requireClient(): WebClient {
 		if (!this.client) {
-			throw new Error(
-				"SlackPlugin is not initialized — call initialize() first",
-			);
+			throw new Error("SlackPlugin is not initialized — call initialize() first");
 		}
 		return this.client;
 	}
 
-	private async sendMessage(
-		client: WebClient,
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async sendMessage(client: WebClient, params: Record<string, unknown>): Promise<ActionResult> {
 		const channel = params.channel as string;
 		const text = params.text as string;
 		const blocks = params.blocks as Record<string, unknown>[] | undefined;
@@ -612,10 +587,7 @@ export class SlackPlugin implements Plugin {
 		}
 	}
 
-	private async updateMessage(
-		client: WebClient,
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async updateMessage(client: WebClient, params: Record<string, unknown>): Promise<ActionResult> {
 		const channel = params.channel as string;
 		const ts = params.ts as string;
 		const text = params.text as string;
@@ -659,10 +631,7 @@ export class SlackPlugin implements Plugin {
 		}
 	}
 
-	private async addReaction(
-		client: WebClient,
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async addReaction(client: WebClient, params: Record<string, unknown>): Promise<ActionResult> {
 		const channel = params.channel as string;
 		const ts = params.ts as string;
 		const emoji = params.emoji as string;
@@ -680,10 +649,7 @@ export class SlackPlugin implements Plugin {
 		}
 	}
 
-	private async listChannels(
-		client: WebClient,
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async listChannels(client: WebClient, params: Record<string, unknown>): Promise<ActionResult> {
 		const limit = (params.limit as number) ?? 100;
 
 		try {
@@ -707,10 +673,7 @@ export class SlackPlugin implements Plugin {
 		}
 	}
 
-	private async replyToThread(
-		client: WebClient,
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async replyToThread(client: WebClient, params: Record<string, unknown>): Promise<ActionResult> {
 		const channel = params.channel as string;
 		const threadTs = params.threadTs as string;
 		const text = params.text as string;
@@ -738,10 +701,7 @@ export class SlackPlugin implements Plugin {
 		}
 	}
 
-	private async uploadFile(
-		client: WebClient,
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async uploadFile(client: WebClient, params: Record<string, unknown>): Promise<ActionResult> {
 		const channel = params.channel as string;
 		const content = params.content as string;
 		const filename = params.filename as string;
@@ -776,10 +736,7 @@ export class SlackPlugin implements Plugin {
 		}
 	}
 
-	private async createChannel(
-		client: WebClient,
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async createChannel(client: WebClient, params: Record<string, unknown>): Promise<ActionResult> {
 		const name = params.name as string;
 		const isPrivate = (params.isPrivate as boolean) ?? false;
 
@@ -807,10 +764,7 @@ export class SlackPlugin implements Plugin {
 		}
 	}
 
-	private async archiveChannel(
-		client: WebClient,
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async archiveChannel(client: WebClient, params: Record<string, unknown>): Promise<ActionResult> {
 		const channel = params.channel as string;
 
 		try {
@@ -826,10 +780,7 @@ export class SlackPlugin implements Plugin {
 		}
 	}
 
-	private async inviteToChannel(
-		client: WebClient,
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async inviteToChannel(client: WebClient, params: Record<string, unknown>): Promise<ActionResult> {
 		const channel = params.channel as string;
 		const users = params.users as string[];
 
@@ -849,18 +800,14 @@ export class SlackPlugin implements Plugin {
 		}
 	}
 
-	private async setTopic(
-		client: WebClient,
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async setTopic(client: WebClient, params: Record<string, unknown>): Promise<ActionResult> {
 		const channel = params.channel as string;
 		const topic = params.topic as string;
 
 		try {
 			// Fetch current topic for rollback
 			const info = await client.conversations.info({ channel });
-			const previousTopic =
-				(info.channel as { topic?: { value?: string } })?.topic?.value ?? "";
+			const previousTopic = (info.channel as { topic?: { value?: string } })?.topic?.value ?? "";
 
 			const response = await client.conversations.setTopic({
 				channel,
@@ -883,10 +830,7 @@ export class SlackPlugin implements Plugin {
 		}
 	}
 
-	private async pinMessage(
-		client: WebClient,
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async pinMessage(client: WebClient, params: Record<string, unknown>): Promise<ActionResult> {
 		const channel = params.channel as string;
 		const timestamp = params.timestamp as string;
 
@@ -903,10 +847,7 @@ export class SlackPlugin implements Plugin {
 		}
 	}
 
-	private async scheduleMessage(
-		client: WebClient,
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async scheduleMessage(client: WebClient, params: Record<string, unknown>): Promise<ActionResult> {
 		const channel = params.channel as string;
 		const text = params.text as string;
 		const postAt = params.postAt as number;
@@ -935,10 +876,7 @@ export class SlackPlugin implements Plugin {
 		}
 	}
 
-	private async lookupUserByEmail(
-		client: WebClient,
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async lookupUserByEmail(client: WebClient, params: Record<string, unknown>): Promise<ActionResult> {
 		const email = params.email as string;
 
 		try {
@@ -958,10 +896,7 @@ export class SlackPlugin implements Plugin {
 		}
 	}
 
-	private async sendDm(
-		client: WebClient,
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async sendDm(client: WebClient, params: Record<string, unknown>): Promise<ActionResult> {
 		const userId = params.userId as string;
 		const text = params.text as string;
 
@@ -993,10 +928,7 @@ export class SlackPlugin implements Plugin {
 
 	// ── Rollback helpers ───────────────────────────────────────────────
 
-	private rollbackSendMessage(
-		client: WebClient,
-		result: ActionResult,
-	): Promise<UndoFunction> {
+	private rollbackSendMessage(client: WebClient, result: ActionResult): Promise<UndoFunction> {
 		const channel = result.rollbackData?.channel as string;
 		const ts = result.rollbackData?.ts as string;
 
@@ -1017,9 +949,7 @@ export class SlackPlugin implements Plugin {
 		const channel = result.rollbackData?.channel as string;
 		const ts = result.rollbackData?.ts as string;
 		const originalText = result.rollbackData?.originalText as string;
-		const originalBlocks = result.rollbackData?.originalBlocks as
-			| Record<string, unknown>[]
-			| undefined;
+		const originalBlocks = result.rollbackData?.originalBlocks as Record<string, unknown>[] | undefined;
 
 		return Promise.resolve(async () => {
 			try {
@@ -1035,10 +965,7 @@ export class SlackPlugin implements Plugin {
 		});
 	}
 
-	private rollbackAddReaction(
-		client: WebClient,
-		params: Record<string, unknown>,
-	): Promise<UndoFunction> {
+	private rollbackAddReaction(client: WebClient, params: Record<string, unknown>): Promise<UndoFunction> {
 		const channel = params.channel as string;
 		const ts = params.ts as string;
 		const emoji = params.emoji as string;
@@ -1052,10 +979,7 @@ export class SlackPlugin implements Plugin {
 		});
 	}
 
-	private rollbackReplyToThread(
-		client: WebClient,
-		result: ActionResult,
-	): Promise<UndoFunction> {
+	private rollbackReplyToThread(client: WebClient, result: ActionResult): Promise<UndoFunction> {
 		const channel = result.rollbackData?.channel as string;
 		const ts = result.rollbackData?.ts as string;
 
@@ -1068,10 +992,7 @@ export class SlackPlugin implements Plugin {
 		});
 	}
 
-	private rollbackUploadFile(
-		client: WebClient,
-		result: ActionResult,
-	): Promise<UndoFunction> {
+	private rollbackUploadFile(client: WebClient, result: ActionResult): Promise<UndoFunction> {
 		const fileId = result.rollbackData?.fileId as string;
 
 		return Promise.resolve(async () => {
@@ -1083,10 +1004,7 @@ export class SlackPlugin implements Plugin {
 		});
 	}
 
-	private rollbackCreateChannel(
-		client: WebClient,
-		result: ActionResult,
-	): Promise<UndoFunction> {
+	private rollbackCreateChannel(client: WebClient, result: ActionResult): Promise<UndoFunction> {
 		const channelId = result.rollbackData?.channelId as string;
 
 		return Promise.resolve(async () => {
@@ -1098,10 +1016,7 @@ export class SlackPlugin implements Plugin {
 		});
 	}
 
-	private rollbackArchiveChannel(
-		client: WebClient,
-		result: ActionResult,
-	): Promise<UndoFunction> {
+	private rollbackArchiveChannel(client: WebClient, result: ActionResult): Promise<UndoFunction> {
 		const channel = result.rollbackData?.channel as string;
 
 		return Promise.resolve(async () => {
@@ -1132,10 +1047,7 @@ export class SlackPlugin implements Plugin {
 		});
 	}
 
-	private rollbackSetTopic(
-		client: WebClient,
-		result: ActionResult,
-	): Promise<UndoFunction> {
+	private rollbackSetTopic(client: WebClient, result: ActionResult): Promise<UndoFunction> {
 		const channel = result.rollbackData?.channel as string;
 		const previousTopic = result.rollbackData?.previousTopic as string;
 
@@ -1148,10 +1060,7 @@ export class SlackPlugin implements Plugin {
 		});
 	}
 
-	private rollbackPinMessage(
-		client: WebClient,
-		params: Record<string, unknown>,
-	): Promise<UndoFunction> {
+	private rollbackPinMessage(client: WebClient, params: Record<string, unknown>): Promise<UndoFunction> {
 		const channel = params.channel as string;
 		const timestamp = params.timestamp as string;
 
@@ -1164,13 +1073,9 @@ export class SlackPlugin implements Plugin {
 		});
 	}
 
-	private rollbackScheduleMessage(
-		client: WebClient,
-		result: ActionResult,
-	): Promise<UndoFunction> {
+	private rollbackScheduleMessage(client: WebClient, result: ActionResult): Promise<UndoFunction> {
 		const channel = result.rollbackData?.channel as string;
-		const scheduledMessageId = result.rollbackData
-			?.scheduledMessageId as string;
+		const scheduledMessageId = result.rollbackData?.scheduledMessageId as string;
 
 		return Promise.resolve(async () => {
 			try {
@@ -1184,10 +1089,7 @@ export class SlackPlugin implements Plugin {
 		});
 	}
 
-	private rollbackSendDm(
-		client: WebClient,
-		result: ActionResult,
-	): Promise<UndoFunction> {
+	private rollbackSendDm(client: WebClient, result: ActionResult): Promise<UndoFunction> {
 		const channel = result.rollbackData?.channel as string;
 		const ts = result.rollbackData?.ts as string;
 

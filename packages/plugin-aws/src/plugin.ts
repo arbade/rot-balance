@@ -1,8 +1,4 @@
-import {
-	CloudTrailClient,
-	DescribeTrailsCommand,
-	GetTrailStatusCommand,
-} from "@aws-sdk/client-cloudtrail";
+import { CloudTrailClient, DescribeTrailsCommand, GetTrailStatusCommand } from "@aws-sdk/client-cloudtrail";
 import {
 	type AccessKey,
 	type AccessKeyMetadata,
@@ -21,12 +17,7 @@ import {
 	ListVirtualMFADevicesCommand,
 	UpdateAccessKeyCommand,
 } from "@aws-sdk/client-iam";
-import {
-	DescribeKeyCommand,
-	GetKeyRotationStatusCommand,
-	KMSClient,
-	ListKeysCommand,
-} from "@aws-sdk/client-kms";
+import { DescribeKeyCommand, GetKeyRotationStatusCommand, KMSClient, ListKeysCommand } from "@aws-sdk/client-kms";
 import { InvokeCommand, LambdaClient } from "@aws-sdk/client-lambda";
 import {
 	GetBucketEncryptionCommand,
@@ -44,17 +35,8 @@ import {
 	PutSecretValueCommand,
 	SecretsManagerClient,
 } from "@aws-sdk/client-secrets-manager";
-import {
-	DeleteParameterCommand,
-	GetParameterCommand,
-	PutParameterCommand,
-	SSMClient,
-} from "@aws-sdk/client-ssm";
-import {
-	AssumeRoleCommand,
-	GetCallerIdentityCommand,
-	STSClient,
-} from "@aws-sdk/client-sts";
+import { DeleteParameterCommand, GetParameterCommand, PutParameterCommand, SSMClient } from "@aws-sdk/client-ssm";
+import { AssumeRoleCommand, GetCallerIdentityCommand, STSClient } from "@aws-sdk/client-sts";
 import type {
 	ActionDefinition,
 	ActionResult,
@@ -69,8 +51,7 @@ import { SecretBox } from "@rot-balance/core";
 export class AWSPlugin implements Plugin {
 	readonly name = "aws";
 	readonly version = "0.1.0";
-	readonly description =
-		"AWS IAM plugin — manage access keys and discover IAM resources with transactional rollback";
+	readonly description = "AWS IAM plugin — manage access keys and discover IAM resources with transactional rollback";
 
 	readonly actions: Record<string, ActionDefinition> = {
 		"create-access-key": {
@@ -407,8 +388,7 @@ export class AWSPlugin implements Plugin {
 		},
 		"check-s3-encryption": {
 			name: "check-s3-encryption",
-			description:
-				"Check all S3 buckets for default encryption and public access settings",
+			description: "Check all S3 buckets for default encryption and public access settings",
 			inputSchema: { type: "object", properties: {}, required: [] },
 			outputSchema: {
 				type: "object",
@@ -440,8 +420,7 @@ export class AWSPlugin implements Plugin {
 		},
 		"check-kms-rotation": {
 			name: "check-kms-rotation",
-			description:
-				"Check KMS key rotation status for all customer-managed keys",
+			description: "Check KMS key rotation status for all customer-managed keys",
 			inputSchema: { type: "object", properties: {}, required: [] },
 			outputSchema: {
 				type: "object",
@@ -495,8 +474,7 @@ export class AWSPlugin implements Plugin {
 		},
 		"check-access-key-age": {
 			name: "check-access-key-age",
-			description:
-				"Check age of all IAM access keys and flag those older than threshold",
+			description: "Check age of all IAM access keys and flag those older than threshold",
 			inputSchema: {
 				type: "object",
 				properties: {
@@ -520,8 +498,7 @@ export class AWSPlugin implements Plugin {
 		},
 		"security-posture-scan": {
 			name: "security-posture-scan",
-			description:
-				"Run all security posture checks and return a combined GDPR Art. 32 compliance report",
+			description: "Run all security posture checks and return a combined GDPR Art. 32 compliance report",
 			inputSchema: { type: "object", properties: {}, required: [] },
 			outputSchema: {
 				type: "object",
@@ -549,10 +526,7 @@ export class AWSPlugin implements Plugin {
 	async initialize(config: PluginConfig): Promise<void> {
 		const clientConfig: Record<string, unknown> = {};
 
-		if (
-			config.credentials?.accessKeyId &&
-			config.credentials?.secretAccessKey
-		) {
+		if (config.credentials?.accessKeyId && config.credentials?.secretAccessKey) {
 			clientConfig.credentials = {
 				accessKeyId: config.credentials.accessKeyId,
 				secretAccessKey: config.credentials.secretAccessKey,
@@ -573,10 +547,7 @@ export class AWSPlugin implements Plugin {
 		this.cloudTrailClient = new CloudTrailClient(clientConfig);
 	}
 
-	async execute(
-		action: string,
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	async execute(action: string, params: Record<string, unknown>): Promise<ActionResult> {
 		this.ensureInitialized();
 
 		switch (action) {
@@ -623,11 +594,7 @@ export class AWSPlugin implements Plugin {
 		}
 	}
 
-	async rollback(
-		action: string,
-		params: Record<string, unknown>,
-		result: ActionResult,
-	): Promise<UndoFunction> {
+	async rollback(action: string, params: Record<string, unknown>, result: ActionResult): Promise<UndoFunction> {
 		this.ensureInitialized();
 
 		switch (action) {
@@ -636,37 +603,25 @@ export class AWSPlugin implements Plugin {
 			case "deactivate-access-key":
 				return this.rollbackDeactivateAccessKey(params, result);
 			case "delete-access-key":
-				throw new Error(
-					"Action 'delete-access-key' is not reversible — cannot rollback a permanent deletion",
-				);
+				throw new Error("Action 'delete-access-key' is not reversible — cannot rollback a permanent deletion");
 			case "get-caller-identity":
-				throw new Error(
-					"Action 'get-caller-identity' is not reversible — read-only operation",
-				);
+				throw new Error("Action 'get-caller-identity' is not reversible — read-only operation");
 			case "assume-role":
-				throw new Error(
-					"Action 'assume-role' is not reversible — temporary credentials expire on their own",
-				);
+				throw new Error("Action 'assume-role' is not reversible — temporary credentials expire on their own");
 			case "put-secret":
 				return this.rollbackPutSecret(params, result);
 			case "get-secret":
-				throw new Error(
-					"Action 'get-secret' is not reversible — read-only operation",
-				);
+				throw new Error("Action 'get-secret' is not reversible — read-only operation");
 			case "put-parameter":
 				return this.rollbackPutParameter(params, result);
 			case "get-parameter":
-				throw new Error(
-					"Action 'get-parameter' is not reversible — read-only operation",
-				);
+				throw new Error("Action 'get-parameter' is not reversible — read-only operation");
 			case "create-iam-role":
 				return this.rollbackCreateIamRole(params, result);
 			case "attach-role-policy":
 				return this.rollbackAttachRolePolicy(params, result);
 			case "invoke-lambda":
-				throw new Error(
-					"Action 'invoke-lambda' is not reversible — function execution cannot be undone",
-				);
+				throw new Error("Action 'invoke-lambda' is not reversible — function execution cannot be undone");
 			case "check-s3-encryption":
 			case "check-cloudtrail":
 			case "check-kms-rotation":
@@ -674,9 +629,7 @@ export class AWSPlugin implements Plugin {
 			case "check-mfa-enforcement":
 			case "check-access-key-age":
 			case "security-posture-scan":
-				throw new Error(
-					`Action '${action}' is not reversible — read-only security scan`,
-				);
+				throw new Error(`Action '${action}' is not reversible — read-only security scan`);
 			default:
 				throw new Error(`Unknown action: ${action}`);
 		}
@@ -694,9 +647,7 @@ export class AWSPlugin implements Plugin {
 		try {
 			let marker: string | undefined;
 			do {
-				const listUsersResponse = await this.iamClient!.send(
-					new ListUsersCommand({ Marker: marker, MaxItems: 100 }),
-				);
+				const listUsersResponse = await this.iamClient!.send(new ListUsersCommand({ Marker: marker, MaxItems: 100 }));
 
 				const users = listUsersResponse.Users ?? [];
 
@@ -717,9 +668,7 @@ export class AWSPlugin implements Plugin {
 
 					// List access keys for this user — public metadata only
 					try {
-						const keysResponse = await this.iamClient!.send(
-							new ListAccessKeysCommand({ UserName: userName }),
-						);
+						const keysResponse = await this.iamClient!.send(new ListAccessKeysCommand({ UserName: userName }));
 
 						for (const key of keysResponse.AccessKeyMetadata ?? []) {
 							resources.push({
@@ -735,16 +684,11 @@ export class AWSPlugin implements Plugin {
 						}
 					} catch (err) {
 						// If we can't list keys for a user, continue with others
-						this.handleAWSError(
-							err,
-							`listing access keys for user ${userName}`,
-						);
+						this.handleAWSError(err, `listing access keys for user ${userName}`);
 					}
 				}
 
-				marker = listUsersResponse.IsTruncated
-					? listUsersResponse.Marker
-					: undefined;
+				marker = listUsersResponse.IsTruncated ? listUsersResponse.Marker : undefined;
 			} while (marker);
 		} catch (err) {
 			this.handleAWSError(err, "discovering IAM resources");
@@ -778,15 +722,11 @@ export class AWSPlugin implements Plugin {
 
 	// ── Private action implementations ──────────────────────────────
 
-	private async createAccessKey(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async createAccessKey(params: Record<string, unknown>): Promise<ActionResult> {
 		const userName = this.requireString(params, "userName");
 
 		try {
-			const response = await this.iamClient!.send(
-				new CreateAccessKeyCommand({ UserName: userName }),
-			);
+			const response = await this.iamClient!.send(new CreateAccessKeyCommand({ UserName: userName }));
 
 			const accessKey: AccessKey | undefined = response.AccessKey;
 			if (!accessKey) {
@@ -817,9 +757,7 @@ export class AWSPlugin implements Plugin {
 		}
 	}
 
-	private async deactivateAccessKey(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async deactivateAccessKey(params: Record<string, unknown>): Promise<ActionResult> {
 		const userName = this.requireString(params, "userName");
 		const accessKeyId = this.requireString(params, "accessKeyId");
 
@@ -848,9 +786,7 @@ export class AWSPlugin implements Plugin {
 		}
 	}
 
-	private async deleteAccessKey(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async deleteAccessKey(params: Record<string, unknown>): Promise<ActionResult> {
 		const userName = this.requireString(params, "userName");
 		const accessKeyId = this.requireString(params, "accessKeyId");
 
@@ -876,9 +812,7 @@ export class AWSPlugin implements Plugin {
 
 	private async getCallerIdentity(): Promise<ActionResult> {
 		try {
-			const response = await this.stsClient!.send(
-				new GetCallerIdentityCommand({}),
-			);
+			const response = await this.stsClient!.send(new GetCallerIdentityCommand({}));
 
 			return {
 				success: true,
@@ -893,9 +827,7 @@ export class AWSPlugin implements Plugin {
 		}
 	}
 
-	private async assumeRole(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async assumeRole(params: Record<string, unknown>): Promise<ActionResult> {
 		const roleArn = this.requireString(params, "roleArn");
 		const sessionName = this.requireString(params, "sessionName");
 		const durationSeconds = params.durationSeconds as number | undefined;
@@ -909,15 +841,11 @@ export class AWSPlugin implements Plugin {
 				input.DurationSeconds = durationSeconds;
 			}
 
-			const response = await this.stsClient!.send(
-				new AssumeRoleCommand(input as any),
-			);
+			const response = await this.stsClient!.send(new AssumeRoleCommand(input as any));
 
 			const credentials = response.Credentials;
 			if (!credentials) {
-				throw new Error(
-					"AWS returned no Credentials in the AssumeRole response",
-				);
+				throw new Error("AWS returned no Credentials in the AssumeRole response");
 			}
 
 			return {
@@ -934,9 +862,7 @@ export class AWSPlugin implements Plugin {
 		}
 	}
 
-	private async putSecret(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async putSecret(params: Record<string, unknown>): Promise<ActionResult> {
 		const secretName = this.requireString(params, "secretName");
 		const secretValue = this.requireString(params, "secretValue");
 		const description = params.description as string | undefined;
@@ -945,9 +871,7 @@ export class AWSPlugin implements Plugin {
 			// Check if the secret already exists
 			let secretExists = false;
 			try {
-				await this.secretsManagerClient!.send(
-					new DescribeSecretCommand({ SecretId: secretName }),
-				);
+				await this.secretsManagerClient!.send(new DescribeSecretCommand({ SecretId: secretName }));
 				secretExists = true;
 			} catch (describeErr) {
 				const descError = describeErr as Error & { name?: string };
@@ -979,9 +903,7 @@ export class AWSPlugin implements Plugin {
 				if (description !== undefined) {
 					createInput.Description = description;
 				}
-				const response = await this.secretsManagerClient!.send(
-					new CreateSecretCommand(createInput as any),
-				);
+				const response = await this.secretsManagerClient!.send(new CreateSecretCommand(createInput as any));
 				arn = response.ARN ?? "";
 				name = response.Name ?? secretName;
 			}
@@ -1003,9 +925,7 @@ export class AWSPlugin implements Plugin {
 		}
 	}
 
-	private async getSecret(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async getSecret(params: Record<string, unknown>): Promise<ActionResult> {
 		const secretName = this.requireString(params, "secretName");
 		const versionId = params.versionId as string | undefined;
 
@@ -1015,9 +935,7 @@ export class AWSPlugin implements Plugin {
 				input.VersionId = versionId;
 			}
 
-			const response = await this.secretsManagerClient!.send(
-				new GetSecretValueCommand(input as any),
-			);
+			const response = await this.secretsManagerClient!.send(new GetSecretValueCommand(input as any));
 
 			return {
 				success: true,
@@ -1032,18 +950,14 @@ export class AWSPlugin implements Plugin {
 		}
 	}
 
-	private async putParameter(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async putParameter(params: Record<string, unknown>): Promise<ActionResult> {
 		const name = this.requireString(params, "name");
 		const value = this.requireString(params, "value");
 		const type = this.requireString(params, "type");
 		const overwrite = params.overwrite as boolean;
 
 		if (type !== "String" && type !== "SecureString") {
-			throw new Error(
-				`Invalid parameter type: ${type}. Must be "String" or "SecureString"`,
-			);
+			throw new Error(`Invalid parameter type: ${type}. Must be "String" or "SecureString"`);
 		}
 
 		try {
@@ -1075,9 +989,7 @@ export class AWSPlugin implements Plugin {
 		}
 	}
 
-	private async getParameter(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async getParameter(params: Record<string, unknown>): Promise<ActionResult> {
 		const name = this.requireString(params, "name");
 		const withDecryption = params.withDecryption as boolean;
 
@@ -1098,9 +1010,7 @@ export class AWSPlugin implements Plugin {
 				success: true,
 				data: {
 					name: parameter.Name ?? name,
-					value: withDecryption
-						? new SecretBox(parameter.Value ?? "")
-						: (parameter.Value ?? ""),
+					value: withDecryption ? new SecretBox(parameter.Value ?? "") : (parameter.Value ?? ""),
 					type: parameter.Type ?? "",
 					version: parameter.Version ?? 0,
 				},
@@ -1110,14 +1020,9 @@ export class AWSPlugin implements Plugin {
 		}
 	}
 
-	private async createIamRole(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async createIamRole(params: Record<string, unknown>): Promise<ActionResult> {
 		const roleName = this.requireString(params, "roleName");
-		const assumeRolePolicyDocument = this.requireString(
-			params,
-			"assumeRolePolicyDocument",
-		);
+		const assumeRolePolicyDocument = this.requireString(params, "assumeRolePolicyDocument");
 		const description = params.description as string | undefined;
 		const path = params.path as string | undefined;
 
@@ -1133,9 +1038,7 @@ export class AWSPlugin implements Plugin {
 				input.Path = path;
 			}
 
-			const response = await this.iamClient!.send(
-				new CreateRoleCommand(input as any),
-			);
+			const response = await this.iamClient!.send(new CreateRoleCommand(input as any));
 
 			const role = response.Role;
 			if (!role) {
@@ -1158,9 +1061,7 @@ export class AWSPlugin implements Plugin {
 		}
 	}
 
-	private async attachRolePolicy(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async attachRolePolicy(params: Record<string, unknown>): Promise<ActionResult> {
 		const roleName = this.requireString(params, "roleName");
 		const policyArn = this.requireString(params, "policyArn");
 
@@ -1189,17 +1090,13 @@ export class AWSPlugin implements Plugin {
 		}
 	}
 
-	private async invokeLambda(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async invokeLambda(params: Record<string, unknown>): Promise<ActionResult> {
 		const functionName = this.requireString(params, "functionName");
 		const payload = params.payload as string | undefined;
 		const invocationType = this.requireString(params, "invocationType");
 
 		if (invocationType !== "RequestResponse" && invocationType !== "Event") {
-			throw new Error(
-				`Invalid invocationType: ${invocationType}. Must be "RequestResponse" or "Event"`,
-			);
+			throw new Error(`Invalid invocationType: ${invocationType}. Must be "RequestResponse" or "Event"`);
 		}
 
 		try {
@@ -1211,9 +1108,7 @@ export class AWSPlugin implements Plugin {
 				input.Payload = new TextEncoder().encode(payload);
 			}
 
-			const response = await this.lambdaClient!.send(
-				new InvokeCommand(input as any),
-			);
+			const response = await this.lambdaClient!.send(new InvokeCommand(input as any));
 
 			let responsePayload = "";
 			if (response.Payload) {
@@ -1237,12 +1132,8 @@ export class AWSPlugin implements Plugin {
 
 	private async checkS3Encryption(): Promise<ActionResult> {
 		try {
-			const listResponse = await this.s3Client!.send(
-				new ListBucketsCommand({}),
-			);
-			const bucketNames = (listResponse.Buckets ?? [])
-				.map((b) => b.Name!)
-				.filter(Boolean);
+			const listResponse = await this.s3Client!.send(new ListBucketsCommand({}));
+			const bucketNames = (listResponse.Buckets ?? []).map((b) => b.Name!).filter(Boolean);
 
 			const buckets: Array<{
 				name: string;
@@ -1262,14 +1153,11 @@ export class AWSPlugin implements Plugin {
 				let lifecycleRules = 0;
 
 				try {
-					const encResp = await this.s3Client!.send(
-						new GetBucketEncryptionCommand({ Bucket: name }),
-					);
+					const encResp = await this.s3Client!.send(new GetBucketEncryptionCommand({ Bucket: name }));
 					const rules = encResp.ServerSideEncryptionConfiguration?.Rules ?? [];
 					if (rules.length > 0) {
 						encrypted = true;
-						algorithm =
-							rules[0].ApplyServerSideEncryptionByDefault?.SSEAlgorithm;
+						algorithm = rules[0].ApplyServerSideEncryptionByDefault?.SSEAlgorithm;
 					}
 				} catch (e) {
 					const err = e as Error & { name?: string };
@@ -1279,9 +1167,7 @@ export class AWSPlugin implements Plugin {
 				}
 
 				try {
-					const pubResp = await this.s3Client!.send(
-						new GetPublicAccessBlockCommand({ Bucket: name }),
-					);
+					const pubResp = await this.s3Client!.send(new GetPublicAccessBlockCommand({ Bucket: name }));
 					const cfg = pubResp.PublicAccessBlockConfiguration;
 					publicAccessBlocked = !!(
 						cfg?.BlockPublicAcls &&
@@ -1298,18 +1184,14 @@ export class AWSPlugin implements Plugin {
 				}
 
 				try {
-					const verResp = await this.s3Client!.send(
-						new GetBucketVersioningCommand({ Bucket: name }),
-					);
+					const verResp = await this.s3Client!.send(new GetBucketVersioningCommand({ Bucket: name }));
 					versioning = verResp.Status === "Enabled";
 				} catch {
 					versioning = false;
 				}
 
 				try {
-					const lcResp = await this.s3Client!.send(
-						new GetBucketLifecycleConfigurationCommand({ Bucket: name }),
-					);
+					const lcResp = await this.s3Client!.send(new GetBucketLifecycleConfigurationCommand({ Bucket: name }));
 					lifecycleRules = lcResp.Rules?.length ?? 0;
 				} catch {
 					lifecycleRules = 0;
@@ -1325,8 +1207,7 @@ export class AWSPlugin implements Plugin {
 				});
 			}
 
-			const allEncrypted =
-				buckets.length > 0 && buckets.every((b) => b.encrypted);
+			const allEncrypted = buckets.length > 0 && buckets.every((b) => b.encrypted);
 
 			return {
 				success: true,
@@ -1367,9 +1248,7 @@ export class AWSPlugin implements Plugin {
 
 	private async checkCloudTrail(): Promise<ActionResult> {
 		try {
-			const descResp = await this.cloudTrailClient!.send(
-				new DescribeTrailsCommand({}),
-			);
+			const descResp = await this.cloudTrailClient!.send(new DescribeTrailsCommand({}));
 			const trails = descResp.trailList ?? [];
 
 			const trailDetails: Array<{
@@ -1383,9 +1262,7 @@ export class AWSPlugin implements Plugin {
 			for (const trail of trails) {
 				let isLogging = false;
 				try {
-					const statusResp = await this.cloudTrailClient!.send(
-						new GetTrailStatusCommand({ Name: trail.TrailARN }),
-					);
+					const statusResp = await this.cloudTrailClient!.send(new GetTrailStatusCommand({ Name: trail.TrailARN }));
 					isLogging = statusResp.IsLogging ?? false;
 				} catch {
 					isLogging = false;
@@ -1400,11 +1277,8 @@ export class AWSPlugin implements Plugin {
 				});
 			}
 
-			const allRegionsCovered = trailDetails.some(
-				(t) => t.isMultiRegion && t.isLogging,
-			);
-			const allLogging =
-				trailDetails.length > 0 && trailDetails.every((t) => t.isLogging);
+			const allRegionsCovered = trailDetails.some((t) => t.isMultiRegion && t.isLogging);
+			const allLogging = trailDetails.length > 0 && trailDetails.every((t) => t.isLogging);
 
 			return {
 				success: true,
@@ -1428,8 +1302,7 @@ export class AWSPlugin implements Plugin {
 									{
 										severity: "critical",
 										check: "ES-006",
-										message:
-											"No multi-region CloudTrail trail is actively logging",
+										message: "No multi-region CloudTrail trail is actively logging",
 									},
 								]
 							: []),
@@ -1457,9 +1330,7 @@ export class AWSPlugin implements Plugin {
 
 	private async checkKmsRotation(): Promise<ActionResult> {
 		try {
-			const listResp = await this.kmsClient!.send(
-				new ListKeysCommand({ Limit: 100 }),
-			);
+			const listResp = await this.kmsClient!.send(new ListKeysCommand({ Limit: 100 }));
 			const keyEntries = listResp.Keys ?? [];
 
 			const keys: Array<{
@@ -1475,9 +1346,7 @@ export class AWSPlugin implements Plugin {
 			for (const entry of keyEntries) {
 				const keyId = entry.KeyId!;
 				try {
-					const descResp = await this.kmsClient!.send(
-						new DescribeKeyCommand({ KeyId: keyId }),
-					);
+					const descResp = await this.kmsClient!.send(new DescribeKeyCommand({ KeyId: keyId }));
 					const meta = descResp.KeyMetadata!;
 					const keyManager = meta.KeyManager ?? "CUSTOMER";
 					const keyState = meta.KeyState ?? "Unknown";
@@ -1488,9 +1357,7 @@ export class AWSPlugin implements Plugin {
 
 					let rotationEnabled = false;
 					try {
-						const rotResp = await this.kmsClient!.send(
-							new GetKeyRotationStatusCommand({ KeyId: keyId }),
-						);
+						const rotResp = await this.kmsClient!.send(new GetKeyRotationStatusCommand({ KeyId: keyId }));
 						rotationEnabled = rotResp.KeyRotationEnabled ?? false;
 					} catch {
 						rotationEnabled = false;
@@ -1536,9 +1403,7 @@ export class AWSPlugin implements Plugin {
 
 	private async checkIamPasswordPolicy(): Promise<ActionResult> {
 		try {
-			const response = await this.iamClient!.send(
-				new GetAccountPasswordPolicyCommand({}),
-			);
+			const response = await this.iamClient!.send(new GetAccountPasswordPolicyCommand({}));
 			const policy = response.PasswordPolicy!;
 
 			const minLength = policy.MinimumPasswordLength ?? 0;
@@ -1570,12 +1435,7 @@ export class AWSPlugin implements Plugin {
 					message: `Password minimum length is ${minLength}, should be ≥14`,
 				});
 			}
-			if (
-				!requireSymbols ||
-				!requireNumbers ||
-				!requireUppercase ||
-				!requireLowercase
-			) {
+			if (!requireSymbols || !requireNumbers || !requireUppercase || !requireLowercase) {
 				findings.push({
 					severity: "high",
 					check: "ES-004",
@@ -1641,16 +1501,12 @@ export class AWSPlugin implements Plugin {
 
 			let marker: string | undefined;
 			do {
-				const listResp = await this.iamClient!.send(
-					new ListUsersCommand({ Marker: marker, MaxItems: 100 }),
-				);
+				const listResp = await this.iamClient!.send(new ListUsersCommand({ Marker: marker, MaxItems: 100 }));
 				for (const user of listResp.Users ?? []) {
 					const userName = user.UserName!;
 					let hasMFA = false;
 					try {
-						const mfaResp = await this.iamClient!.send(
-							new ListMFADevicesCommand({ UserName: userName }),
-						);
+						const mfaResp = await this.iamClient!.send(new ListMFADevicesCommand({ UserName: userName }));
 						hasMFA = (mfaResp.MFADevices ?? []).length > 0;
 					} catch {
 						hasMFA = false;
@@ -1665,8 +1521,7 @@ export class AWSPlugin implements Plugin {
 
 			const totalUsers = users.length;
 			const usersWithMFA = totalUsers - usersWithoutMFA.length;
-			const mfaCoverage =
-				totalUsers > 0 ? (usersWithMFA / totalUsers) * 100 : 0;
+			const mfaCoverage = totalUsers > 0 ? (usersWithMFA / totalUsers) * 100 : 0;
 
 			return {
 				success: true,
@@ -1687,9 +1542,7 @@ export class AWSPlugin implements Plugin {
 		}
 	}
 
-	private async checkAccessKeyAge(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async checkAccessKeyAge(params: Record<string, unknown>): Promise<ActionResult> {
 		const maxAgeDays = (params.maxAgeDays as number) || 90;
 		const now = Date.now();
 
@@ -1705,20 +1558,14 @@ export class AWSPlugin implements Plugin {
 
 			let marker: string | undefined;
 			do {
-				const listResp = await this.iamClient!.send(
-					new ListUsersCommand({ Marker: marker, MaxItems: 100 }),
-				);
+				const listResp = await this.iamClient!.send(new ListUsersCommand({ Marker: marker, MaxItems: 100 }));
 				for (const user of listResp.Users ?? []) {
 					const userName = user.UserName!;
 					try {
-						const keysResp = await this.iamClient!.send(
-							new ListAccessKeysCommand({ UserName: userName }),
-						);
+						const keysResp = await this.iamClient!.send(new ListAccessKeysCommand({ UserName: userName }));
 						for (const key of keysResp.AccessKeyMetadata ?? []) {
 							const createDate = key.CreateDate?.getTime() ?? now;
-							const ageDays = Math.floor(
-								(now - createDate) / (1000 * 60 * 60 * 24),
-							);
+							const ageDays = Math.floor((now - createDate) / (1000 * 60 * 60 * 24));
 							const stale = ageDays > maxAgeDays;
 							const accessKeyId = key.AccessKeyId ?? "unknown";
 
@@ -1741,8 +1588,7 @@ export class AWSPlugin implements Plugin {
 				marker = listResp.IsTruncated ? listResp.Marker : undefined;
 			} while (marker);
 
-			const oldestKeyDays =
-				allKeys.length > 0 ? Math.max(...allKeys.map((k) => k.ageDays)) : 0;
+			const oldestKeyDays = allKeys.length > 0 ? Math.max(...allKeys.map((k) => k.ageDays)) : 0;
 
 			return {
 				success: true,
@@ -1804,23 +1650,14 @@ export class AWSPlugin implements Plugin {
 			}
 		}
 
-		const criticalCount = allFindings.filter(
-			(f) => f.severity === "critical",
-		).length;
+		const criticalCount = allFindings.filter((f) => f.severity === "critical").length;
 		const highCount = allFindings.filter((f) => f.severity === "high").length;
-		const mediumCount = allFindings.filter(
-			(f) => f.severity === "medium",
-		).length;
+		const mediumCount = allFindings.filter((f) => f.severity === "medium").length;
 
 		const maxPenalty = allFindings.length * 10;
 		const actualPenalty = criticalCount * 10 + highCount * 5 + mediumCount * 2;
 		const overallScore =
-			maxPenalty > 0
-				? Math.max(
-						0,
-						Math.round(((maxPenalty - actualPenalty) / maxPenalty) * 100),
-					)
-				: 100;
+			maxPenalty > 0 ? Math.max(0, Math.round(((maxPenalty - actualPenalty) / maxPenalty) * 100)) : 100;
 
 		return {
 			success: true,
@@ -1850,17 +1687,12 @@ export class AWSPlugin implements Plugin {
 
 	// ── Rollback implementations ────────────────────────────────────
 
-	private async rollbackCreateAccessKey(
-		_params: Record<string, unknown>,
-		result: ActionResult,
-	): Promise<UndoFunction> {
+	private async rollbackCreateAccessKey(_params: Record<string, unknown>, result: ActionResult): Promise<UndoFunction> {
 		const accessKeyId = result.rollbackData?.accessKeyId as string;
 		const userName = result.rollbackData?.userName as string;
 
 		if (!accessKeyId || !userName) {
-			throw new Error(
-				"Cannot rollback create-access-key: missing rollbackData (accessKeyId or userName)",
-			);
+			throw new Error("Cannot rollback create-access-key: missing rollbackData (accessKeyId or userName)");
 		}
 
 		const client = this.iamClient!;
@@ -1883,9 +1715,7 @@ export class AWSPlugin implements Plugin {
 		const userName = result.rollbackData?.userName as string;
 
 		if (!accessKeyId || !userName) {
-			throw new Error(
-				"Cannot rollback deactivate-access-key: missing rollbackData (accessKeyId or userName)",
-			);
+			throw new Error("Cannot rollback deactivate-access-key: missing rollbackData (accessKeyId or userName)");
 		}
 
 		const client = this.iamClient!;
@@ -1901,24 +1731,17 @@ export class AWSPlugin implements Plugin {
 		};
 	}
 
-	private async rollbackPutSecret(
-		_params: Record<string, unknown>,
-		result: ActionResult,
-	): Promise<UndoFunction> {
+	private async rollbackPutSecret(_params: Record<string, unknown>, result: ActionResult): Promise<UndoFunction> {
 		const secretName = result.rollbackData?.secretName as string;
 		const wasNew = result.rollbackData?.wasNew as boolean;
 
 		if (!secretName) {
-			throw new Error(
-				"Cannot rollback put-secret: missing rollbackData (secretName)",
-			);
+			throw new Error("Cannot rollback put-secret: missing rollbackData (secretName)");
 		}
 
 		// Only delete if the secret was newly created
 		if (!wasNew) {
-			throw new Error(
-				"Cannot rollback put-secret for an existing secret update — previous value is not stored",
-			);
+			throw new Error("Cannot rollback put-secret for an existing secret update — previous value is not stored");
 		}
 
 		const client = this.secretsManagerClient!;
@@ -1933,23 +1756,16 @@ export class AWSPlugin implements Plugin {
 		};
 	}
 
-	private async rollbackPutParameter(
-		_params: Record<string, unknown>,
-		result: ActionResult,
-	): Promise<UndoFunction> {
+	private async rollbackPutParameter(_params: Record<string, unknown>, result: ActionResult): Promise<UndoFunction> {
 		const parameterName = result.rollbackData?.parameterName as string;
 		const wasNew = result.rollbackData?.wasNew as boolean;
 
 		if (!parameterName) {
-			throw new Error(
-				"Cannot rollback put-parameter: missing rollbackData (parameterName)",
-			);
+			throw new Error("Cannot rollback put-parameter: missing rollbackData (parameterName)");
 		}
 
 		if (!wasNew) {
-			throw new Error(
-				"Cannot rollback put-parameter for an existing parameter update — previous value is not stored",
-			);
+			throw new Error("Cannot rollback put-parameter for an existing parameter update — previous value is not stored");
 		}
 
 		const client = this.ssmClient!;
@@ -1959,16 +1775,11 @@ export class AWSPlugin implements Plugin {
 		};
 	}
 
-	private async rollbackCreateIamRole(
-		_params: Record<string, unknown>,
-		result: ActionResult,
-	): Promise<UndoFunction> {
+	private async rollbackCreateIamRole(_params: Record<string, unknown>, result: ActionResult): Promise<UndoFunction> {
 		const roleName = result.rollbackData?.roleName as string;
 
 		if (!roleName) {
-			throw new Error(
-				"Cannot rollback create-iam-role: missing rollbackData (roleName)",
-			);
+			throw new Error("Cannot rollback create-iam-role: missing rollbackData (roleName)");
 		}
 
 		const client = this.iamClient!;
@@ -1986,9 +1797,7 @@ export class AWSPlugin implements Plugin {
 		const policyArn = result.rollbackData?.policyArn as string;
 
 		if (!roleName || !policyArn) {
-			throw new Error(
-				"Cannot rollback attach-role-policy: missing rollbackData (roleName or policyArn)",
-			);
+			throw new Error("Cannot rollback attach-role-policy: missing rollbackData (roleName or policyArn)");
 		}
 
 		const client = this.iamClient!;
@@ -2007,9 +1816,7 @@ export class AWSPlugin implements Plugin {
 
 	private ensureInitialized(): void {
 		if (!this.iamClient || !this.stsClient) {
-			throw new Error(
-				"AWSPlugin is not initialized. Call initialize() before using the plugin.",
-			);
+			throw new Error("AWSPlugin is not initialized. Call initialize() before using the plugin.");
 		}
 	}
 
@@ -2056,10 +1863,7 @@ export class AWSPlugin implements Plugin {
 			};
 		}
 
-		if (
-			errorName === "LimitExceededException" ||
-			errorName === "LimitExceeded"
-		) {
+		if (errorName === "LimitExceededException" || errorName === "LimitExceeded") {
 			return {
 				success: false,
 				data: {

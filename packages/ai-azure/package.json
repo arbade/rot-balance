@@ -41,15 +41,5 @@
 	"engines": {
 		"node": ">=20.0.0"
 	},
-	"keywords": [
-		"rot-balance",
-		"ai",
-		"orchestration",
-		"workflow",
-		"multi-model",
-		"azure",
-		"openai",
-		"gpt",
-		"llm"
-	]
+	"keywords": ["rot-balance", "ai", "orchestration", "workflow", "multi-model", "azure", "openai", "gpt", "llm"]
 }

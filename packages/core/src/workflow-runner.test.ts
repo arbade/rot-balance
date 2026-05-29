@@ -1,16 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AgentRuntime } from "./agent-runtime.js";
-import type {
-	AIEngineAdapter,
-	GenerateParams,
-	GenerateResult,
-} from "./types/ai-engine.js";
+import type { AIEngineAdapter, GenerateParams, GenerateResult } from "./types/ai-engine.js";
 import type { Plugin } from "./types/plugin.js";
-import type {
-	AgentDefinition,
-	AgentWorkflowTemplate,
-	WorkflowPhase,
-} from "./types/workflow.js";
+import type { AgentDefinition, AgentWorkflowTemplate, WorkflowPhase } from "./types/workflow.js";
 import { PhaseGateRejectedError, WorkflowRunner } from "./workflow-runner.js";
 
 function makePlugin(name: string, actions: string[]): Plugin {
@@ -55,9 +47,7 @@ let responses: Array<Partial<GenerateResult>> = [];
 function makeAdapter(resps: Array<Partial<GenerateResult>>): AIEngineAdapter {
 	responseIndex = 0;
 	responses = resps;
-	const generateFn = async (
-		_params: GenerateParams,
-	): Promise<GenerateResult> => {
+	const generateFn = async (_params: GenerateParams): Promise<GenerateResult> => {
 		const resp = responses[responseIndex] ?? responses[responses.length - 1];
 		responseIndex++;
 		return {
@@ -175,11 +165,7 @@ describe("WorkflowRunner", () => {
 
 			const session = await runner.run(template, "Rotate keys");
 
-			expect(Object.keys(session.phaseResults)).toEqual([
-				"analysis",
-				"planning",
-				"review",
-			]);
+			expect(Object.keys(session.phaseResults)).toEqual(["analysis", "planning", "review"]);
 			expect(session.phaseResults.analysis).toContain("PM");
 			expect(session.phaseResults.planning).toContain("Architect");
 			expect(session.phaseResults.review).toContain("QA");
@@ -280,9 +266,7 @@ describe("WorkflowRunner", () => {
 
 		it("approval gate rejection halts workflow", async () => {
 			const onGateApproval = vi.fn(async () => false);
-			const adapter = makeAdapter([
-				{ content: "Done with phase 1.", stopReason: "end_turn" },
-			]);
+			const adapter = makeAdapter([{ content: "Done with phase 1.", stopReason: "end_turn" }]);
 			const runtime = new AgentRuntime(plugins, adapter, aiConfig);
 			const runner = new WorkflowRunner(runtime);
 
@@ -302,9 +286,7 @@ describe("WorkflowRunner", () => {
 				},
 			]);
 
-			await expect(
-				runner.run(template, "Go", { onGateApproval }),
-			).rejects.toThrow(PhaseGateRejectedError);
+			await expect(runner.run(template, "Go", { onGateApproval })).rejects.toThrow(PhaseGateRejectedError);
 		});
 
 		it("condition gate passes when condition met", async () => {
@@ -336,9 +318,7 @@ describe("WorkflowRunner", () => {
 		});
 
 		it("condition gate rejects when condition not met", async () => {
-			const adapter = makeAdapter([
-				{ content: "Critical failures found.", stopReason: "end_turn" },
-			]);
+			const adapter = makeAdapter([{ content: "Critical failures found.", stopReason: "end_turn" }]);
 			const runtime = new AgentRuntime(plugins, adapter, aiConfig);
 			const runner = new WorkflowRunner(runtime);
 
@@ -358,9 +338,7 @@ describe("WorkflowRunner", () => {
 				},
 			]);
 
-			await expect(runner.run(template, "Validate")).rejects.toThrow(
-				PhaseGateRejectedError,
-			);
+			await expect(runner.run(template, "Validate")).rejects.toThrow(PhaseGateRejectedError);
 		});
 	});
 
@@ -368,9 +346,7 @@ describe("WorkflowRunner", () => {
 		it("calls onPhaseStart and onPhaseComplete", async () => {
 			const onPhaseStart = vi.fn();
 			const onPhaseComplete = vi.fn();
-			const adapter = makeAdapter([
-				{ content: "Done.", stopReason: "end_turn" },
-			]);
+			const adapter = makeAdapter([{ content: "Done.", stopReason: "end_turn" }]);
 			const runtime = new AgentRuntime(plugins, adapter, aiConfig);
 			const runner = new WorkflowRunner(runtime);
 
@@ -407,9 +383,7 @@ describe("WorkflowRunner", () => {
 				},
 			]);
 
-			await expect(runner.run(template, "Go")).rejects.toThrow(
-				"Agent 'nonexistent' not found",
-			);
+			await expect(runner.run(template, "Go")).rejects.toThrow("Agent 'nonexistent' not found");
 		});
 	});
 });

@@ -10,10 +10,7 @@ describe("PrivacyCrawlerPlugin", () => {
 	});
 
 	it("declares crawl-privacy-notice and analyze-text actions", () => {
-		expect(Object.keys(plugin.actions)).toEqual([
-			"crawl-privacy-notice",
-			"analyze-text",
-		]);
+		expect(Object.keys(plugin.actions)).toEqual(["crawl-privacy-notice", "analyze-text"]);
 	});
 
 	it("marks both actions as not reversible", () => {
@@ -22,9 +19,7 @@ describe("PrivacyCrawlerPlugin", () => {
 	});
 
 	it("throws when not initialized", async () => {
-		await expect(
-			plugin.execute("analyze-text", { text: "test" }),
-		).rejects.toThrow("not initialized");
+		await expect(plugin.execute("analyze-text", { text: "test" })).rejects.toThrow("not initialized");
 	});
 
 	it("can analyze privacy notice text", async () => {

@@ -10,14 +10,7 @@ export type ExecutionStatus =
 	| "rolled_back"
 	| "partially_failed";
 
-export type StepStatus =
-	| "pending"
-	| "dry_run"
-	| "running"
-	| "completed"
-	| "failed"
-	| "skipped"
-	| "rolled_back";
+export type StepStatus = "pending" | "dry_run" | "running" | "completed" | "failed" | "skipped" | "rolled_back";
 
 export interface ExecutionState {
 	workflowId: string;

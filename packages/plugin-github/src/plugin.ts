@@ -30,53 +30,24 @@ function handleOctokitError(err: unknown, action: string): never {
 	if (err instanceof GitHubPluginError) throw err;
 
 	const status = (err as { status?: number }).status;
-	const msg =
-		(err as { message?: string }).message ?? "Unknown GitHub API error";
+	const msg = (err as { message?: string }).message ?? "Unknown GitHub API error";
 
 	switch (status) {
 		case 401:
-			throw new GitHubPluginError(
-				`Authentication failed — check your GitHub token (action: ${action})`,
-				401,
-				action,
-			);
+			throw new GitHubPluginError(`Authentication failed — check your GitHub token (action: ${action})`, 401, action);
 		case 403:
-			throw new GitHubPluginError(
-				`Forbidden — insufficient permissions for ${action}: ${msg}`,
-				403,
-				action,
-			);
+			throw new GitHubPluginError(`Forbidden — insufficient permissions for ${action}: ${msg}`, 403, action);
 		case 404:
-			throw new GitHubPluginError(
-				`Resource not found for ${action}: ${msg}`,
-				404,
-				action,
-			);
+			throw new GitHubPluginError(`Resource not found for ${action}: ${msg}`, 404, action);
 		case 422:
-			throw new GitHubPluginError(
-				`Validation error for ${action}: ${msg}`,
-				422,
-				action,
-			);
+			throw new GitHubPluginError(`Validation error for ${action}: ${msg}`, 422, action);
 		case 429:
-			throw new GitHubPluginError(
-				`Rate limit exceeded during ${action}: ${msg}`,
-				429,
-				action,
-			);
+			throw new GitHubPluginError(`Rate limit exceeded during ${action}: ${msg}`, 429, action);
 		default:
 			if (status && status >= 500) {
-				throw new GitHubPluginError(
-					`GitHub server error (${status}) during ${action}: ${msg}`,
-					status,
-					action,
-				);
+				throw new GitHubPluginError(`GitHub server error (${status}) during ${action}: ${msg}`, status, action);
 			}
-			throw new GitHubPluginError(
-				`GitHub API error during ${action}: ${msg}`,
-				status,
-				action,
-			);
+			throw new GitHubPluginError(`GitHub API error during ${action}: ${msg}`, status, action);
 	}
 }
 
@@ -85,15 +56,8 @@ function encryptSecret(value: string, publicKeyBase64: string): string {
 	const messageBytes = naclUtil.decodeUTF8(value);
 	const ephemeral = nacl.box.keyPair();
 	const nonce = new Uint8Array(24);
-	const encryptedValue = nacl.box(
-		messageBytes,
-		nonce,
-		publicKeyBytes,
-		ephemeral.secretKey,
-	);
-	const sealed = new Uint8Array(
-		ephemeral.publicKey.length + encryptedValue.length,
-	);
+	const encryptedValue = nacl.box(messageBytes, nonce, publicKeyBytes, ephemeral.secretKey);
+	const sealed = new Uint8Array(ephemeral.publicKey.length + encryptedValue.length);
 	sealed.set(ephemeral.publicKey);
 	sealed.set(encryptedValue, ephemeral.publicKey.length);
 	return naclUtil.encodeBase64(sealed);
@@ -103,11 +67,7 @@ function encryptSecret(value: string, publicKeyBase64: string): string {
 // Param helpers
 // ---------------------------------------------------------------------------
 
-function requireString(
-	params: Record<string, unknown>,
-	key: string,
-	action: string,
-): string {
+function requireString(params: Record<string, unknown>, key: string, action: string): string {
 	const val = params[key];
 	if (typeof val !== "string" || val.length === 0) {
 		throw new GitHubPluginError(
@@ -119,11 +79,7 @@ function requireString(
 	return val;
 }
 
-function requireNumber(
-	params: Record<string, unknown>,
-	key: string,
-	action: string,
-): number {
+function requireNumber(params: Record<string, unknown>, key: string, action: string): number {
 	const val = params[key];
 	if (typeof val !== "number" || !Number.isFinite(val)) {
 		throw new GitHubPluginError(
@@ -135,10 +91,7 @@ function requireNumber(
 	return val;
 }
 
-function optionalString(
-	params: Record<string, unknown>,
-	key: string,
-): string | undefined {
+function optionalString(params: Record<string, unknown>, key: string): string | undefined {
 	const val = params[key];
 	return typeof val === "string" && val.length > 0 ? val : undefined;
 }
@@ -151,8 +104,7 @@ function optionalString(
 
 const ACTION_UPDATE_SECRET: ActionDefinition = {
 	name: "update-secret",
-	description:
-		"Create or update a repository secret (value is encrypted for GitHub Actions)",
+	description: "Create or update a repository secret (value is encrypted for GitHub Actions)",
 	inputSchema: {
 		type: "object",
 		required: ["owner", "repo", "secretName", "secretValue"],
@@ -715,8 +667,7 @@ const ACTION_ADD_LABELS: ActionDefinition = {
 
 const ACTION_UPDATE_BRANCH_PROTECTION: ActionDefinition = {
 	name: "update-branch-protection",
-	description:
-		"Set branch protection rules (required reviews, status checks, etc.)",
+	description: "Set branch protection rules (required reviews, status checks, etc.)",
 	inputSchema: {
 		type: "object",
 		required: ["owner", "repo", "branch"],
@@ -797,9 +748,7 @@ export class GitHubPlugin implements Plugin {
 		const token = config.credentials?.["token"] ?? process.env["GITHUB_TOKEN"];
 
 		if (!token) {
-			throw new GitHubPluginError(
-				"GitHub token is required — provide via credentials.token or GITHUB_TOKEN env var",
-			);
+			throw new GitHubPluginError("GitHub token is required — provide via credentials.token or GITHUB_TOKEN env var");
 		}
 
 		this.tokenBox = new SecretBox(token);
@@ -824,10 +773,7 @@ export class GitHubPlugin implements Plugin {
 	// Execute
 	// -----------------------------------------------------------------------
 
-	async execute(
-		action: string,
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	async execute(action: string, params: Record<string, unknown>): Promise<ActionResult> {
 		this.ensureInitialized();
 
 		switch (action) {
@@ -897,11 +843,7 @@ export class GitHubPlugin implements Plugin {
 	// Rollback
 	// -----------------------------------------------------------------------
 
-	async rollback(
-		action: string,
-		params: Record<string, unknown>,
-		result: ActionResult,
-	): Promise<UndoFunction> {
+	async rollback(action: string, params: Record<string, unknown>, result: ActionResult): Promise<UndoFunction> {
 		this.ensureInitialized();
 
 		switch (action) {
@@ -945,11 +887,7 @@ export class GitHubPlugin implements Plugin {
 			case "delete-org-secret":
 			case "delete-environment-secret":
 			case "delete-app-client-secret":
-				throw new GitHubPluginError(
-					`${action} is not reversible`,
-					undefined,
-					action,
-				);
+				throw new GitHubPluginError(`${action} is not reversible`, undefined, action);
 			default:
 				throw new GitHubPluginError(`Unknown action for rollback: ${action}`);
 		}
@@ -967,10 +905,10 @@ export class GitHubPlugin implements Plugin {
 		try {
 			// 1. Personal repos
 			try {
-				const personalRepos = await this.client.paginate(
-					this.client.repos.listForAuthenticatedUser,
-					{ per_page: 100, type: "owner" },
-				);
+				const personalRepos = await this.client.paginate(this.client.repos.listForAuthenticatedUser, {
+					per_page: 100,
+					type: "owner",
+				});
 
 				for (const repo of personalRepos) {
 					resources.push({
@@ -985,13 +923,7 @@ export class GitHubPlugin implements Plugin {
 						},
 					});
 
-					await this.discoverRepoResourcesSilent(
-						repo.owner.login,
-						repo.name,
-						repo.full_name,
-						resources,
-						repo.id,
-					);
+					await this.discoverRepoResourcesSilent(repo.owner.login, repo.name, repo.full_name, resources, repo.id);
 				}
 			} catch {
 				/* SILENT */
@@ -999,10 +931,7 @@ export class GitHubPlugin implements Plugin {
 
 			// 2. Organization repos
 			try {
-				const orgs = await this.client.paginate(
-					this.client.orgs.listForAuthenticatedUser,
-					{ per_page: 100 },
-				);
+				const orgs = await this.client.paginate(this.client.orgs.listForAuthenticatedUser, { per_page: 100 });
 
 				for (const org of orgs) {
 					resources.push({
@@ -1016,10 +945,10 @@ export class GitHubPlugin implements Plugin {
 					});
 
 					try {
-						const orgRepos = await this.client.paginate(
-							this.client.repos.listForOrg,
-							{ org: org.login, per_page: 100 },
-						);
+						const orgRepos = await this.client.paginate(this.client.repos.listForOrg, {
+							org: org.login,
+							per_page: 100,
+						});
 
 						for (const repo of orgRepos) {
 							resources.push({
@@ -1035,13 +964,7 @@ export class GitHubPlugin implements Plugin {
 								},
 							});
 
-							await this.discoverRepoResourcesSilent(
-								repo.owner.login,
-								repo.name,
-								repo.full_name,
-								resources,
-								repo.id,
-							);
+							await this.discoverRepoResourcesSilent(repo.owner.login, repo.name, repo.full_name, resources, repo.id);
 						}
 					} catch {
 						/* SILENT */
@@ -1053,9 +976,7 @@ export class GitHubPlugin implements Plugin {
 
 			// 3. GitHub Apps
 			try {
-				const { data: apps } = await (
-					this.client.apps as any
-				).listForAuthenticatedUser({
+				const { data: apps } = await (this.client.apps as any).listForAuthenticatedUser({
 					per_page: 100,
 				});
 
@@ -1139,12 +1060,11 @@ export class GitHubPlugin implements Plugin {
 					});
 
 					try {
-						const { data: envSecrets } =
-							await this.client.actions.listEnvironmentSecrets({
-								repository_id: repositoryId,
-								environment_name: env.name,
-								per_page: 100,
-							} as any);
+						const { data: envSecrets } = await this.client.actions.listEnvironmentSecrets({
+							repository_id: repositoryId,
+							environment_name: env.name,
+							per_page: 100,
+						} as any);
 
 						for (const secret of envSecrets.secrets) {
 							resources.push({
@@ -1177,9 +1097,7 @@ export class GitHubPlugin implements Plugin {
 	// Private — existing action implementations
 	// -----------------------------------------------------------------------
 
-	private async executeUpdateSecret(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async executeUpdateSecret(params: Record<string, unknown>): Promise<ActionResult> {
 		const owner = requireString(params, "owner", "update-secret");
 		const repo = requireString(params, "repo", "update-secret");
 		const secretName = requireString(params, "secretName", "update-secret");
@@ -1223,17 +1141,12 @@ export class GitHubPlugin implements Plugin {
 		}
 	}
 
-	private async executeCreateIssue(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async executeCreateIssue(params: Record<string, unknown>): Promise<ActionResult> {
 		const owner = requireString(params, "owner", "create-issue");
 		const repo = requireString(params, "repo", "create-issue");
 		const title = requireString(params, "title", "create-issue");
-		const body =
-			typeof params["body"] === "string" ? params["body"] : undefined;
-		const labels = Array.isArray(params["labels"])
-			? (params["labels"] as string[])
-			: undefined;
+		const body = typeof params["body"] === "string" ? params["body"] : undefined;
+		const labels = Array.isArray(params["labels"]) ? (params["labels"] as string[]) : undefined;
 
 		try {
 			const { data: issue } = await this.client.issues.create({
@@ -1258,9 +1171,7 @@ export class GitHubPlugin implements Plugin {
 		}
 	}
 
-	private async executeTriggerWorkflow(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async executeTriggerWorkflow(params: Record<string, unknown>): Promise<ActionResult> {
 		const owner = requireString(params, "owner", "trigger-workflow");
 		const repo = requireString(params, "repo", "trigger-workflow");
 		const workflowId = requireString(params, "workflowId", "trigger-workflow");
@@ -1288,9 +1199,7 @@ export class GitHubPlugin implements Plugin {
 		}
 	}
 
-	private async executeAddComment(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async executeAddComment(params: Record<string, unknown>): Promise<ActionResult> {
 		const owner = requireString(params, "owner", "add-comment");
 		const repo = requireString(params, "repo", "add-comment");
 		const issueNumber = requireNumber(params, "issueNumber", "add-comment");
@@ -1318,21 +1227,11 @@ export class GitHubPlugin implements Plugin {
 	// Private — new action implementations
 	// -----------------------------------------------------------------------
 
-	private async executeUpdateOrgSecret(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async executeUpdateOrgSecret(params: Record<string, unknown>): Promise<ActionResult> {
 		const org = requireString(params, "org", "update-org-secret");
 		const secretName = requireString(params, "secretName", "update-org-secret");
-		const secretValue = requireString(
-			params,
-			"secretValue",
-			"update-org-secret",
-		);
-		const visibility = requireString(
-			params,
-			"visibility",
-			"update-org-secret",
-		) as "all" | "private" | "selected";
+		const secretValue = requireString(params, "secretValue", "update-org-secret");
+		const visibility = requireString(params, "visibility", "update-org-secret") as "all" | "private" | "selected";
 
 		try {
 			const { data: publicKey } = await this.client.actions.getOrgPublicKey({
@@ -1370,9 +1269,7 @@ export class GitHubPlugin implements Plugin {
 		}
 	}
 
-	private async executeDeleteSecret(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async executeDeleteSecret(params: Record<string, unknown>): Promise<ActionResult> {
 		const owner = requireString(params, "owner", "delete-secret");
 		const repo = requireString(params, "repo", "delete-secret");
 		const secretName = requireString(params, "secretName", "delete-secret");
@@ -1393,9 +1290,7 @@ export class GitHubPlugin implements Plugin {
 		}
 	}
 
-	private async executeDeleteOrgSecret(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async executeDeleteOrgSecret(params: Record<string, unknown>): Promise<ActionResult> {
 		const org = requireString(params, "org", "delete-org-secret");
 		const secretName = requireString(params, "secretName", "delete-org-secret");
 
@@ -1414,36 +1309,17 @@ export class GitHubPlugin implements Plugin {
 		}
 	}
 
-	private async executeUpdateEnvironmentSecret(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
-		const repositoryId = requireNumber(
-			params,
-			"repositoryId",
-			"update-environment-secret",
-		);
-		const environmentName = requireString(
-			params,
-			"environmentName",
-			"update-environment-secret",
-		);
-		const secretName = requireString(
-			params,
-			"secretName",
-			"update-environment-secret",
-		);
-		const secretValue = requireString(
-			params,
-			"secretValue",
-			"update-environment-secret",
-		);
+	private async executeUpdateEnvironmentSecret(params: Record<string, unknown>): Promise<ActionResult> {
+		const repositoryId = requireNumber(params, "repositoryId", "update-environment-secret");
+		const environmentName = requireString(params, "environmentName", "update-environment-secret");
+		const secretName = requireString(params, "secretName", "update-environment-secret");
+		const secretValue = requireString(params, "secretValue", "update-environment-secret");
 
 		try {
-			const { data: publicKey } =
-				await this.client.actions.getEnvironmentPublicKey({
-					repository_id: repositoryId,
-					environment_name: environmentName,
-				} as any);
+			const { data: publicKey } = await this.client.actions.getEnvironmentPublicKey({
+				repository_id: repositoryId,
+				environment_name: environmentName,
+			} as any);
 			const encryptedValue = encryptSecret(secretValue, publicKey.key);
 
 			let previouslyExisted = false;
@@ -1482,24 +1358,10 @@ export class GitHubPlugin implements Plugin {
 		}
 	}
 
-	private async executeDeleteEnvironmentSecret(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
-		const repositoryId = requireNumber(
-			params,
-			"repositoryId",
-			"delete-environment-secret",
-		);
-		const environmentName = requireString(
-			params,
-			"environmentName",
-			"delete-environment-secret",
-		);
-		const secretName = requireString(
-			params,
-			"secretName",
-			"delete-environment-secret",
-		);
+	private async executeDeleteEnvironmentSecret(params: Record<string, unknown>): Promise<ActionResult> {
+		const repositoryId = requireNumber(params, "repositoryId", "delete-environment-secret");
+		const environmentName = requireString(params, "environmentName", "delete-environment-secret");
+		const secretName = requireString(params, "secretName", "delete-environment-secret");
 
 		try {
 			await this.client.actions.deleteEnvironmentSecret({
@@ -1517,15 +1379,11 @@ export class GitHubPlugin implements Plugin {
 		}
 	}
 
-	private async executeCreateAppClientSecret(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async executeCreateAppClientSecret(params: Record<string, unknown>): Promise<ActionResult> {
 		const appId = requireNumber(params, "appId", "create-app-client-secret");
 
 		try {
-			const { data: secret } = await (
-				this.client.apps as any
-			).createClientSecret({ app_id: appId });
+			const { data: secret } = await (this.client.apps as any).createClientSecret({ app_id: appId });
 			return {
 				success: true,
 				data: {
@@ -1541,15 +1399,9 @@ export class GitHubPlugin implements Plugin {
 		}
 	}
 
-	private async executeDeleteAppClientSecret(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async executeDeleteAppClientSecret(params: Record<string, unknown>): Promise<ActionResult> {
 		const appId = requireNumber(params, "appId", "delete-app-client-secret");
-		const secretId = requireNumber(
-			params,
-			"secretId",
-			"delete-app-client-secret",
-		);
+		const secretId = requireNumber(params, "secretId", "delete-app-client-secret");
 
 		try {
 			await (this.client.apps as any).deleteClientSecret({
@@ -1566,9 +1418,7 @@ export class GitHubPlugin implements Plugin {
 		}
 	}
 
-	private async executeCreateBranch(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async executeCreateBranch(params: Record<string, unknown>): Promise<ActionResult> {
 		const owner = requireString(params, "owner", "create-branch");
 		const repo = requireString(params, "repo", "create-branch");
 		const branch = requireString(params, "branch", "create-branch");
@@ -1592,9 +1442,7 @@ export class GitHubPlugin implements Plugin {
 		}
 	}
 
-	private async executeDeleteBranch(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async executeDeleteBranch(params: Record<string, unknown>): Promise<ActionResult> {
 		const owner = requireString(params, "owner", "delete-branch");
 		const repo = requireString(params, "repo", "delete-branch");
 		const branch = requireString(params, "branch", "delete-branch");
@@ -1611,9 +1459,7 @@ export class GitHubPlugin implements Plugin {
 		}
 	}
 
-	private async executeCreatePR(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async executeCreatePR(params: Record<string, unknown>): Promise<ActionResult> {
 		const owner = requireString(params, "owner", "create-pr");
 		const repo = requireString(params, "repo", "create-pr");
 		const title = requireString(params, "title", "create-pr");
@@ -1643,16 +1489,11 @@ export class GitHubPlugin implements Plugin {
 		}
 	}
 
-	private async executeMergePR(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async executeMergePR(params: Record<string, unknown>): Promise<ActionResult> {
 		const owner = requireString(params, "owner", "merge-pr");
 		const repo = requireString(params, "repo", "merge-pr");
 		const prNumber = requireNumber(params, "prNumber", "merge-pr");
-		const mergeMethod = (optionalString(params, "mergeMethod") ?? "merge") as
-			| "merge"
-			| "squash"
-			| "rebase";
+		const mergeMethod = (optionalString(params, "mergeMethod") ?? "merge") as "merge" | "squash" | "rebase";
 		const commitMessage = optionalString(params, "commitMessage");
 
 		try {
@@ -1673,9 +1514,7 @@ export class GitHubPlugin implements Plugin {
 		}
 	}
 
-	private async executeClosePR(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async executeClosePR(params: Record<string, unknown>): Promise<ActionResult> {
 		const owner = requireString(params, "owner", "close-pr");
 		const repo = requireString(params, "repo", "close-pr");
 		const prNumber = requireNumber(params, "prNumber", "close-pr");
@@ -1698,18 +1537,12 @@ export class GitHubPlugin implements Plugin {
 		}
 	}
 
-	private async executeRequestReviewers(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async executeRequestReviewers(params: Record<string, unknown>): Promise<ActionResult> {
 		const owner = requireString(params, "owner", "request-reviewers");
 		const repo = requireString(params, "repo", "request-reviewers");
 		const prNumber = requireNumber(params, "prNumber", "request-reviewers");
-		const reviewers = Array.isArray(params["reviewers"])
-			? (params["reviewers"] as string[])
-			: [];
-		const teamReviewers = Array.isArray(params["teamReviewers"])
-			? (params["teamReviewers"] as string[])
-			: [];
+		const reviewers = Array.isArray(params["reviewers"]) ? (params["reviewers"] as string[]) : [];
+		const teamReviewers = Array.isArray(params["teamReviewers"]) ? (params["teamReviewers"] as string[]) : [];
 
 		try {
 			await this.client.pulls.requestReviewers({
@@ -1730,9 +1563,7 @@ export class GitHubPlugin implements Plugin {
 		}
 	}
 
-	private async executeCreateRepo(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async executeCreateRepo(params: Record<string, unknown>): Promise<ActionResult> {
 		const name = requireString(params, "name", "create-repo");
 		const org = optionalString(params, "org");
 		const description = optionalString(params, "description");
@@ -1772,9 +1603,7 @@ export class GitHubPlugin implements Plugin {
 		}
 	}
 
-	private async executeCreateOrUpdateFile(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async executeCreateOrUpdateFile(params: Record<string, unknown>): Promise<ActionResult> {
 		const owner = requireString(params, "owner", "create-or-update-file");
 		const repo = requireString(params, "repo", "create-or-update-file");
 		const path = requireString(params, "path", "create-or-update-file");
@@ -1804,9 +1633,7 @@ export class GitHubPlugin implements Plugin {
 		}
 	}
 
-	private async executeCreateRelease(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async executeCreateRelease(params: Record<string, unknown>): Promise<ActionResult> {
 		const owner = requireString(params, "owner", "create-release");
 		const repo = requireString(params, "repo", "create-release");
 		const tagName = requireString(params, "tagName", "create-release");
@@ -1842,9 +1669,7 @@ export class GitHubPlugin implements Plugin {
 		}
 	}
 
-	private async executeCancelWorkflowRun(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async executeCancelWorkflowRun(params: Record<string, unknown>): Promise<ActionResult> {
 		const owner = requireString(params, "owner", "cancel-workflow-run");
 		const repo = requireString(params, "repo", "cancel-workflow-run");
 		const runId = requireNumber(params, "runId", "cancel-workflow-run");
@@ -1865,9 +1690,7 @@ export class GitHubPlugin implements Plugin {
 		}
 	}
 
-	private async executeCreateLabel(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async executeCreateLabel(params: Record<string, unknown>): Promise<ActionResult> {
 		const owner = requireString(params, "owner", "create-label");
 		const repo = requireString(params, "repo", "create-label");
 		const name = requireString(params, "name", "create-label");
@@ -1893,18 +1716,14 @@ export class GitHubPlugin implements Plugin {
 		}
 	}
 
-	private async executeAddLabels(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async executeAddLabels(params: Record<string, unknown>): Promise<ActionResult> {
 		const owner = requireString(params, "owner", "add-labels");
 		const repo = requireString(params, "repo", "add-labels");
 		const issueNumber = requireNumber(params, "issueNumber", "add-labels");
 		const labels = params["labels"] as string[];
 
 		if (!Array.isArray(labels) || labels.length === 0) {
-			throw new GitHubPluginError(
-				'Missing or invalid required parameter "labels" for action "add-labels"',
-			);
+			throw new GitHubPluginError('Missing or invalid required parameter "labels" for action "add-labels"');
 		}
 
 		try {
@@ -1925,16 +1744,12 @@ export class GitHubPlugin implements Plugin {
 		}
 	}
 
-	private async executeUpdateBranchProtection(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async executeUpdateBranchProtection(params: Record<string, unknown>): Promise<ActionResult> {
 		const owner = requireString(params, "owner", "update-branch-protection");
 		const repo = requireString(params, "repo", "update-branch-protection");
 		const branch = requireString(params, "branch", "update-branch-protection");
 		const requiredReviewCount =
-			typeof params["requiredReviewCount"] === "number"
-				? (params["requiredReviewCount"] as number)
-				: undefined;
+			typeof params["requiredReviewCount"] === "number" ? (params["requiredReviewCount"] as number) : undefined;
 		const dismissStaleReviews = params["dismissStaleReviews"] === true;
 		const requireCodeOwnerReviews = params["requireCodeOwnerReviews"] === true;
 		const requiredStatusChecks = Array.isArray(params["requiredStatusChecks"])
@@ -1951,12 +1766,9 @@ export class GitHubPlugin implements Plugin {
 				branch,
 			});
 			previousProtection = {
-				requiredReviewCount:
-					data.required_pull_request_reviews?.required_approving_review_count,
-				dismissStaleReviews:
-					data.required_pull_request_reviews?.dismiss_stale_reviews,
-				requireCodeOwnerReviews:
-					data.required_pull_request_reviews?.require_code_owner_reviews,
+				requiredReviewCount: data.required_pull_request_reviews?.required_approving_review_count,
+				dismissStaleReviews: data.required_pull_request_reviews?.dismiss_stale_reviews,
+				requireCodeOwnerReviews: data.required_pull_request_reviews?.require_code_owner_reviews,
 				enforceAdmins: data.enforce_admins?.enabled,
 			};
 		} catch {
@@ -1968,9 +1780,7 @@ export class GitHubPlugin implements Plugin {
 				owner,
 				repo,
 				branch,
-				required_status_checks: requiredStatusChecks
-					? { strict: true, contexts: requiredStatusChecks }
-					: null,
+				required_status_checks: requiredStatusChecks ? { strict: true, contexts: requiredStatusChecks } : null,
 				enforce_admins: enforceAdmins,
 				required_pull_request_reviews:
 					requiredReviewCount !== undefined
@@ -1998,10 +1808,7 @@ export class GitHubPlugin implements Plugin {
 	// Rollback implementations
 	// -----------------------------------------------------------------------
 
-	private async rollbackUpdateSecret(
-		_params: Record<string, unknown>,
-		result: ActionResult,
-	): Promise<UndoFunction> {
+	private async rollbackUpdateSecret(_params: Record<string, unknown>, result: ActionResult): Promise<UndoFunction> {
 		const rd = result.rollbackData!;
 		const owner = rd["owner"] as string;
 		const repo = rd["repo"] as string;
@@ -2024,10 +1831,7 @@ export class GitHubPlugin implements Plugin {
 		};
 	}
 
-	private async rollbackCreateIssue(
-		_params: Record<string, unknown>,
-		result: ActionResult,
-	): Promise<UndoFunction> {
+	private async rollbackCreateIssue(_params: Record<string, unknown>, result: ActionResult): Promise<UndoFunction> {
 		const rd = result.rollbackData!;
 		return async () => {
 			this.ensureInitialized();
@@ -2044,10 +1848,7 @@ export class GitHubPlugin implements Plugin {
 		};
 	}
 
-	private async rollbackAddComment(
-		_params: Record<string, unknown>,
-		result: ActionResult,
-	): Promise<UndoFunction> {
+	private async rollbackAddComment(_params: Record<string, unknown>, result: ActionResult): Promise<UndoFunction> {
 		const rd = result.rollbackData!;
 		return async () => {
 			this.ensureInitialized();
@@ -2063,10 +1864,7 @@ export class GitHubPlugin implements Plugin {
 		};
 	}
 
-	private async rollbackUpdateOrgSecret(
-		_params: Record<string, unknown>,
-		result: ActionResult,
-	): Promise<UndoFunction> {
+	private async rollbackUpdateOrgSecret(_params: Record<string, unknown>, result: ActionResult): Promise<UndoFunction> {
 		const rd = result.rollbackData!;
 		return async () => {
 			this.ensureInitialized();
@@ -2122,10 +1920,7 @@ export class GitHubPlugin implements Plugin {
 		};
 	}
 
-	private async rollbackCreateBranch(
-		_params: Record<string, unknown>,
-		result: ActionResult,
-	): Promise<UndoFunction> {
+	private async rollbackCreateBranch(_params: Record<string, unknown>, result: ActionResult): Promise<UndoFunction> {
 		const rd = result.rollbackData!;
 		return async () => {
 			this.ensureInitialized();
@@ -2141,10 +1936,7 @@ export class GitHubPlugin implements Plugin {
 		};
 	}
 
-	private async rollbackCreatePR(
-		_params: Record<string, unknown>,
-		result: ActionResult,
-	): Promise<UndoFunction> {
+	private async rollbackCreatePR(_params: Record<string, unknown>, result: ActionResult): Promise<UndoFunction> {
 		const rd = result.rollbackData!;
 		return async () => {
 			this.ensureInitialized();
@@ -2161,10 +1953,7 @@ export class GitHubPlugin implements Plugin {
 		};
 	}
 
-	private async rollbackClosePR(
-		_params: Record<string, unknown>,
-		result: ActionResult,
-	): Promise<UndoFunction> {
+	private async rollbackClosePR(_params: Record<string, unknown>, result: ActionResult): Promise<UndoFunction> {
 		const rd = result.rollbackData!;
 		return async () => {
 			this.ensureInitialized();
@@ -2202,10 +1991,7 @@ export class GitHubPlugin implements Plugin {
 		};
 	}
 
-	private async rollbackCreateRepo(
-		_params: Record<string, unknown>,
-		result: ActionResult,
-	): Promise<UndoFunction> {
+	private async rollbackCreateRepo(_params: Record<string, unknown>, result: ActionResult): Promise<UndoFunction> {
 		const rd = result.rollbackData!;
 		return async () => {
 			this.ensureInitialized();
@@ -2220,10 +2006,7 @@ export class GitHubPlugin implements Plugin {
 		};
 	}
 
-	private async rollbackCreateRelease(
-		_params: Record<string, unknown>,
-		result: ActionResult,
-	): Promise<UndoFunction> {
+	private async rollbackCreateRelease(_params: Record<string, unknown>, result: ActionResult): Promise<UndoFunction> {
 		const rd = result.rollbackData!;
 		return async () => {
 			this.ensureInitialized();
@@ -2239,10 +2022,7 @@ export class GitHubPlugin implements Plugin {
 		};
 	}
 
-	private async rollbackCreateLabel(
-		_params: Record<string, unknown>,
-		result: ActionResult,
-	): Promise<UndoFunction> {
+	private async rollbackCreateLabel(_params: Record<string, unknown>, result: ActionResult): Promise<UndoFunction> {
 		const rd = result.rollbackData!;
 		return async () => {
 			this.ensureInitialized();
@@ -2258,10 +2038,7 @@ export class GitHubPlugin implements Plugin {
 		};
 	}
 
-	private async rollbackAddLabels(
-		_params: Record<string, unknown>,
-		result: ActionResult,
-	): Promise<UndoFunction> {
+	private async rollbackAddLabels(_params: Record<string, unknown>, result: ActionResult): Promise<UndoFunction> {
 		const rd = result.rollbackData!;
 		return async () => {
 			this.ensureInitialized();
@@ -2286,10 +2063,7 @@ export class GitHubPlugin implements Plugin {
 		result: ActionResult,
 	): Promise<UndoFunction> {
 		const rd = result.rollbackData!;
-		const previousProtection = rd["previousProtection"] as Record<
-			string,
-			unknown
-		> | null;
+		const previousProtection = rd["previousProtection"] as Record<string, unknown> | null;
 
 		return async () => {
 			this.ensureInitialized();
@@ -2320,18 +2094,14 @@ export class GitHubPlugin implements Plugin {
 
 	private get client(): Octokit {
 		if (!this.octokit) {
-			throw new GitHubPluginError(
-				"GitHubPlugin is not initialized — call initialize() first",
-			);
+			throw new GitHubPluginError("GitHubPlugin is not initialized — call initialize() first");
 		}
 		return this.octokit;
 	}
 
 	private ensureInitialized(): void {
 		if (!this.octokit) {
-			throw new GitHubPluginError(
-				"GitHubPlugin is not initialized — call initialize() first",
-			);
+			throw new GitHubPluginError("GitHubPlugin is not initialized — call initialize() first");
 		}
 	}
 }

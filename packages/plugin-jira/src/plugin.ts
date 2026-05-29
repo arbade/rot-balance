@@ -300,8 +300,7 @@ const ACTION_ADD_WATCHER: ActionDefinition = {
 export class JiraPlugin implements Plugin {
 	readonly name = "jira";
 	readonly version = "0.2.0";
-	readonly description =
-		"Jira plugin — manage issues, sprints, epics, and assignments with transactional rollback";
+	readonly description = "Jira plugin — manage issues, sprints, epics, and assignments with transactional rollback";
 
 	readonly actions: Record<string, ActionDefinition> = {
 		"create-issue": ACTION_CREATE_ISSUE,
@@ -357,10 +356,7 @@ export class JiraPlugin implements Plugin {
 
 	// ── Execute ────────────────────────────────────────────────────────
 
-	async execute(
-		action: string,
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	async execute(action: string, params: Record<string, unknown>): Promise<ActionResult> {
 		this.ensureInitialized();
 
 		switch (action) {
@@ -391,11 +387,7 @@ export class JiraPlugin implements Plugin {
 
 	// ── Rollback ───────────────────────────────────────────────────────
 
-	async rollback(
-		action: string,
-		_params: Record<string, unknown>,
-		result: ActionResult,
-	): Promise<UndoFunction> {
+	async rollback(action: string, _params: Record<string, unknown>, result: ActionResult): Promise<UndoFunction> {
 		this.ensureInitialized();
 
 		switch (action) {
@@ -468,11 +460,9 @@ export class JiraPlugin implements Plugin {
 
 					// Scan sprints per board
 					try {
-						const sprintsResponse = await this.agileClient!.board.getAllSprints(
-							{
-								boardId: board.id!,
-							},
-						);
+						const sprintsResponse = await this.agileClient!.board.getAllSprints({
+							boardId: board.id!,
+						});
 						const sprints = sprintsResponse.values ?? [];
 
 						for (const sprint of sprints) {
@@ -496,12 +486,11 @@ export class JiraPlugin implements Plugin {
 
 			// Scan epics via JQL
 			try {
-				const epicsResponse =
-					await this.client!.issueSearch.searchForIssuesUsingJql({
-						jql: "issuetype = Epic",
-						maxResults: 100,
-						fields: ["summary", "status"],
-					});
+				const epicsResponse = await this.client!.issueSearch.searchForIssuesUsingJql({
+					jql: "issuetype = Epic",
+					maxResults: 100,
+					fields: ["summary", "status"],
+				});
 				const epics = epicsResponse.issues ?? [];
 
 				for (const epic of epics) {
@@ -521,9 +510,7 @@ export class JiraPlugin implements Plugin {
 		} catch (err) {
 			const error = err as Error & { status?: number };
 			if (error.status === 401 || error.status === 403) {
-				throw new Error(
-					`Access denied while discovering Jira resources: ${error.message}`,
-				);
+				throw new Error(`Access denied while discovering Jira resources: ${error.message}`);
 			}
 			// For other errors, return partial results
 		}
@@ -537,14 +524,11 @@ export class JiraPlugin implements Plugin {
 
 	// ── Private action implementations ─────────────────────────────────
 
-	private async createIssue(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async createIssue(params: Record<string, unknown>): Promise<ActionResult> {
 		const projectKey = this.requireString(params, "projectKey");
 		const summary = this.requireString(params, "summary");
 		const issueType = this.requireString(params, "issueType");
-		const description =
-			typeof params.description === "string" ? params.description : undefined;
+		const description = typeof params.description === "string" ? params.description : undefined;
 
 		try {
 			const issue = await this.client!.issues.createIssue({
@@ -573,14 +557,10 @@ export class JiraPlugin implements Plugin {
 		}
 	}
 
-	private async updateIssue(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async updateIssue(params: Record<string, unknown>): Promise<ActionResult> {
 		const issueKey = this.requireString(params, "issueKey");
-		const summary =
-			typeof params.summary === "string" ? params.summary : undefined;
-		const description =
-			typeof params.description === "string" ? params.description : undefined;
+		const summary = typeof params.summary === "string" ? params.summary : undefined;
+		const description = typeof params.description === "string" ? params.description : undefined;
 
 		try {
 			// Fetch current issue state for rollback
@@ -618,9 +598,7 @@ export class JiraPlugin implements Plugin {
 		}
 	}
 
-	private async transitionIssue(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async transitionIssue(params: Record<string, unknown>): Promise<ActionResult> {
 		const issueKey = this.requireString(params, "issueKey");
 		const transitionId = this.requireString(params, "transitionId");
 
@@ -656,9 +634,7 @@ export class JiraPlugin implements Plugin {
 		}
 	}
 
-	private async addComment(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async addComment(params: Record<string, unknown>): Promise<ActionResult> {
 		const issueKey = this.requireString(params, "issueKey");
 		const body = this.requireString(params, "body");
 
@@ -685,15 +661,10 @@ export class JiraPlugin implements Plugin {
 		}
 	}
 
-	private async searchIssues(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async searchIssues(params: Record<string, unknown>): Promise<ActionResult> {
 		const jql = this.requireString(params, "jql");
-		const maxResults =
-			typeof params.maxResults === "number" ? params.maxResults : 50;
-		const fields = Array.isArray(params.fields)
-			? (params.fields as string[])
-			: undefined;
+		const maxResults = typeof params.maxResults === "number" ? params.maxResults : 50;
+		const fields = Array.isArray(params.fields) ? (params.fields as string[]) : undefined;
 
 		try {
 			const response = await this.client!.issueSearch.searchForIssuesUsingJql({
@@ -720,15 +691,11 @@ export class JiraPlugin implements Plugin {
 		}
 	}
 
-	private async createSprint(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async createSprint(params: Record<string, unknown>): Promise<ActionResult> {
 		const boardId = this.requireNumber(params, "boardId");
 		const name = this.requireString(params, "name");
-		const startDate =
-			typeof params.startDate === "string" ? params.startDate : undefined;
-		const endDate =
-			typeof params.endDate === "string" ? params.endDate : undefined;
+		const startDate = typeof params.startDate === "string" ? params.startDate : undefined;
+		const endDate = typeof params.endDate === "string" ? params.endDate : undefined;
 		const goal = typeof params.goal === "string" ? params.goal : undefined;
 
 		try {
@@ -757,9 +724,7 @@ export class JiraPlugin implements Plugin {
 		}
 	}
 
-	private async moveToSprint(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async moveToSprint(params: Record<string, unknown>): Promise<ActionResult> {
 		const sprintId = this.requireNumber(params, "sprintId");
 		const issueKeys = this.requireStringArray(params, "issueKeys");
 
@@ -773,14 +738,8 @@ export class JiraPlugin implements Plugin {
 					});
 					// Sprint info is in the sprint custom field — extract from fields
 					const sprintField = issue.fields?.sprint;
-					if (
-						sprintField &&
-						typeof sprintField === "object" &&
-						"id" in sprintField
-					) {
-						previousSprints[issueKey] = String(
-							(sprintField as { id: number }).id,
-						);
+					if (sprintField && typeof sprintField === "object" && "id" in sprintField) {
+						previousSprints[issueKey] = String((sprintField as { id: number }).id);
 					}
 				} catch {
 					// If we can't fetch the issue's current sprint, continue
@@ -810,9 +769,7 @@ export class JiraPlugin implements Plugin {
 		}
 	}
 
-	private async moveToEpic(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async moveToEpic(params: Record<string, unknown>): Promise<ActionResult> {
 		const epicKey = this.requireString(params, "epicKey");
 		const issueKeys = this.requireStringArray(params, "issueKeys");
 
@@ -861,9 +818,7 @@ export class JiraPlugin implements Plugin {
 		}
 	}
 
-	private async assignIssue(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async assignIssue(params: Record<string, unknown>): Promise<ActionResult> {
 		const issueKey = this.requireString(params, "issueKey");
 		const accountId = this.requireString(params, "accountId");
 
@@ -872,8 +827,7 @@ export class JiraPlugin implements Plugin {
 			const currentIssue = await this.client!.issues.getIssue({
 				issueIdOrKey: issueKey,
 			});
-			const previousAccountId =
-				currentIssue.fields?.assignee?.accountId ?? null;
+			const previousAccountId = currentIssue.fields?.assignee?.accountId ?? null;
 
 			await this.client!.issues.assignIssue({
 				issueIdOrKey: issueKey,
@@ -897,9 +851,7 @@ export class JiraPlugin implements Plugin {
 		}
 	}
 
-	private async addWatcher(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async addWatcher(params: Record<string, unknown>): Promise<ActionResult> {
 		const issueKey = this.requireString(params, "issueKey");
 		const accountId = this.requireString(params, "accountId");
 
@@ -928,14 +880,10 @@ export class JiraPlugin implements Plugin {
 
 	// ── Rollback implementations ───────────────────────────────────────
 
-	private async rollbackCreateIssue(
-		result: ActionResult,
-	): Promise<UndoFunction> {
+	private async rollbackCreateIssue(result: ActionResult): Promise<UndoFunction> {
 		const issueKey = result.rollbackData?.issueKey as string;
 		if (!issueKey) {
-			throw new Error(
-				"Cannot rollback create-issue: missing rollbackData (issueKey)",
-			);
+			throw new Error("Cannot rollback create-issue: missing rollbackData (issueKey)");
 		}
 
 		const client = this.client!;
@@ -945,18 +893,13 @@ export class JiraPlugin implements Plugin {
 		};
 	}
 
-	private async rollbackUpdateIssue(
-		result: ActionResult,
-	): Promise<UndoFunction> {
+	private async rollbackUpdateIssue(result: ActionResult): Promise<UndoFunction> {
 		const issueKey = result.rollbackData?.issueKey as string;
 		const previousSummary = result.rollbackData?.previousSummary as string;
-		const previousDescription = result.rollbackData
-			?.previousDescription as string;
+		const previousDescription = result.rollbackData?.previousDescription as string;
 
 		if (!issueKey) {
-			throw new Error(
-				"Cannot rollback update-issue: missing rollbackData (issueKey)",
-			);
+			throw new Error("Cannot rollback update-issue: missing rollbackData (issueKey)");
 		}
 
 		const client = this.client!;
@@ -964,8 +907,7 @@ export class JiraPlugin implements Plugin {
 		return async () => {
 			const fields: Record<string, unknown> = {};
 			if (previousSummary !== undefined) fields.summary = previousSummary;
-			if (previousDescription !== undefined)
-				fields.description = previousDescription;
+			if (previousDescription !== undefined) fields.description = previousDescription;
 
 			await client.issues.editIssue({
 				issueIdOrKey: issueKey,
@@ -974,16 +916,12 @@ export class JiraPlugin implements Plugin {
 		};
 	}
 
-	private async rollbackTransitionIssue(
-		result: ActionResult,
-	): Promise<UndoFunction> {
+	private async rollbackTransitionIssue(result: ActionResult): Promise<UndoFunction> {
 		const issueKey = result.rollbackData?.issueKey as string;
 		const previousStatusId = result.rollbackData?.previousStatusId as string;
 
 		if (!issueKey || !previousStatusId) {
-			throw new Error(
-				"Cannot rollback transition-issue: missing rollbackData (issueKey or previousStatusId)",
-			);
+			throw new Error("Cannot rollback transition-issue: missing rollbackData (issueKey or previousStatusId)");
 		}
 
 		const client = this.client!;
@@ -994,14 +932,10 @@ export class JiraPlugin implements Plugin {
 				issueIdOrKey: issueKey,
 			});
 
-			const backTransition = transitions.transitions?.find(
-				(t) => t.to?.id === previousStatusId,
-			);
+			const backTransition = transitions.transitions?.find((t) => t.to?.id === previousStatusId);
 
 			if (!backTransition) {
-				throw new Error(
-					`Cannot find a transition back to status ${previousStatusId} for issue ${issueKey}`,
-				);
+				throw new Error(`Cannot find a transition back to status ${previousStatusId} for issue ${issueKey}`);
 			}
 
 			await client.issues.doTransition({
@@ -1011,16 +945,12 @@ export class JiraPlugin implements Plugin {
 		};
 	}
 
-	private async rollbackAddComment(
-		result: ActionResult,
-	): Promise<UndoFunction> {
+	private async rollbackAddComment(result: ActionResult): Promise<UndoFunction> {
 		const issueKey = result.rollbackData?.issueKey as string;
 		const commentId = result.rollbackData?.commentId as string;
 
 		if (!issueKey || !commentId) {
-			throw new Error(
-				"Cannot rollback add-comment: missing rollbackData (issueKey or commentId)",
-			);
+			throw new Error("Cannot rollback add-comment: missing rollbackData (issueKey or commentId)");
 		}
 
 		const client = this.client!;
@@ -1033,14 +963,10 @@ export class JiraPlugin implements Plugin {
 		};
 	}
 
-	private async rollbackCreateSprint(
-		result: ActionResult,
-	): Promise<UndoFunction> {
+	private async rollbackCreateSprint(result: ActionResult): Promise<UndoFunction> {
 		const sprintId = result.rollbackData?.sprintId as string;
 		if (!sprintId) {
-			throw new Error(
-				"Cannot rollback create-sprint: missing rollbackData (sprintId)",
-			);
+			throw new Error("Cannot rollback create-sprint: missing rollbackData (sprintId)");
 		}
 
 		const agileClient = this.agileClient!;
@@ -1050,19 +976,12 @@ export class JiraPlugin implements Plugin {
 		};
 	}
 
-	private async rollbackMoveToSprint(
-		result: ActionResult,
-	): Promise<UndoFunction> {
+	private async rollbackMoveToSprint(result: ActionResult): Promise<UndoFunction> {
 		const issueKeys = result.rollbackData?.issueKeys as string[];
-		const previousSprints = result.rollbackData?.previousSprints as Record<
-			string,
-			string
-		>;
+		const previousSprints = result.rollbackData?.previousSprints as Record<string, string>;
 
 		if (!issueKeys || !previousSprints) {
-			throw new Error(
-				"Cannot rollback move-to-sprint: missing rollbackData (issueKeys or previousSprints)",
-			);
+			throw new Error("Cannot rollback move-to-sprint: missing rollbackData (issueKeys or previousSprints)");
 		}
 
 		const agileClient = this.agileClient!;
@@ -1089,19 +1008,12 @@ export class JiraPlugin implements Plugin {
 		};
 	}
 
-	private async rollbackMoveToEpic(
-		result: ActionResult,
-	): Promise<UndoFunction> {
+	private async rollbackMoveToEpic(result: ActionResult): Promise<UndoFunction> {
 		const issueKeys = result.rollbackData?.issueKeys as string[];
-		const previousEpics = result.rollbackData?.previousEpics as Record<
-			string,
-			string
-		>;
+		const previousEpics = result.rollbackData?.previousEpics as Record<string, string>;
 
 		if (!issueKeys || !previousEpics) {
-			throw new Error(
-				"Cannot rollback move-to-epic: missing rollbackData (issueKeys or previousEpics)",
-			);
+			throw new Error("Cannot rollback move-to-epic: missing rollbackData (issueKeys or previousEpics)");
 		}
 
 		const client = this.client!;
@@ -1121,16 +1033,12 @@ export class JiraPlugin implements Plugin {
 		};
 	}
 
-	private async rollbackAssignIssue(
-		result: ActionResult,
-	): Promise<UndoFunction> {
+	private async rollbackAssignIssue(result: ActionResult): Promise<UndoFunction> {
 		const issueKey = result.rollbackData?.issueKey as string;
 		const previousAccountId = result.rollbackData?.previousAccountId as string;
 
 		if (!issueKey) {
-			throw new Error(
-				"Cannot rollback assign-issue: missing rollbackData (issueKey)",
-			);
+			throw new Error("Cannot rollback assign-issue: missing rollbackData (issueKey)");
 		}
 
 		const client = this.client!;
@@ -1143,16 +1051,12 @@ export class JiraPlugin implements Plugin {
 		};
 	}
 
-	private async rollbackAddWatcher(
-		result: ActionResult,
-	): Promise<UndoFunction> {
+	private async rollbackAddWatcher(result: ActionResult): Promise<UndoFunction> {
 		const issueKey = result.rollbackData?.issueKey as string;
 		const accountId = result.rollbackData?.accountId as string;
 
 		if (!issueKey || !accountId) {
-			throw new Error(
-				"Cannot rollback add-watcher: missing rollbackData (issueKey or accountId)",
-			);
+			throw new Error("Cannot rollback add-watcher: missing rollbackData (issueKey or accountId)");
 		}
 
 		const client = this.client!;
@@ -1169,9 +1073,7 @@ export class JiraPlugin implements Plugin {
 
 	private ensureInitialized(): void {
 		if (!this.client) {
-			throw new Error(
-				"JiraPlugin is not initialized. Call initialize() before using the plugin.",
-			);
+			throw new Error("JiraPlugin is not initialized. Call initialize() before using the plugin.");
 		}
 	}
 
@@ -1191,10 +1093,7 @@ export class JiraPlugin implements Plugin {
 		return value;
 	}
 
-	private requireStringArray(
-		params: Record<string, unknown>,
-		key: string,
-	): string[] {
+	private requireStringArray(params: Record<string, unknown>, key: string): string[] {
 		const value = params[key];
 		if (!Array.isArray(value) || value.length === 0) {
 			throw new Error(`Missing required parameter: ${key}`);

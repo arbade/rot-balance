@@ -1,9 +1,4 @@
-import type {
-	ExecutionState,
-	SanitizedResource,
-	StepDefinition,
-	StepExecution,
-} from "@rot-balance/core";
+import type { ExecutionState, SanitizedResource, StepDefinition, StepExecution } from "@rot-balance/core";
 import chalk from "chalk";
 import Table from "cli-table3";
 
@@ -27,22 +22,12 @@ function colorStatus(status: string): string {
 
 export function renderResourceTable(resources: SanitizedResource[]): string {
 	const table = new Table({
-		head: [
-			chalk.bold("Provider"),
-			chalk.bold("Type"),
-			chalk.bold("Name"),
-			chalk.bold("ID"),
-		],
+		head: [chalk.bold("Provider"), chalk.bold("Type"), chalk.bold("Name"), chalk.bold("ID")],
 		style: { head: [] },
 	});
 
 	for (const r of resources) {
-		table.push([
-			r.metadata?.projectId ?? r.metadata?.appId ?? "",
-			r.type,
-			r.name,
-			r.id,
-		]);
+		table.push([r.metadata?.projectId ?? r.metadata?.appId ?? "", r.type, r.name, r.id]);
 	}
 
 	return table.toString();
@@ -50,12 +35,7 @@ export function renderResourceTable(resources: SanitizedResource[]): string {
 
 export function renderPlanTable(steps: StepDefinition[]): string {
 	const table = new Table({
-		head: [
-			chalk.bold("#"),
-			chalk.bold("Name"),
-			chalk.bold("Plugin"),
-			chalk.bold("Action"),
-		],
+		head: [chalk.bold("#"), chalk.bold("Name"), chalk.bold("Plugin"), chalk.bold("Action")],
 		style: { head: [] },
 	});
 
@@ -68,12 +48,7 @@ export function renderPlanTable(steps: StepDefinition[]): string {
 
 export function renderStepTable(steps: StepExecution[]): string {
 	const table = new Table({
-		head: [
-			chalk.bold("#"),
-			chalk.bold("Name"),
-			chalk.bold("Status"),
-			chalk.bold("Duration"),
-		],
+		head: [chalk.bold("#"), chalk.bold("Name"), chalk.bold("Status"), chalk.bold("Duration")],
 		style: { head: [] },
 	});
 
@@ -83,12 +58,7 @@ export function renderStepTable(steps: StepExecution[]): string {
 				? `${new Date(step.completedAt).getTime() - new Date(step.startedAt).getTime()}ms`
 				: "-";
 
-		table.push([
-			String(step.sequence),
-			step.name,
-			colorStatus(step.status),
-			duration,
-		]);
+		table.push([String(step.sequence), step.name, colorStatus(step.status), duration]);
 	}
 
 	return table.toString();
@@ -107,9 +77,7 @@ export function renderExecutionSummary(state: ExecutionState): string {
 
 	if (state.completedAt) {
 		lines.push(`  Completed:  ${state.completedAt}`);
-		const durationMs =
-			new Date(state.completedAt).getTime() -
-			new Date(state.startedAt).getTime();
+		const durationMs = new Date(state.completedAt).getTime() - new Date(state.startedAt).getTime();
 		lines.push(`  Duration:   ${durationMs}ms`);
 	}
 
@@ -120,8 +88,7 @@ export function renderExecutionSummary(state: ExecutionState): string {
 		lines.push("");
 		lines.push(chalk.bold("  Rollback Log"));
 		for (const entry of state.rollbackLog) {
-			const icon =
-				entry.status === "success" ? chalk.green("  ✓") : chalk.red("  ✗");
+			const icon = entry.status === "success" ? chalk.green("  ✓") : chalk.red("  ✗");
 			lines.push(`${icon} Step ${entry.sequence}: ${entry.stepName}`);
 			if (entry.error) {
 				lines.push(chalk.red(`    ${entry.error}`));

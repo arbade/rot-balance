@@ -1,0 +1,17 @@
+{
+	"$schema": "https://biomejs.dev/schemas/1.9.0/schema.json",
+	"organizeImports": {
+		"enabled": false
+	},
+	"formatter": {
+		"enabled": true,
+		"indentStyle": "tab",
+		"lineWidth": 120
+	},
+	"linter": {
+		"enabled": false
+	},
+	"files": {
+		"ignore": ["dist/**", "node_modules/**", "coverage/**", "*.md", "*.yaml", "*.yml"]
+	}
+}

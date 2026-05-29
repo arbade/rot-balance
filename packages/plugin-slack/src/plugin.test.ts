@@ -101,9 +101,7 @@ describe("SlackPlugin", () => {
 			const original = process.env.SLACK_TOKEN;
 			delete process.env.SLACK_TOKEN;
 			try {
-				await expect(plugin.initialize({})).rejects.toThrow(
-					"Slack token is required",
-				);
+				await expect(plugin.initialize({})).rejects.toThrow("Slack token is required");
 			} finally {
 				if (original !== undefined) {
 					process.env.SLACK_TOKEN = original;
@@ -147,18 +145,14 @@ describe("SlackPlugin", () => {
 				ts: "1234567890.999",
 			});
 
-			const blocks = [
-				{ type: "section", text: { type: "mrkdwn", text: "Hello" } },
-			];
+			const blocks = [{ type: "section", text: { type: "mrkdwn", text: "Hello" } }];
 			await plugin.execute("send-message", {
 				channel: "C123",
 				text: "fallback",
 				blocks,
 			});
 
-			expect(mockPostMessage).toHaveBeenCalledWith(
-				expect.objectContaining({ blocks }),
-			);
+			expect(mockPostMessage).toHaveBeenCalledWith(expect.objectContaining({ blocks }));
 		});
 	});
 
@@ -248,9 +242,7 @@ describe("SlackPlugin", () => {
 
 			await plugin.execute("list-channels", { limit: 5 });
 
-			expect(mockConversationsList).toHaveBeenCalledWith(
-				expect.objectContaining({ limit: 5 }),
-			);
+			expect(mockConversationsList).toHaveBeenCalledWith(expect.objectContaining({ limit: 5 }));
 		});
 	});
 
@@ -586,15 +578,13 @@ describe("SlackPlugin", () => {
 		});
 
 		it("throws for an unknown action on execute", async () => {
-			await expect(plugin.execute("nonexistent", {})).rejects.toThrow(
-				"Unknown action: nonexistent",
-			);
+			await expect(plugin.execute("nonexistent", {})).rejects.toThrow("Unknown action: nonexistent");
 		});
 
 		it("throws for an unsupported rollback action", async () => {
-			await expect(
-				plugin.rollback("list-channels", {}, { success: true, data: {} }),
-			).rejects.toThrow("Rollback not supported for action: list-channels");
+			await expect(plugin.rollback("list-channels", {}, { success: true, data: {} })).rejects.toThrow(
+				"Rollback not supported for action: list-channels",
+			);
 		});
 	});
 
@@ -811,11 +801,7 @@ describe("SlackPlugin", () => {
 				rollbackData: { channel: "C123", users: ["U001", "U002"] },
 			};
 
-			const undo = await plugin.rollback(
-				"invite-to-channel",
-				params,
-				actionResult,
-			);
+			const undo = await plugin.rollback("invite-to-channel", params, actionResult);
 			await undo();
 
 			expect(mockConversationsKick).toHaveBeenCalledTimes(2);
@@ -949,9 +935,9 @@ describe("SlackPlugin", () => {
 		it("wraps not_authed errors", async () => {
 			mockPostMessage.mockRejectedValue({ data: { error: "not_authed" } });
 
-			await expect(
-				plugin.execute("send-message", { channel: "C123", text: "hi" }),
-			).rejects.toThrow("not authenticated");
+			await expect(plugin.execute("send-message", { channel: "C123", text: "hi" })).rejects.toThrow(
+				"not authenticated",
+			);
 		});
 
 		it("wraps channel_not_found errors", async () => {
@@ -959,9 +945,9 @@ describe("SlackPlugin", () => {
 				data: { error: "channel_not_found" },
 			});
 
-			await expect(
-				plugin.execute("send-message", { channel: "C999", text: "hi" }),
-			).rejects.toThrow("channel not found");
+			await expect(plugin.execute("send-message", { channel: "C999", text: "hi" })).rejects.toThrow(
+				"channel not found",
+			);
 		});
 
 		it("wraps message_not_found errors", async () => {
@@ -994,9 +980,7 @@ describe("SlackPlugin", () => {
 		});
 
 		it("never leaks tokens in error messages", async () => {
-			mockPostMessage.mockRejectedValue(
-				new Error("Failed with token xoxb-1234-5678-abcdef"),
-			);
+			mockPostMessage.mockRejectedValue(new Error("Failed with token xoxb-1234-5678-abcdef"));
 
 			try {
 				await plugin.execute("send-message", { channel: "C123", text: "hi" });
@@ -1009,9 +993,9 @@ describe("SlackPlugin", () => {
 		it("throws when executing without initialization", async () => {
 			const uninitPlugin = new SlackPlugin();
 
-			await expect(
-				uninitPlugin.execute("send-message", { channel: "C1", text: "hi" }),
-			).rejects.toThrow("not initialized");
+			await expect(uninitPlugin.execute("send-message", { channel: "C1", text: "hi" })).rejects.toThrow(
+				"not initialized",
+			);
 		});
 	});
 
@@ -1053,9 +1037,7 @@ describe("SlackPlugin", () => {
 			await plugin.initialize({ credentials: { token: "xoxb-test" } });
 			await plugin.destroy!();
 
-			await expect(
-				plugin.execute("send-message", { channel: "C1", text: "hi" }),
-			).rejects.toThrow("not initialized");
+			await expect(plugin.execute("send-message", { channel: "C1", text: "hi" })).rejects.toThrow("not initialized");
 		});
 	});
 });

@@ -93,9 +93,7 @@ describe("OllamaAdapter", () => {
 		expect(fakeSchema.parse).toBeDefined();
 
 		// format: "json" should be passed when schema is present
-		expect(mockChat).toHaveBeenCalledWith(
-			expect.objectContaining({ format: "json" }),
-		);
+		expect(mockChat).toHaveBeenCalledWith(expect.objectContaining({ format: "json" }));
 	});
 
 	it("strips markdown code fences from JSON responses", async () => {
@@ -188,9 +186,7 @@ describe("OllamaAdapter", () => {
 		expect(chunks[2]).toMatchObject({ type: "done", content: "" });
 		expect(chunks[2].metadata).toBeDefined();
 
-		expect(mockChat).toHaveBeenCalledWith(
-			expect.objectContaining({ stream: true }),
-		);
+		expect(mockChat).toHaveBeenCalledWith(expect.objectContaining({ stream: true }));
 	});
 
 	it("yields an error chunk when streaming fails", async () => {
@@ -239,9 +235,7 @@ describe("OllamaAdapter", () => {
 	// ── Error handling ────────────────────────────────────────────────
 
 	it("wraps connection refused into a helpful message", async () => {
-		mockChat.mockRejectedValueOnce(
-			new Error("connect ECONNREFUSED 127.0.0.1:11434"),
-		);
+		mockChat.mockRejectedValueOnce(new Error("connect ECONNREFUSED 127.0.0.1:11434"));
 
 		await expect(
 			adapter.generate({

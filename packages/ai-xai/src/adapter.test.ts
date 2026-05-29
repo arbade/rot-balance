@@ -255,9 +255,7 @@ describe("XAIAdapter", () => {
 
 	describe("healthCheck()", () => {
 		it("returns ok:true when the API is reachable", async () => {
-			mockCreate.mockResolvedValueOnce(
-				completionResponse("p", "grok-3-mini-fast"),
-			);
+			mockCreate.mockResolvedValueOnce(completionResponse("p", "grok-3-mini-fast"));
 
 			const adapter = new XAIAdapter();
 			const result = await adapter.healthCheck();
@@ -284,38 +282,26 @@ describe("XAIAdapter", () => {
 	describe("wrapError", () => {
 		it("normalizes 401 errors", async () => {
 			const { APIError } = await import("openai");
-			mockCreate.mockRejectedValueOnce(
-				new APIError(401, undefined, "Unauthorized", undefined),
-			);
+			mockCreate.mockRejectedValueOnce(new APIError(401, undefined, "Unauthorized", undefined));
 
 			const adapter = new XAIAdapter();
-			await expect(adapter.generate(baseParams())).rejects.toThrow(
-				"xAI authentication failed",
-			);
+			await expect(adapter.generate(baseParams())).rejects.toThrow("xAI authentication failed");
 		});
 
 		it("normalizes 429 errors", async () => {
 			const { APIError } = await import("openai");
-			mockCreate.mockRejectedValueOnce(
-				new APIError(429, undefined, "Rate limited", undefined),
-			);
+			mockCreate.mockRejectedValueOnce(new APIError(429, undefined, "Rate limited", undefined));
 
 			const adapter = new XAIAdapter();
-			await expect(adapter.generate(baseParams())).rejects.toThrow(
-				"xAI rate limit exceeded",
-			);
+			await expect(adapter.generate(baseParams())).rejects.toThrow("xAI rate limit exceeded");
 		});
 
 		it("normalizes 5xx errors", async () => {
 			const { APIError } = await import("openai");
-			mockCreate.mockRejectedValueOnce(
-				new APIError(500, undefined, "Internal Server Error", undefined),
-			);
+			mockCreate.mockRejectedValueOnce(new APIError(500, undefined, "Internal Server Error", undefined));
 
 			const adapter = new XAIAdapter();
-			await expect(adapter.generate(baseParams())).rejects.toThrow(
-				"xAI server error",
-			);
+			await expect(adapter.generate(baseParams())).rejects.toThrow("xAI server error");
 		});
 
 		it("passes through timeout errors", async () => {
@@ -327,9 +313,7 @@ describe("XAIAdapter", () => {
 			);
 
 			const adapter = new XAIAdapter();
-			await expect(
-				adapter.generate(baseParams({ timeout: 10 })),
-			).rejects.toThrow("timed out");
+			await expect(adapter.generate(baseParams({ timeout: 10 }))).rejects.toThrow("timed out");
 		});
 	});
 });

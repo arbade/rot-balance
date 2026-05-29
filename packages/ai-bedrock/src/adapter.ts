@@ -83,9 +83,7 @@ export class BedrockAdapter implements AIEngineAdapter {
 			...(system.length > 0 ? { system } : {}),
 			inferenceConfig: {
 				maxTokens: params.maxTokens ?? DEFAULT_MAX_TOKENS,
-				...(params.temperature !== undefined
-					? { temperature: params.temperature }
-					: {}),
+				...(params.temperature !== undefined ? { temperature: params.temperature } : {}),
 			},
 		};
 
@@ -97,8 +95,7 @@ export class BedrockAdapter implements AIEngineAdapter {
 					{
 						toolSpec: {
 							name: "structured_output",
-							description:
-								"Return the result conforming to the required JSON schema.",
+							description: "Return the result conforming to the required JSON schema.",
 							inputSchema: {
 								json: jsonSchema,
 							} as ToolInputSchema,
@@ -130,33 +127,22 @@ export class BedrockAdapter implements AIEngineAdapter {
 
 		try {
 			const command = new ConverseCommand(input);
-			const response = await this.withTimeout(
-				this.client.send(command),
-				params.timeout,
-			);
+			const response = await this.withTimeout(this.client.send(command), params.timeout);
 
 			const latencyMs = performance.now() - start;
 
 			let content: T;
 			if (params.schema) {
 				// Extract the toolUse block
-				const toolBlock = response.output?.message?.content?.find(
-					(block) => "toolUse" in block,
-				);
+				const toolBlock = response.output?.message?.content?.find((block) => "toolUse" in block);
 				if (!toolBlock || !("toolUse" in toolBlock)) {
-					throw new Error(
-						"Expected structured output via toolUse but received none.",
-					);
+					throw new Error("Expected structured output via toolUse but received none.");
 				}
 				content = params.schema.parse(toolBlock.toolUse?.input) as T;
 			} else {
 				// Extract text content
-				const textBlock = response.output?.message?.content?.find(
-					(block) => "text" in block,
-				);
-				content = (textBlock && "text" in textBlock
-					? (textBlock.text ?? "")
-					: "") as unknown as T;
+				const textBlock = response.output?.message?.content?.find((block) => "text" in block);
+				content = (textBlock && "text" in textBlock ? (textBlock.text ?? "") : "") as unknown as T;
 			}
 
 			return {
@@ -184,9 +170,7 @@ export class BedrockAdapter implements AIEngineAdapter {
 			...(system.length > 0 ? { system } : {}),
 			inferenceConfig: {
 				maxTokens: params.maxTokens ?? DEFAULT_MAX_TOKENS,
-				...(params.temperature !== undefined
-					? { temperature: params.temperature }
-					: {}),
+				...(params.temperature !== undefined ? { temperature: params.temperature } : {}),
 			},
 		};
 
@@ -282,15 +266,11 @@ export class BedrockAdapter implements AIEngineAdapter {
 	 * Map GenerateParams messages to Bedrock Converse message format.
 	 * System messages are filtered out (they go to the system param).
 	 */
-	private buildMessages(
-		messages: GenerateParams["messages"],
-	): ConverseCommandInput["messages"] {
+	private buildMessages(messages: GenerateParams["messages"]): ConverseCommandInput["messages"] {
 		return messages
 			.filter((m) => m.role !== "system")
 			.map((m) => ({
-				role: (m.role === "assistant"
-					? "assistant"
-					: "user") as ConversationRole,
+				role: (m.role === "assistant" ? "assistant" : "user") as ConversationRole,
 				content: [{ text: m.content }] as ContentBlock[],
 			}));
 	}
@@ -306,20 +286,14 @@ export class BedrockAdapter implements AIEngineAdapter {
 	/**
 	 * Wrap a promise with an optional timeout.
 	 */
-	private async withTimeout<T>(
-		promise: Promise<T>,
-		timeoutMs?: number,
-	): Promise<T> {
+	private async withTimeout<T>(promise: Promise<T>, timeoutMs?: number): Promise<T> {
 		if (!timeoutMs) {
 			return promise;
 		}
 		return Promise.race([
 			promise,
 			new Promise<never>((_, reject) =>
-				setTimeout(
-					() => reject(new Error(`Request timed out after ${timeoutMs}ms`)),
-					timeoutMs,
-				),
+				setTimeout(() => reject(new Error(`Request timed out after ${timeoutMs}ms`)), timeoutMs),
 			),
 		]);
 	}
@@ -328,10 +302,7 @@ export class BedrockAdapter implements AIEngineAdapter {
 	 * Normalise SDK / HTTP errors into plain Error instances with clear messages.
 	 */
 	private wrapError(error: unknown): Error {
-		if (
-			error instanceof Error &&
-			error.message.startsWith("Request timed out")
-		) {
+		if (error instanceof Error && error.message.startsWith("Request timed out")) {
 			return error;
 		}
 
@@ -345,17 +316,12 @@ export class BedrockAdapter implements AIEngineAdapter {
 				message.includes("security token") ||
 				message.includes("credentials")
 			) {
-				return new Error(
-					"Bedrock authentication failed: check your AWS credentials.",
-				);
+				return new Error("Bedrock authentication failed: check your AWS credentials.");
 			}
 			if (name === "ThrottlingException" || message.includes("Rate exceeded")) {
 				return new Error("Bedrock rate limit exceeded. Please retry later.");
 			}
-			if (
-				name === "InternalServerException" ||
-				name === "ServiceUnavailableException"
-			) {
+			if (name === "InternalServerException" || name === "ServiceUnavailableException") {
 				return new Error(`Bedrock server error: ${message}`);
 			}
 			if (name === "ModelTimeoutException") {

@@ -33,22 +33,19 @@ const PRIVACY_PATHS = [
 export class PrivacyCrawlerPlugin implements Plugin {
 	readonly name = "privacy-crawler";
 	readonly version = "0.1.0";
-	readonly description =
-		"Privacy notice crawler — crawl URLs and verify GDPR Art. 12-14 transparency requirements";
+	readonly description = "Privacy notice crawler — crawl URLs and verify GDPR Art. 12-14 transparency requirements";
 
 	readonly actions: Record<string, ActionDefinition> = {
 		"crawl-privacy-notice": {
 			name: "crawl-privacy-notice",
-			description:
-				"Crawl a URL to find and analyze the privacy notice for GDPR Art. 12-14 compliance",
+			description: "Crawl a URL to find and analyze the privacy notice for GDPR Art. 12-14 compliance",
 			inputSchema: {
 				type: "object",
 				required: ["targetUrl"],
 				properties: {
 					targetUrl: {
 						type: "string",
-						description:
-							"Base URL of the website to crawl (e.g., https://example.com)",
+						description: "Base URL of the website to crawl (e.g., https://example.com)",
 					},
 				},
 			},
@@ -68,8 +65,7 @@ export class PrivacyCrawlerPlugin implements Plugin {
 		},
 		"analyze-text": {
 			name: "analyze-text",
-			description:
-				"Analyze provided privacy notice text for GDPR Art. 12-14 compliance without crawling",
+			description: "Analyze provided privacy notice text for GDPR Art. 12-14 compliance without crawling",
 			inputSchema: {
 				type: "object",
 				required: ["text"],
@@ -100,10 +96,7 @@ export class PrivacyCrawlerPlugin implements Plugin {
 		this.initialized = true;
 	}
 
-	async execute(
-		action: string,
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	async execute(action: string, params: Record<string, unknown>): Promise<ActionResult> {
 		this.ensureInitialized();
 
 		switch (action) {
@@ -134,13 +127,8 @@ export class PrivacyCrawlerPlugin implements Plugin {
 
 	// ── Crawl implementation ───────────────────────────────────────
 
-	private async crawlPrivacyNotice(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
-		const targetUrl = this.requireString(params, "targetUrl").replace(
-			/\/+$/,
-			"",
-		);
+	private async crawlPrivacyNotice(params: Record<string, unknown>): Promise<ActionResult> {
+		const targetUrl = this.requireString(params, "targetUrl").replace(/\/+$/, "");
 
 		try {
 			let privacyText = "";
@@ -215,9 +203,7 @@ export class PrivacyCrawlerPlugin implements Plugin {
 		}
 	}
 
-	private async analyzeText(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async analyzeText(params: Record<string, unknown>): Promise<ActionResult> {
 		const text = this.requireString(params, "text");
 		const analysis = this.analyzePrivacyText(text);
 
@@ -241,21 +227,13 @@ export class PrivacyCrawlerPlugin implements Plugin {
 		};
 
 		// TN-002: Controller Identity
-		const hasCompanyName =
-			/(?:ltd|llc|inc|gmbh|bv|ag|s\.?a\.?|s\.?r\.?l|limited|corporation|company)/i.test(
-				text,
-			);
+		const hasCompanyName = /(?:ltd|llc|inc|gmbh|bv|ag|s\.?a\.?|s\.?r\.?l|limited|corporation|company)/i.test(text);
 		const hasAddress =
 			/(?:\d+\s+\w+\s+(?:street|st|avenue|ave|road|rd|boulevard|blvd|lane|ln))|(?:postbus|postfach|p\.?o\.?\s*box)/i.test(
 				text,
 			);
-		const hasEmail = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/.test(
-			text,
-		);
-		const hasPhone =
-			/(?:\+?\d{1,3}[-.\s]?)?\(?\d{2,4}\)?[-.\s]?\d{3,4}[-.\s]?\d{3,4}/.test(
-				text,
-			);
+		const hasEmail = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/.test(text);
+		const hasPhone = /(?:\+?\d{1,3}[-.\s]?)?\(?\d{2,4}\)?[-.\s]?\d{3,4}[-.\s]?\d{3,4}/.test(text);
 		const controllerIdentified = hasCompanyName && (hasAddress || hasEmail);
 		checks["TN-002"] = {
 			pass: controllerIdentified,
@@ -265,16 +243,14 @@ export class PrivacyCrawlerPlugin implements Plugin {
 			findings.push({
 				severity: "critical",
 				check: "TN-002",
-				message:
-					"Controller identity not clearly disclosed (missing company name, address, or contact)",
+				message: "Controller identity not clearly disclosed (missing company name, address, or contact)",
 			});
 		}
 
 		// TN-003: DPO Contact
-		const hasDPO =
-			/(?:data\s*protection\s*officer|dpo|datenschutzbeauftragter|délégué\s*à\s*la\s*protection)/i.test(
-				text,
-			);
+		const hasDPO = /(?:data\s*protection\s*officer|dpo|datenschutzbeauftragter|délégué\s*à\s*la\s*protection)/i.test(
+			text,
+		);
 		checks["TN-003"] = {
 			pass: hasDPO,
 			details: hasDPO ? "DPO mention found" : "No DPO mention found",
@@ -294,9 +270,7 @@ export class PrivacyCrawlerPlugin implements Plugin {
 			);
 		checks["TN-006"] = {
 			pass: hasRecipients,
-			details: hasRecipients
-				? "Recipient/sharing section found"
-				: "No recipient disclosure found",
+			details: hasRecipients ? "Recipient/sharing section found" : "No recipient disclosure found",
 		};
 		if (!hasRecipients) {
 			findings.push({
@@ -313,9 +287,7 @@ export class PrivacyCrawlerPlugin implements Plugin {
 			);
 		checks["TN-007"] = {
 			pass: hasTransfer,
-			details: hasTransfer
-				? "International transfer disclosure found"
-				: "No international transfer disclosure",
+			details: hasTransfer ? "International transfer disclosure found" : "No international transfer disclosure",
 		};
 		if (!hasTransfer) {
 			findings.push({
@@ -332,9 +304,7 @@ export class PrivacyCrawlerPlugin implements Plugin {
 			);
 		checks["TN-008"] = {
 			pass: hasRetention,
-			details: hasRetention
-				? "Retention period information found"
-				: "No retention period information",
+			details: hasRetention ? "Retention period information found" : "No retention period information",
 		};
 		if (!hasRetention) {
 			findings.push({
@@ -346,20 +316,11 @@ export class PrivacyCrawlerPlugin implements Plugin {
 
 		// TN-009: Data Subject Rights
 		const rights = {
-			access:
-				/(?:right\s*(?:of|to)\s*access|access\s*(?:your\s*)?(?:data|information)|subject\s*access)/i.test(
-					text,
-				),
+			access: /(?:right\s*(?:of|to)\s*access|access\s*(?:your\s*)?(?:data|information)|subject\s*access)/i.test(text),
 			rectification: /(?:rectif(?:y|ication)|correct(?:ion)?)/i.test(text),
-			erasure:
-				/(?:eras(?:e|ure)|delet(?:e|ion)|right\s*to\s*be\s*forgotten|forget)/i.test(
-					text,
-				),
+			erasure: /(?:eras(?:e|ure)|delet(?:e|ion)|right\s*to\s*be\s*forgotten|forget)/i.test(text),
 			restriction: /(?:restrict(?:ion)?|limit\s*processing)/i.test(text),
-			portability:
-				/(?:portability|port\s*(?:your\s*)?data|machine.readable|structured.*commonly.used)/i.test(
-					text,
-				),
+			portability: /(?:portability|port\s*(?:your\s*)?data|machine.readable|structured.*commonly.used)/i.test(text),
 			objection: /(?:object(?:ion)?|opt.out)/i.test(text),
 		};
 		const rightsCovered = Object.values(rights).filter(Boolean).length;
@@ -381,14 +342,10 @@ export class PrivacyCrawlerPlugin implements Plugin {
 
 		// TN-010: Right to Withdraw Consent
 		const hasWithdraw =
-			/(?:withdraw\s*(?:your\s*)?consent|revoke\s*consent|unsubscribe|opt.out\s*(?:of\s*)?consent)/i.test(
-				text,
-			);
+			/(?:withdraw\s*(?:your\s*)?consent|revoke\s*consent|unsubscribe|opt.out\s*(?:of\s*)?consent)/i.test(text);
 		checks["TN-010"] = {
 			pass: hasWithdraw,
-			details: hasWithdraw
-				? "Consent withdrawal mechanism found"
-				: "No consent withdrawal mention",
+			details: hasWithdraw ? "Consent withdrawal mechanism found" : "No consent withdrawal mention",
 		};
 		if (!hasWithdraw) {
 			findings.push({
@@ -405,16 +362,13 @@ export class PrivacyCrawlerPlugin implements Plugin {
 			);
 		checks["TN-011"] = {
 			pass: hasComplaint,
-			details: hasComplaint
-				? "Supervisory authority complaint right found"
-				: "No complaint right mention",
+			details: hasComplaint ? "Supervisory authority complaint right found" : "No complaint right mention",
 		};
 		if (!hasComplaint) {
 			findings.push({
 				severity: "high",
 				check: "TN-011",
-				message:
-					"Right to lodge complaint with supervisory authority not stated",
+				message: "Right to lodge complaint with supervisory authority not stated",
 			});
 		}
 
@@ -435,9 +389,7 @@ export class PrivacyCrawlerPlugin implements Plugin {
 
 		// TN-004: Processing Purposes (hybrid — keyword check only, AI evaluates completeness)
 		const hasPurposes =
-			/(?:purpose|legal\s*basis|lawful\s*basis|processing\s*activit|why\s*we\s*(?:collect|process|use))/i.test(
-				text,
-			);
+			/(?:purpose|legal\s*basis|lawful\s*basis|processing\s*activit|why\s*we\s*(?:collect|process|use))/i.test(text);
 		checks["TN-004"] = {
 			pass: hasPurposes,
 			details: hasPurposes
@@ -453,10 +405,7 @@ export class PrivacyCrawlerPlugin implements Plugin {
 		}
 
 		// TN-005: Legitimate Interest (hybrid)
-		const hasLegitimateInterest =
-			/(?:legitimate\s*interest|berechtigte\s*interessen|intérêt\s*légitime)/i.test(
-				text,
-			);
+		const hasLegitimateInterest = /(?:legitimate\s*interest|berechtigte\s*interessen|intérêt\s*légitime)/i.test(text);
 		checks["TN-005"] = {
 			pass: true,
 			details: hasLegitimateInterest
@@ -505,9 +454,7 @@ export class PrivacyCrawlerPlugin implements Plugin {
 			.replace(/<[^>]+>/g, " ")
 			.replace(/\s+/g, " ")
 			.trim();
-		const sentences = plainText
-			.split(/[.!?]+/)
-			.filter((s) => s.trim().length > 0);
+		const sentences = plainText.split(/[.!?]+/).filter((s) => s.trim().length > 0);
 		const words = plainText.split(/\s+/).filter((w) => w.length > 0);
 
 		if (sentences.length === 0 || words.length === 0) return 0;
@@ -520,8 +467,7 @@ export class PrivacyCrawlerPlugin implements Plugin {
 		const avgWordsPerSentence = words.length / sentences.length;
 		const avgSyllablesPerWord = totalSyllables / words.length;
 
-		const score =
-			206.835 - 1.015 * avgWordsPerSentence - 84.6 * avgSyllablesPerWord;
+		const score = 206.835 - 1.015 * avgWordsPerSentence - 84.6 * avgSyllablesPerWord;
 		return Math.max(0, Math.min(100, Math.round(score)));
 	}
 
@@ -549,10 +495,8 @@ export class PrivacyCrawlerPlugin implements Plugin {
 		const resp = await fetch(url, {
 			method: "GET",
 			headers: {
-				"User-Agent":
-					"rot-balance-privacy-crawler/0.1.0 (GDPR Compliance Audit)",
-				Accept:
-					"text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+				"User-Agent": "rot-balance-privacy-crawler/0.1.0 (GDPR Compliance Audit)",
+				Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
 			},
 			redirect: "follow",
 		});
@@ -587,9 +531,7 @@ export class PrivacyCrawlerPlugin implements Plugin {
 	}
 
 	private extractPrivacyLink(htmlText: string, baseUrl: string): string | null {
-		const linkPatterns = [
-			/href=["']([^"']*(?:privacy|datenschutz|privacypolicy)[^"']*)["']/gi,
-		];
+		const linkPatterns = [/href=["']([^"']*(?:privacy|datenschutz|privacypolicy)[^"']*)["']/gi];
 
 		for (const pattern of linkPatterns) {
 			const match = pattern.exec(htmlText);
@@ -608,9 +550,7 @@ export class PrivacyCrawlerPlugin implements Plugin {
 
 	private ensureInitialized(): void {
 		if (!this.initialized) {
-			throw new Error(
-				"PrivacyCrawlerPlugin is not initialized. Call initialize() first.",
-			);
+			throw new Error("PrivacyCrawlerPlugin is not initialized. Call initialize() first.");
 		}
 	}
 

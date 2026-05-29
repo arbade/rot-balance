@@ -24,9 +24,7 @@ export async function handleDiscover(argv: DiscoverArgs): Promise<void> {
 				: configuredPlugins;
 
 		if (targetPlugins.length === 0) {
-			console.error(
-				chalk.yellow("\n  No matching plugins found in configuration."),
-			);
+			console.error(chalk.yellow("\n  No matching plugins found in configuration."));
 			console.error(chalk.dim(`  Configured: ${configuredPlugins.join(", ")}`));
 			process.exit(1);
 		}
@@ -38,24 +36,18 @@ export async function handleDiscover(argv: DiscoverArgs): Promise<void> {
 			const pluginConfig = config.plugins[pluginName];
 
 			try {
-				const plugin = await withSpinner(
-					`Loading ${pluginName} plugin...`,
-					() => loadPlugin(pluginName, pluginConfig),
-				);
+				const plugin = await withSpinner(`Loading ${pluginName} plugin...`, () => loadPlugin(pluginName, pluginConfig));
 
 				if (!plugin.discover) {
 					if (!argv.json) {
-						console.log(
-							chalk.dim(`  ${pluginName}: no discover() method, skipping`),
-						);
+						console.log(chalk.dim(`  ${pluginName}: no discover() method, skipping`));
 					}
 					if (plugin.destroy) await plugin.destroy();
 					continue;
 				}
 
-				const result = await withSpinner(
-					`Discovering ${pluginName} resources...`,
-					() => plugin.discover!(pluginConfig),
+				const result = await withSpinner(`Discovering ${pluginName} resources...`, () =>
+					plugin.discover!(pluginConfig),
 				);
 
 				allResults.push(result);
@@ -86,11 +78,7 @@ export async function handleDiscover(argv: DiscoverArgs): Promise<void> {
 		}
 
 		console.log("");
-		console.log(
-			chalk.bold(
-				`  Discovered ${allResources.length} resources across ${targetPlugins.length} providers`,
-			),
-		);
+		console.log(chalk.bold(`  Discovered ${allResources.length} resources across ${targetPlugins.length} providers`));
 		console.log("");
 		console.log(renderResourceTable(allResources));
 

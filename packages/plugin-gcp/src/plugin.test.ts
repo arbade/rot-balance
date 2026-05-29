@@ -253,8 +253,7 @@ describe("GCPPlugin", () => {
 		await plugin.initialize({ credentials: { projectId: "my-project" } });
 		mockDisableServiceAccountKey.mockResolvedValueOnce([{}]);
 
-		const keyName =
-			"projects/my-project/serviceAccounts/sa@example.com/keys/key123";
+		const keyName = "projects/my-project/serviceAccounts/sa@example.com/keys/key123";
 		const result = await plugin.execute("disable-service-account-key", {
 			keyName,
 		});
@@ -273,8 +272,7 @@ describe("GCPPlugin", () => {
 		await plugin.initialize({ credentials: { projectId: "my-project" } });
 		mockEnableServiceAccountKey.mockResolvedValueOnce([{}]);
 
-		const keyName =
-			"projects/my-project/serviceAccounts/sa@example.com/keys/key123";
+		const keyName = "projects/my-project/serviceAccounts/sa@example.com/keys/key123";
 		const result = await plugin.execute("enable-service-account-key", {
 			keyName,
 		});
@@ -291,8 +289,7 @@ describe("GCPPlugin", () => {
 		await plugin.initialize({ credentials: { projectId: "my-project" } });
 		mockDeleteServiceAccountKey.mockResolvedValueOnce([{}]);
 
-		const keyName =
-			"projects/my-project/serviceAccounts/sa@example.com/keys/key123";
+		const keyName = "projects/my-project/serviceAccounts/sa@example.com/keys/key123";
 		const result = await plugin.execute("delete-service-account-key", {
 			keyName,
 		});
@@ -340,9 +337,9 @@ describe("GCPPlugin", () => {
 	it("set-iam-policy throws on missing policy parameter", async () => {
 		await plugin.initialize({ credentials: { projectId: "my-project" } });
 
-		await expect(
-			plugin.execute("set-iam-policy", { resource: "projects/x" }),
-		).rejects.toThrow("Missing required parameter: policy");
+		await expect(plugin.execute("set-iam-policy", { resource: "projects/x" })).rejects.toThrow(
+			"Missing required parameter: policy",
+		);
 	});
 
 	it("set-iam-policy handles PermissionDenied error", async () => {
@@ -379,13 +376,9 @@ describe("GCPPlugin", () => {
 		});
 
 		expect(result.success).toBe(true);
-		expect(result.data.secretName).toBe(
-			"projects/my-project/secrets/my-secret",
-		);
+		expect(result.data.secretName).toBe("projects/my-project/secrets/my-secret");
 		expect(result.data.versionName).toBe("");
-		expect(result.rollbackData?.secretName).toBe(
-			"projects/my-project/secrets/my-secret",
-		);
+		expect(result.rollbackData?.secretName).toBe("projects/my-project/secrets/my-secret");
 		expect(mockCreateSecret).toHaveBeenCalledWith({
 			parent: "projects/my-project",
 			secretId: "my-secret",
@@ -396,12 +389,8 @@ describe("GCPPlugin", () => {
 	it("create-secret creates a secret with initial data", async () => {
 		await plugin.initialize({ credentials: { projectId: "my-project" } });
 
-		mockCreateSecret.mockResolvedValueOnce([
-			{ name: "projects/my-project/secrets/my-secret" },
-		]);
-		mockAddSecretVersion.mockResolvedValueOnce([
-			{ name: "projects/my-project/secrets/my-secret/versions/1" },
-		]);
+		mockCreateSecret.mockResolvedValueOnce([{ name: "projects/my-project/secrets/my-secret" }]);
+		mockAddSecretVersion.mockResolvedValueOnce([{ name: "projects/my-project/secrets/my-secret/versions/1" }]);
 
 		const result = await plugin.execute("create-secret", {
 			secretId: "my-secret",
@@ -410,9 +399,7 @@ describe("GCPPlugin", () => {
 		});
 
 		expect(result.success).toBe(true);
-		expect(result.data.versionName).toBe(
-			"projects/my-project/secrets/my-secret/versions/1",
-		);
+		expect(result.data.versionName).toBe("projects/my-project/secrets/my-secret/versions/1");
 		expect(mockAddSecretVersion).toHaveBeenCalledWith({
 			parent: "projects/my-project/secrets/my-secret",
 			payload: { data: btoa("super-secret-value") },
@@ -456,9 +443,7 @@ describe("GCPPlugin", () => {
 		expect(String(result.data.payload)).toBe("[REDACTED]");
 		expect(JSON.stringify(result.data.payload)).toBe('"[REDACTED]"');
 		// The actual value is accessible via unwrap
-		expect((result.data.payload as SecretBox).unwrap()).toBe(
-			"c2VjcmV0LXZhbHVl",
-		);
+		expect((result.data.payload as SecretBox).unwrap()).toBe("c2VjcmV0LXZhbHVl");
 	});
 
 	it("get-secret-version handles NotFound error", async () => {
@@ -487,9 +472,7 @@ describe("GCPPlugin", () => {
 		});
 
 		expect(result.success).toBe(true);
-		expect(result.data.secretName).toBe(
-			"projects/my-project/secrets/my-secret",
-		);
+		expect(result.data.secretName).toBe("projects/my-project/secrets/my-secret");
 		expect(result.data.deleted).toBe(true);
 		expect(mockDeleteSecret).toHaveBeenCalledWith({
 			name: "projects/my-project/secrets/my-secret",
@@ -580,9 +563,7 @@ describe("GCPPlugin", () => {
 
 		expect(result.success).toBe(true);
 		expect(result.rollbackData?.isNewService).toBe(false);
-		expect(result.rollbackData?.previousImage).toBe(
-			"gcr.io/my-project/my-svc:v1",
-		);
+		expect(result.rollbackData?.previousImage).toBe("gcr.io/my-project/my-svc:v1");
 		expect(result.rollbackData?.previousRevision).toBe("my-svc-00001-rev");
 		expect(mockUpdateService).toHaveBeenCalled();
 	});
@@ -627,9 +608,7 @@ describe("GCPPlugin", () => {
 		});
 
 		expect(result.success).toBe(true);
-		expect(result.data.serviceName).toBe(
-			"projects/my-project/locations/us-central1/services/my-svc",
-		);
+		expect(result.data.serviceName).toBe("projects/my-project/locations/us-central1/services/my-svc");
 		expect(result.data.uri).toBe("https://my-svc-abc123.run.app");
 		expect(result.data.image).toBe("gcr.io/my-project/my-svc:v1");
 		expect(result.data.latestRevision).toBe("my-svc-00001-rev");
@@ -657,9 +636,7 @@ describe("GCPPlugin", () => {
 	it("create-topic creates a Pub/Sub topic", async () => {
 		await plugin.initialize({ credentials: { projectId: "my-project" } });
 
-		mockCreateTopic.mockResolvedValueOnce([
-			{ name: "projects/my-project/topics/my-topic" },
-		]);
+		mockCreateTopic.mockResolvedValueOnce([{ name: "projects/my-project/topics/my-topic" }]);
 
 		const result = await plugin.execute("create-topic", {
 			topicName: "my-topic",
@@ -669,9 +646,7 @@ describe("GCPPlugin", () => {
 		expect(result.success).toBe(true);
 		expect(result.data.topicName).toBe("my-topic");
 		expect(result.data.fullName).toBe("projects/my-project/topics/my-topic");
-		expect(result.rollbackData?.fullName).toBe(
-			"projects/my-project/topics/my-topic",
-		);
+		expect(result.rollbackData?.fullName).toBe("projects/my-project/topics/my-topic");
 		expect(mockCreateTopic).toHaveBeenCalledWith({
 			name: "projects/my-project/topics/my-topic",
 		});
@@ -735,8 +710,7 @@ describe("GCPPlugin", () => {
 	it("rollback for create-service-account-key deletes the key", async () => {
 		await plugin.initialize({ credentials: { projectId: "my-project" } });
 
-		const keyName =
-			"projects/my-project/serviceAccounts/sa@example.com/keys/key123";
+		const keyName = "projects/my-project/serviceAccounts/sa@example.com/keys/key123";
 		const executeResult = {
 			success: true,
 			data: { keyId: "key123", keyName },
@@ -760,19 +734,14 @@ describe("GCPPlugin", () => {
 	it("rollback for disable-service-account-key enables the key", async () => {
 		await plugin.initialize({ credentials: { projectId: "my-project" } });
 
-		const keyName =
-			"projects/my-project/serviceAccounts/sa@example.com/keys/key123";
+		const keyName = "projects/my-project/serviceAccounts/sa@example.com/keys/key123";
 		const executeResult = {
 			success: true,
 			data: { keyName, disabled: true },
 			rollbackData: { keyName },
 		};
 
-		const undoFn = await plugin.rollback(
-			"disable-service-account-key",
-			{ keyName },
-			executeResult,
-		);
+		const undoFn = await plugin.rollback("disable-service-account-key", { keyName }, executeResult);
 
 		mockEnableServiceAccountKey.mockResolvedValueOnce([{}]);
 		await undoFn();
@@ -785,19 +754,14 @@ describe("GCPPlugin", () => {
 	it("rollback for enable-service-account-key disables the key", async () => {
 		await plugin.initialize({ credentials: { projectId: "my-project" } });
 
-		const keyName =
-			"projects/my-project/serviceAccounts/sa@example.com/keys/key123";
+		const keyName = "projects/my-project/serviceAccounts/sa@example.com/keys/key123";
 		const executeResult = {
 			success: true,
 			data: { keyName, enabled: true },
 			rollbackData: { keyName },
 		};
 
-		const undoFn = await plugin.rollback(
-			"enable-service-account-key",
-			{ keyName },
-			executeResult,
-		);
+		const undoFn = await plugin.rollback("enable-service-account-key", { keyName }, executeResult);
 
 		mockDisableServiceAccountKey.mockResolvedValueOnce([{}]);
 		await undoFn();
@@ -825,11 +789,7 @@ describe("GCPPlugin", () => {
 			rollbackData: { resource, previousPolicy },
 		};
 
-		const undoFn = await plugin.rollback(
-			"set-iam-policy",
-			{ resource, policy: {} },
-			executeResult,
-		);
+		const undoFn = await plugin.rollback("set-iam-policy", { resource, policy: {} }, executeResult);
 
 		mockSetIamPolicy.mockResolvedValueOnce([previousPolicy]);
 		await undoFn();
@@ -843,13 +803,9 @@ describe("GCPPlugin", () => {
 	it("rollback for set-iam-policy throws on missing rollbackData", async () => {
 		await plugin.initialize({ credentials: { projectId: "my-project" } });
 
-		await expect(
-			plugin.rollback(
-				"set-iam-policy",
-				{ resource: "x" },
-				{ success: true, data: {} },
-			),
-		).rejects.toThrow("missing rollbackData");
+		await expect(plugin.rollback("set-iam-policy", { resource: "x" }, { success: true, data: {} })).rejects.toThrow(
+			"missing rollbackData",
+		);
 	});
 
 	// ── Rollback: create-secret ───────────────────────────────────
@@ -880,11 +836,7 @@ describe("GCPPlugin", () => {
 		await plugin.initialize({ credentials: { projectId: "my-project" } });
 
 		await expect(
-			plugin.rollback(
-				"create-secret",
-				{ secretId: "x", projectId: "y" },
-				{ success: true, data: {} },
-			),
+			plugin.rollback("create-secret", { secretId: "x", projectId: "y" }, { success: true, data: {} }),
 		).rejects.toThrow("missing rollbackData");
 	});
 
@@ -893,8 +845,7 @@ describe("GCPPlugin", () => {
 	it("rollback for deploy-service (new service) deletes it", async () => {
 		await plugin.initialize({ credentials: { projectId: "my-project" } });
 
-		const fullName =
-			"projects/my-project/locations/us-central1/services/my-svc";
+		const fullName = "projects/my-project/locations/us-central1/services/my-svc";
 		const executeResult = {
 			success: true,
 			data: { serviceName: fullName },
@@ -928,8 +879,7 @@ describe("GCPPlugin", () => {
 	it("rollback for deploy-service (update) reverts to previous image", async () => {
 		await plugin.initialize({ credentials: { projectId: "my-project" } });
 
-		const fullName =
-			"projects/my-project/locations/us-central1/services/my-svc";
+		const fullName = "projects/my-project/locations/us-central1/services/my-svc";
 		const executeResult = {
 			success: true,
 			data: { serviceName: fullName },
@@ -968,9 +918,9 @@ describe("GCPPlugin", () => {
 	it("rollback for deploy-service throws on missing rollbackData", async () => {
 		await plugin.initialize({ credentials: { projectId: "my-project" } });
 
-		await expect(
-			plugin.rollback("deploy-service", {}, { success: true, data: {} }),
-		).rejects.toThrow("missing rollbackData");
+		await expect(plugin.rollback("deploy-service", {}, { success: true, data: {} })).rejects.toThrow(
+			"missing rollbackData",
+		);
 	});
 
 	// ── Rollback: create-topic ────────────────────────────────────
@@ -1001,11 +951,7 @@ describe("GCPPlugin", () => {
 		await plugin.initialize({ credentials: { projectId: "my-project" } });
 
 		await expect(
-			plugin.rollback(
-				"create-topic",
-				{ topicName: "x", projectId: "y" },
-				{ success: true, data: {} },
-			),
+			plugin.rollback("create-topic", { topicName: "x", projectId: "y" }, { success: true, data: {} }),
 		).rejects.toThrow("missing rollbackData");
 	});
 
@@ -1015,11 +961,7 @@ describe("GCPPlugin", () => {
 		await plugin.initialize({ credentials: { projectId: "my-project" } });
 
 		await expect(
-			plugin.rollback(
-				"delete-service-account-key",
-				{ keyName: "some/key" },
-				{ success: true, data: {} },
-			),
+			plugin.rollback("delete-service-account-key", { keyName: "some/key" }, { success: true, data: {} }),
 		).rejects.toThrow("not reversible");
 	});
 
@@ -1027,35 +969,23 @@ describe("GCPPlugin", () => {
 		await plugin.initialize({ credentials: { projectId: "my-project" } });
 
 		await expect(
-			plugin.rollback(
-				"get-secret-version",
-				{ secretName: "x" },
-				{ success: true, data: {} },
-			),
+			plugin.rollback("get-secret-version", { secretName: "x" }, { success: true, data: {} }),
 		).rejects.toThrow("not reversible");
 	});
 
 	it("rollback for delete-secret throws (not reversible)", async () => {
 		await plugin.initialize({ credentials: { projectId: "my-project" } });
 
-		await expect(
-			plugin.rollback(
-				"delete-secret",
-				{ secretName: "x" },
-				{ success: true, data: {} },
-			),
-		).rejects.toThrow("not reversible");
+		await expect(plugin.rollback("delete-secret", { secretName: "x" }, { success: true, data: {} })).rejects.toThrow(
+			"not reversible",
+		);
 	});
 
 	it("rollback for get-service throws (not reversible)", async () => {
 		await plugin.initialize({ credentials: { projectId: "my-project" } });
 
 		await expect(
-			plugin.rollback(
-				"get-service",
-				{ serviceName: "x", projectId: "y", region: "z" },
-				{ success: true, data: {} },
-			),
+			plugin.rollback("get-service", { serviceName: "x", projectId: "y", region: "z" }, { success: true, data: {} }),
 		).rejects.toThrow("not reversible");
 	});
 
@@ -1063,11 +993,7 @@ describe("GCPPlugin", () => {
 		await plugin.initialize({ credentials: { projectId: "my-project" } });
 
 		await expect(
-			plugin.rollback(
-				"publish-message",
-				{ topicName: "x", projectId: "y", message: "z" },
-				{ success: true, data: {} },
-			),
+			plugin.rollback("publish-message", { topicName: "x", projectId: "y", message: "z" }, { success: true, data: {} }),
 		).rejects.toThrow("not reversible");
 	});
 
@@ -1076,17 +1002,15 @@ describe("GCPPlugin", () => {
 	it("execute throws on unknown action", async () => {
 		await plugin.initialize({});
 
-		await expect(plugin.execute("nonexistent-action", {})).rejects.toThrow(
-			"Unknown action: nonexistent-action",
-		);
+		await expect(plugin.execute("nonexistent-action", {})).rejects.toThrow("Unknown action: nonexistent-action");
 	});
 
 	it("rollback throws on unknown action", async () => {
 		await plugin.initialize({});
 
-		await expect(
-			plugin.rollback("nonexistent-action", {}, { success: true, data: {} }),
-		).rejects.toThrow("Unknown action: nonexistent-action");
+		await expect(plugin.rollback("nonexistent-action", {}, { success: true, data: {} })).rejects.toThrow(
+			"Unknown action: nonexistent-action",
+		);
 	});
 
 	// ── Error handling ────────────────────────────────────────────
@@ -1203,18 +1127,12 @@ describe("GCPPlugin", () => {
 		expect(discovery.provider).toBe("gcp");
 		expect(discovery.scannedAt).toBeInstanceOf(Date);
 
-		const serviceAccounts = discovery.resources.filter(
-			(r) => r.type === "service-account",
-		);
+		const serviceAccounts = discovery.resources.filter((r) => r.type === "service-account");
 		expect(serviceAccounts).toHaveLength(2);
-		expect(serviceAccounts[0].name).toBe(
-			"sa1@my-project.iam.gserviceaccount.com",
-		);
+		expect(serviceAccounts[0].name).toBe("sa1@my-project.iam.gserviceaccount.com");
 		expect(serviceAccounts[1].metadata.disabled).toBe("true");
 
-		const keys = discovery.resources.filter(
-			(r) => r.type === "service-account-key",
-		);
+		const keys = discovery.resources.filter((r) => r.type === "service-account-key");
 		expect(keys).toHaveLength(1);
 		expect(keys[0].metadata.keyAlgorithm).toBe("KEY_ALG_RSA_2048");
 
@@ -1270,9 +1188,7 @@ describe("GCPPlugin", () => {
 
 		const discovery = await plugin.discover({});
 
-		const services = discovery.resources.filter(
-			(r) => r.type === "cloud-run-service",
-		);
+		const services = discovery.resources.filter((r) => r.type === "cloud-run-service");
 		expect(services).toHaveLength(1);
 		expect(services[0].id).toBe("svc-uid-1");
 		expect(services[0].metadata.uri).toBe("https://web-app-abc.run.app");
@@ -1286,10 +1202,7 @@ describe("GCPPlugin", () => {
 		mockListSecrets.mockResolvedValueOnce([[]]);
 		mockListServices.mockResolvedValueOnce([[]]);
 		mockListTopics.mockResolvedValueOnce([
-			[
-				{ name: "projects/my-project/topics/events" },
-				{ name: "projects/my-project/topics/notifications" },
-			],
+			[{ name: "projects/my-project/topics/events" }, { name: "projects/my-project/topics/notifications" }],
 		]);
 
 		const discovery = await plugin.discover({});
@@ -1307,9 +1220,7 @@ describe("GCPPlugin", () => {
 		mockListServiceAccounts.mockResolvedValueOnce([[]]);
 		mockListSecrets.mockRejectedValueOnce(new Error("API disabled"));
 		mockListServices.mockRejectedValueOnce(new Error("API disabled"));
-		mockListTopics.mockResolvedValueOnce([
-			[{ name: "projects/my-project/topics/ok-topic" }],
-		]);
+		mockListTopics.mockResolvedValueOnce([[{ name: "projects/my-project/topics/ok-topic" }]]);
 
 		const discovery = await plugin.discover({});
 
@@ -1326,9 +1237,7 @@ describe("GCPPlugin", () => {
 		(permError as Error & { code: number }).code = 7;
 		mockListServiceAccounts.mockRejectedValueOnce(permError);
 
-		await expect(plugin.discover({})).rejects.toThrow(
-			"Access denied while discovering GCP IAM resources",
-		);
+		await expect(plugin.discover({})).rejects.toThrow("Access denied while discovering GCP IAM resources");
 	});
 
 	// ── destroy() ─────────────────────────────────────────────────
@@ -1355,17 +1264,17 @@ describe("GCPPlugin", () => {
 	it("throws on missing required param for SA key", async () => {
 		await plugin.initialize({});
 
-		await expect(
-			plugin.execute("create-service-account-key", {}),
-		).rejects.toThrow("Missing required parameter: serviceAccountEmail");
+		await expect(plugin.execute("create-service-account-key", {})).rejects.toThrow(
+			"Missing required parameter: serviceAccountEmail",
+		);
 	});
 
 	it("throws on missing required param for create-secret", async () => {
 		await plugin.initialize({});
 
-		await expect(
-			plugin.execute("create-secret", { projectId: "my-project" }),
-		).rejects.toThrow("Missing required parameter: secretId");
+		await expect(plugin.execute("create-secret", { projectId: "my-project" })).rejects.toThrow(
+			"Missing required parameter: secretId",
+		);
 	});
 
 	it("throws on missing required param for deploy-service", async () => {
@@ -1383,9 +1292,9 @@ describe("GCPPlugin", () => {
 	it("throws on missing required param for create-topic", async () => {
 		await plugin.initialize({});
 
-		await expect(
-			plugin.execute("create-topic", { projectId: "my-project" }),
-		).rejects.toThrow("Missing required parameter: topicName");
+		await expect(plugin.execute("create-topic", { projectId: "my-project" })).rejects.toThrow(
+			"Missing required parameter: topicName",
+		);
 	});
 
 	it("throws on missing required param for publish-message", async () => {

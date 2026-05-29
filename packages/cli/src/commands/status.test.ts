@@ -28,9 +28,7 @@ describe("handleStatus", () => {
 	it("shows 'no execution found' when no state", async () => {
 		mockLoad.mockReturnValue(null);
 		await handleStatus();
-		expect(
-			consoleOutput.some((s) => s.includes("No active or previous execution")),
-		).toBe(true);
+		expect(consoleOutput.some((s) => s.includes("No active or previous execution"))).toBe(true);
 	});
 
 	it("renders execution summary when state exists", async () => {

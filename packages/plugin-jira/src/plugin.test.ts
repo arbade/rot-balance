@@ -192,9 +192,7 @@ describe("JiraPlugin", () => {
 		delete process.env.JIRA_API_TOKEN;
 
 		try {
-			await expect(plugin.initialize({})).rejects.toThrow(
-				"Jira credentials are required",
-			);
+			await expect(plugin.initialize({})).rejects.toThrow("Jira credentials are required");
 		} finally {
 			if (origHost !== undefined) process.env.JIRA_HOST = origHost;
 			if (origEmail !== undefined) process.env.JIRA_EMAIL = origEmail;
@@ -367,9 +365,7 @@ describe("JiraPlugin", () => {
 	it("search-issues rollback throws (read-only)", async () => {
 		plugin = await initPlugin();
 
-		await expect(
-			plugin.rollback("search-issues", {}, { success: true, data: {} }),
-		).rejects.toThrow("read-only");
+		await expect(plugin.rollback("search-issues", {}, { success: true, data: {} })).rejects.toThrow("read-only");
 	});
 
 	// ── create-sprint ────────────────────────────────────────────
@@ -720,11 +716,7 @@ describe("JiraPlugin", () => {
 			},
 		};
 
-		const undoFn = await plugin.rollback(
-			"add-comment",
-			{ issueKey: "PROJ-42", body: "A comment" },
-			executeResult,
-		);
+		const undoFn = await plugin.rollback("add-comment", { issueKey: "PROJ-42", body: "A comment" }, executeResult);
 
 		mockDeleteComment.mockResolvedValueOnce({});
 		await undoFn();
@@ -746,11 +738,7 @@ describe("JiraPlugin", () => {
 			rollbackData: { sprintId: "100" },
 		};
 
-		const undoFn = await plugin.rollback(
-			"create-sprint",
-			{ boardId: 1, name: "Sprint 1" },
-			executeResult,
-		);
+		const undoFn = await plugin.rollback("create-sprint", { boardId: 1, name: "Sprint 1" }, executeResult);
 
 		mockDeleteSprint.mockResolvedValueOnce({});
 		await undoFn();
@@ -936,11 +924,7 @@ describe("JiraPlugin", () => {
 			},
 		};
 
-		const undoFn = await plugin.rollback(
-			"add-watcher",
-			{ issueKey: "PROJ-42", accountId: "user-123" },
-			executeResult,
-		);
+		const undoFn = await plugin.rollback("add-watcher", { issueKey: "PROJ-42", accountId: "user-123" }, executeResult);
 
 		mockRemoveWatcher.mockResolvedValueOnce({});
 		await undoFn();
@@ -956,17 +940,15 @@ describe("JiraPlugin", () => {
 	it("execute throws on unknown action", async () => {
 		plugin = await initPlugin();
 
-		await expect(plugin.execute("nonexistent-action", {})).rejects.toThrow(
-			"Unknown action: nonexistent-action",
-		);
+		await expect(plugin.execute("nonexistent-action", {})).rejects.toThrow("Unknown action: nonexistent-action");
 	});
 
 	it("rollback throws on unknown action", async () => {
 		plugin = await initPlugin();
 
-		await expect(
-			plugin.rollback("nonexistent-action", {}, { success: true, data: {} }),
-		).rejects.toThrow("Unknown action: nonexistent-action");
+		await expect(plugin.rollback("nonexistent-action", {}, { success: true, data: {} })).rejects.toThrow(
+			"Unknown action: nonexistent-action",
+		);
 	});
 
 	// ── Error handling ────────────────────────────────────────────
@@ -1092,41 +1074,41 @@ describe("JiraPlugin", () => {
 	it("rollback for create-sprint throws when sprintId missing", async () => {
 		plugin = await initPlugin();
 
-		await expect(
-			plugin.rollback("create-sprint", {}, { success: true, data: {} }),
-		).rejects.toThrow("missing rollbackData");
+		await expect(plugin.rollback("create-sprint", {}, { success: true, data: {} })).rejects.toThrow(
+			"missing rollbackData",
+		);
 	});
 
 	it("rollback for move-to-sprint throws when data missing", async () => {
 		plugin = await initPlugin();
 
-		await expect(
-			plugin.rollback("move-to-sprint", {}, { success: true, data: {} }),
-		).rejects.toThrow("missing rollbackData");
+		await expect(plugin.rollback("move-to-sprint", {}, { success: true, data: {} })).rejects.toThrow(
+			"missing rollbackData",
+		);
 	});
 
 	it("rollback for move-to-epic throws when data missing", async () => {
 		plugin = await initPlugin();
 
-		await expect(
-			plugin.rollback("move-to-epic", {}, { success: true, data: {} }),
-		).rejects.toThrow("missing rollbackData");
+		await expect(plugin.rollback("move-to-epic", {}, { success: true, data: {} })).rejects.toThrow(
+			"missing rollbackData",
+		);
 	});
 
 	it("rollback for assign-issue throws when issueKey missing", async () => {
 		plugin = await initPlugin();
 
-		await expect(
-			plugin.rollback("assign-issue", {}, { success: true, data: {} }),
-		).rejects.toThrow("missing rollbackData");
+		await expect(plugin.rollback("assign-issue", {}, { success: true, data: {} })).rejects.toThrow(
+			"missing rollbackData",
+		);
 	});
 
 	it("rollback for add-watcher throws when data missing", async () => {
 		plugin = await initPlugin();
 
-		await expect(
-			plugin.rollback("add-watcher", {}, { success: true, data: {} }),
-		).rejects.toThrow("missing rollbackData");
+		await expect(plugin.rollback("add-watcher", {}, { success: true, data: {} })).rejects.toThrow(
+			"missing rollbackData",
+		);
 	});
 
 	// ── discover() ────────────────────────────────────────────────
@@ -1212,19 +1194,13 @@ describe("JiraPlugin", () => {
 		mockGetAllBoards.mockResolvedValueOnce({
 			values: [{ id: 1, name: "Board", type: "scrum" }],
 		});
-		mockGetAllSprints.mockRejectedValueOnce(
-			new Error("Sprint API not available"),
-		);
+		mockGetAllSprints.mockRejectedValueOnce(new Error("Sprint API not available"));
 		mockSearchForIssuesUsingJql.mockResolvedValueOnce({ issues: [] });
 
 		const discovery = await plugin.discover({});
 		// Should still have the board, just no sprints
-		expect(discovery.resources.filter((r) => r.type === "board")).toHaveLength(
-			1,
-		);
-		expect(discovery.resources.filter((r) => r.type === "sprint")).toHaveLength(
-			0,
-		);
+		expect(discovery.resources.filter((r) => r.type === "board")).toHaveLength(1);
+		expect(discovery.resources.filter((r) => r.type === "sprint")).toHaveLength(0);
 	});
 
 	it("discover handles epic search failure gracefully", async () => {
@@ -1235,9 +1211,7 @@ describe("JiraPlugin", () => {
 		mockSearchForIssuesUsingJql.mockRejectedValueOnce(new Error("JQL failed"));
 
 		const discovery = await plugin.discover({});
-		expect(discovery.resources.filter((r) => r.type === "epic")).toHaveLength(
-			0,
-		);
+		expect(discovery.resources.filter((r) => r.type === "epic")).toHaveLength(0);
 	});
 
 	// ── destroy() ─────────────────────────────────────────────────
@@ -1260,24 +1234,24 @@ describe("JiraPlugin", () => {
 	it("throws on missing required param (string)", async () => {
 		plugin = await initPlugin();
 
-		await expect(
-			plugin.execute("create-issue", { projectKey: "PROJ" }),
-		).rejects.toThrow("Missing required parameter: summary");
+		await expect(plugin.execute("create-issue", { projectKey: "PROJ" })).rejects.toThrow(
+			"Missing required parameter: summary",
+		);
 	});
 
 	it("throws on missing required param (number)", async () => {
 		plugin = await initPlugin();
 
-		await expect(
-			plugin.execute("create-sprint", { name: "Sprint" }),
-		).rejects.toThrow("Missing required parameter: boardId");
+		await expect(plugin.execute("create-sprint", { name: "Sprint" })).rejects.toThrow(
+			"Missing required parameter: boardId",
+		);
 	});
 
 	it("throws on missing required param (array)", async () => {
 		plugin = await initPlugin();
 
-		await expect(
-			plugin.execute("move-to-epic", { epicKey: "PROJ-100" }),
-		).rejects.toThrow("Missing required parameter: issueKeys");
+		await expect(plugin.execute("move-to-epic", { epicKey: "PROJ-100" })).rejects.toThrow(
+			"Missing required parameter: issueKeys",
+		);
 	});
 });

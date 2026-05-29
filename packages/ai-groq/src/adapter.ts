@@ -63,12 +63,8 @@ export class GroqAdapter implements AIEngineAdapter {
 			model: params.model,
 			messages,
 			stream: false,
-			...(params.temperature !== undefined
-				? { temperature: params.temperature }
-				: {}),
-			...(params.maxTokens !== undefined
-				? { max_tokens: params.maxTokens }
-				: {}),
+			...(params.temperature !== undefined ? { temperature: params.temperature } : {}),
+			...(params.maxTokens !== undefined ? { max_tokens: params.maxTokens } : {}),
 		};
 
 		if (params.schema) {
@@ -84,10 +80,7 @@ export class GroqAdapter implements AIEngineAdapter {
 				"jsonSchema" in (s._def as Record<string, unknown>) &&
 				typeof (s._def as Record<string, unknown>).jsonSchema === "object"
 			) {
-				schemaObj = (s._def as Record<string, unknown>).jsonSchema as Record<
-					string,
-					unknown
-				>;
+				schemaObj = (s._def as Record<string, unknown>).jsonSchema as Record<string, unknown>;
 			} else {
 				schemaObj = zodToJsonSchema(params.schema);
 			}
@@ -144,12 +137,8 @@ export class GroqAdapter implements AIEngineAdapter {
 			model: params.model,
 			messages,
 			stream: true,
-			...(params.temperature !== undefined
-				? { temperature: params.temperature }
-				: {}),
-			...(params.maxTokens !== undefined
-				? { max_tokens: params.maxTokens }
-				: {}),
+			...(params.temperature !== undefined ? { temperature: params.temperature } : {}),
+			...(params.maxTokens !== undefined ? { max_tokens: params.maxTokens } : {}),
 		};
 
 		if (params.tools && params.tools.length > 0) {
@@ -159,10 +148,7 @@ export class GroqAdapter implements AIEngineAdapter {
 		let stream: AsyncIterable<OpenAI.Chat.Completions.ChatCompletionChunk>;
 
 		try {
-			stream = await this.callWithTimeout(
-				() => this.client.chat.completions.create(requestBody),
-				params.timeout,
-			);
+			stream = await this.callWithTimeout(() => this.client.chat.completions.create(requestBody), params.timeout);
 		} catch (error) {
 			yield { type: "error", content: String(error) };
 			return;
@@ -221,9 +207,7 @@ export class GroqAdapter implements AIEngineAdapter {
 		}
 	}
 
-	private buildMessages(
-		params: GenerateParams,
-	): OpenAI.Chat.ChatCompletionMessageParam[] {
+	private buildMessages(params: GenerateParams): OpenAI.Chat.ChatCompletionMessageParam[] {
 		const messages: OpenAI.Chat.ChatCompletionMessageParam[] = [];
 
 		if (params.systemPrompt) {
@@ -243,10 +227,7 @@ export class GroqAdapter implements AIEngineAdapter {
 		return messages;
 	}
 
-	private async callWithTimeout<R>(
-		fn: () => Promise<R>,
-		timeoutMs?: number,
-	): Promise<R> {
+	private async callWithTimeout<R>(fn: () => Promise<R>, timeoutMs?: number): Promise<R> {
 		if (!timeoutMs) {
 			return fn();
 		}
@@ -254,10 +235,7 @@ export class GroqAdapter implements AIEngineAdapter {
 		return Promise.race([
 			fn(),
 			new Promise<never>((_, reject) => {
-				setTimeout(
-					() => reject(new Error(`Request timed out after ${timeoutMs}ms`)),
-					timeoutMs,
-				);
+				setTimeout(() => reject(new Error(`Request timed out after ${timeoutMs}ms`)), timeoutMs);
 			}),
 		]);
 	}
@@ -270,9 +248,7 @@ export class GroqAdapter implements AIEngineAdapter {
 				return new Error("Groq authentication failed. Check your API key.");
 			}
 			if (status === 429) {
-				return new Error(
-					"Groq rate limit exceeded. Please retry after a delay.",
-				);
+				return new Error("Groq rate limit exceeded. Please retry after a delay.");
 			}
 			if (status && status >= 500) {
 				return new Error(`Groq server error (${status}). Please retry later.`);
@@ -292,9 +268,7 @@ export class GroqAdapter implements AIEngineAdapter {
 	}
 }
 
-function mapToolDefinition(
-	tool: ToolDefinition,
-): OpenAI.Chat.ChatCompletionTool {
+function mapToolDefinition(tool: ToolDefinition): OpenAI.Chat.ChatCompletionTool {
 	return {
 		type: "function",
 		function: {
@@ -328,9 +302,7 @@ function extractZodShape(schema: unknown): Record<string, unknown> {
 	const typeName = def.typeName as string | undefined;
 
 	if (typeName === "ZodObject") {
-		const shape = def.shape as
-			| (() => Record<string, unknown>)
-			| Record<string, unknown>;
+		const shape = def.shape as (() => Record<string, unknown>) | Record<string, unknown>;
 		const resolved = typeof shape === "function" ? shape() : shape;
 		const properties: Record<string, unknown> = {};
 		const required: string[] = [];

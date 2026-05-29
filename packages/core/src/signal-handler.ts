@@ -15,16 +15,12 @@ export function setup(): void {
 
 	const handler = (signal: string) => {
 		if (!firstSignal) {
-			process.stderr.write(
-				"\nForce quit — state may be inconsistent. Run 'rot-balance status' to inspect.\n",
-			);
+			process.stderr.write("\nForce quit — state may be inconsistent. Run 'rot-balance status' to inspect.\n");
 			process.exit(1);
 		}
 
 		firstSignal = false;
-		process.stderr.write(
-			`\nReceived ${signal}, initiating graceful shutdown...\n`,
-		);
+		process.stderr.write(`\nReceived ${signal}, initiating graceful shutdown...\n`);
 
 		forceExitTimeout = setTimeout(() => {
 			process.stderr.write("\nGrace period expired, forcing exit.\n");
@@ -50,9 +46,7 @@ async function runHandlers(): Promise<void> {
 		try {
 			await handlers[i]();
 		} catch (err) {
-			const raw = scrubSecrets(
-				err instanceof Error ? err.message : String(err),
-			) as string;
+			const raw = scrubSecrets(err instanceof Error ? err.message : String(err)) as string;
 			process.stderr.write(`Shutdown handler error: ${sanitizeString(raw)}\n`);
 		}
 	}

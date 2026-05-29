@@ -286,9 +286,7 @@ export class LinearPlugin implements Plugin {
 		const apiKey = config.credentials?.apiKey ?? process.env.LINEAR_API_KEY;
 
 		if (!apiKey) {
-			throw new Error(
-				"Linear API key is required — provide credentials.apiKey or set LINEAR_API_KEY env var",
-			);
+			throw new Error("Linear API key is required — provide credentials.apiKey or set LINEAR_API_KEY env var");
 		}
 
 		this.client = new LinearClient({ apiKey });
@@ -300,10 +298,7 @@ export class LinearPlugin implements Plugin {
 
 	// ── Execute ────────────────────────────────────────────────────────
 
-	async execute(
-		action: string,
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	async execute(action: string, params: Record<string, unknown>): Promise<ActionResult> {
 		this.ensureInitialized();
 
 		switch (action) {
@@ -332,11 +327,7 @@ export class LinearPlugin implements Plugin {
 
 	// ── Rollback ───────────────────────────────────────────────────────
 
-	async rollback(
-		action: string,
-		_params: Record<string, unknown>,
-		result: ActionResult,
-	): Promise<UndoFunction> {
+	async rollback(action: string, _params: Record<string, unknown>, result: ActionResult): Promise<UndoFunction> {
 		this.ensureInitialized();
 
 		switch (action) {
@@ -434,14 +425,8 @@ export class LinearPlugin implements Plugin {
 			}
 		} catch (err) {
 			const error = err as Error;
-			if (
-				error.message.includes("authentication") ||
-				error.message.includes("401") ||
-				error.message.includes("403")
-			) {
-				throw new Error(
-					`Access denied while discovering Linear resources: ${error.message}`,
-				);
+			if (error.message.includes("authentication") || error.message.includes("401") || error.message.includes("403")) {
+				throw new Error(`Access denied while discovering Linear resources: ${error.message}`);
 			}
 			// For other errors, return partial results
 		}
@@ -455,15 +440,11 @@ export class LinearPlugin implements Plugin {
 
 	// ── Private action implementations ─────────────────────────────────
 
-	private async createIssue(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async createIssue(params: Record<string, unknown>): Promise<ActionResult> {
 		const teamId = this.requireString(params, "teamId");
 		const title = this.requireString(params, "title");
-		const description =
-			typeof params.description === "string" ? params.description : undefined;
-		const priority =
-			typeof params.priority === "number" ? params.priority : undefined;
+		const description = typeof params.description === "string" ? params.description : undefined;
+		const priority = typeof params.priority === "number" ? params.priority : undefined;
 
 		try {
 			const issuePayload = await this.client!.createIssue({
@@ -496,15 +477,11 @@ export class LinearPlugin implements Plugin {
 		}
 	}
 
-	private async updateIssue(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async updateIssue(params: Record<string, unknown>): Promise<ActionResult> {
 		const issueId = this.requireString(params, "issueId");
 		const title = typeof params.title === "string" ? params.title : undefined;
-		const description =
-			typeof params.description === "string" ? params.description : undefined;
-		const priority =
-			typeof params.priority === "number" ? params.priority : undefined;
+		const description = typeof params.description === "string" ? params.description : undefined;
+		const priority = typeof params.priority === "number" ? params.priority : undefined;
 
 		try {
 			// Fetch current issue state for rollback
@@ -540,9 +517,7 @@ export class LinearPlugin implements Plugin {
 		}
 	}
 
-	private async addComment(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async addComment(params: Record<string, unknown>): Promise<ActionResult> {
 		const issueId = this.requireString(params, "issueId");
 		const body = this.requireString(params, "body");
 
@@ -574,16 +549,13 @@ export class LinearPlugin implements Plugin {
 		}
 	}
 
-	private async createProject(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async createProject(params: Record<string, unknown>): Promise<ActionResult> {
 		const teamIds = params.teamIds as string[];
 		if (!Array.isArray(teamIds) || teamIds.length === 0) {
 			throw new Error("Missing required parameter: teamIds");
 		}
 		const name = this.requireString(params, "name");
-		const description =
-			typeof params.description === "string" ? params.description : undefined;
+		const description = typeof params.description === "string" ? params.description : undefined;
 		const state = typeof params.state === "string" ? params.state : undefined;
 
 		try {
@@ -617,9 +589,7 @@ export class LinearPlugin implements Plugin {
 		}
 	}
 
-	private async createCycle(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async createCycle(params: Record<string, unknown>): Promise<ActionResult> {
 		const teamId = this.requireString(params, "teamId");
 		const name = this.requireString(params, "name");
 		const startsAtStr = this.requireString(params, "startsAt");
@@ -655,9 +625,7 @@ export class LinearPlugin implements Plugin {
 		}
 	}
 
-	private async createLabel(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async createLabel(params: Record<string, unknown>): Promise<ActionResult> {
 		const teamId = this.requireString(params, "teamId");
 		const name = this.requireString(params, "name");
 		const color = typeof params.color === "string" ? params.color : undefined;
@@ -691,9 +659,7 @@ export class LinearPlugin implements Plugin {
 		}
 	}
 
-	private async assignIssue(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async assignIssue(params: Record<string, unknown>): Promise<ActionResult> {
 		const issueId = this.requireString(params, "issueId");
 		const assigneeId = this.requireString(params, "assigneeId");
 
@@ -722,12 +688,9 @@ export class LinearPlugin implements Plugin {
 		}
 	}
 
-	private async searchIssues(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async searchIssues(params: Record<string, unknown>): Promise<ActionResult> {
 		const query = this.requireString(params, "query");
-		const teamId =
-			typeof params.teamId === "string" ? params.teamId : undefined;
+		const teamId = typeof params.teamId === "string" ? params.teamId : undefined;
 
 		try {
 			const searchResult = await this.client!.searchIssues(query, {
@@ -753,9 +716,7 @@ export class LinearPlugin implements Plugin {
 		}
 	}
 
-	private async archiveIssueAction(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async archiveIssueAction(params: Record<string, unknown>): Promise<ActionResult> {
 		const issueId = this.requireString(params, "issueId");
 
 		try {
@@ -779,14 +740,10 @@ export class LinearPlugin implements Plugin {
 
 	// ── Rollback implementations ───────────────────────────────────────
 
-	private async rollbackCreateIssue(
-		result: ActionResult,
-	): Promise<UndoFunction> {
+	private async rollbackCreateIssue(result: ActionResult): Promise<UndoFunction> {
 		const issueId = result.rollbackData?.issueId as string;
 		if (!issueId) {
-			throw new Error(
-				"Cannot rollback create-issue: missing rollbackData (issueId)",
-			);
+			throw new Error("Cannot rollback create-issue: missing rollbackData (issueId)");
 		}
 
 		const client = this.client!;
@@ -797,19 +754,14 @@ export class LinearPlugin implements Plugin {
 		};
 	}
 
-	private async rollbackUpdateIssue(
-		result: ActionResult,
-	): Promise<UndoFunction> {
+	private async rollbackUpdateIssue(result: ActionResult): Promise<UndoFunction> {
 		const issueId = result.rollbackData?.issueId as string;
 		const previousTitle = result.rollbackData?.previousTitle as string;
-		const previousDescription = result.rollbackData
-			?.previousDescription as string;
+		const previousDescription = result.rollbackData?.previousDescription as string;
 		const previousPriority = result.rollbackData?.previousPriority as string;
 
 		if (!issueId) {
-			throw new Error(
-				"Cannot rollback update-issue: missing rollbackData (issueId)",
-			);
+			throw new Error("Cannot rollback update-issue: missing rollbackData (issueId)");
 		}
 
 		const client = this.client!;
@@ -817,23 +769,17 @@ export class LinearPlugin implements Plugin {
 		return async () => {
 			const updates: Record<string, unknown> = {};
 			if (previousTitle !== undefined) updates.title = previousTitle;
-			if (previousDescription !== undefined)
-				updates.description = previousDescription;
-			if (previousPriority !== undefined)
-				updates.priority = Number(previousPriority);
+			if (previousDescription !== undefined) updates.description = previousDescription;
+			if (previousPriority !== undefined) updates.priority = Number(previousPriority);
 
 			await client.updateIssue(issueId, updates);
 		};
 	}
 
-	private async rollbackAddComment(
-		result: ActionResult,
-	): Promise<UndoFunction> {
+	private async rollbackAddComment(result: ActionResult): Promise<UndoFunction> {
 		const commentId = result.rollbackData?.commentId as string;
 		if (!commentId) {
-			throw new Error(
-				"Cannot rollback add-comment: missing rollbackData (commentId)",
-			);
+			throw new Error("Cannot rollback add-comment: missing rollbackData (commentId)");
 		}
 
 		const client = this.client!;
@@ -843,14 +789,10 @@ export class LinearPlugin implements Plugin {
 		};
 	}
 
-	private async rollbackCreateProject(
-		result: ActionResult,
-	): Promise<UndoFunction> {
+	private async rollbackCreateProject(result: ActionResult): Promise<UndoFunction> {
 		const projectId = result.rollbackData?.projectId as string;
 		if (!projectId) {
-			throw new Error(
-				"Cannot rollback create-project: missing rollbackData (projectId)",
-			);
+			throw new Error("Cannot rollback create-project: missing rollbackData (projectId)");
 		}
 
 		const client = this.client!;
@@ -860,14 +802,10 @@ export class LinearPlugin implements Plugin {
 		};
 	}
 
-	private async rollbackCreateCycle(
-		result: ActionResult,
-	): Promise<UndoFunction> {
+	private async rollbackCreateCycle(result: ActionResult): Promise<UndoFunction> {
 		const cycleId = result.rollbackData?.cycleId as string;
 		if (!cycleId) {
-			throw new Error(
-				"Cannot rollback create-cycle: missing rollbackData (cycleId)",
-			);
+			throw new Error("Cannot rollback create-cycle: missing rollbackData (cycleId)");
 		}
 
 		const client = this.client!;
@@ -877,14 +815,10 @@ export class LinearPlugin implements Plugin {
 		};
 	}
 
-	private async rollbackCreateLabel(
-		result: ActionResult,
-	): Promise<UndoFunction> {
+	private async rollbackCreateLabel(result: ActionResult): Promise<UndoFunction> {
 		const labelId = result.rollbackData?.labelId as string;
 		if (!labelId) {
-			throw new Error(
-				"Cannot rollback create-label: missing rollbackData (labelId)",
-			);
+			throw new Error("Cannot rollback create-label: missing rollbackData (labelId)");
 		}
 
 		const client = this.client!;
@@ -894,17 +828,12 @@ export class LinearPlugin implements Plugin {
 		};
 	}
 
-	private async rollbackAssignIssue(
-		result: ActionResult,
-	): Promise<UndoFunction> {
+	private async rollbackAssignIssue(result: ActionResult): Promise<UndoFunction> {
 		const issueId = result.rollbackData?.issueId as string;
-		const previousAssigneeId = result.rollbackData
-			?.previousAssigneeId as string;
+		const previousAssigneeId = result.rollbackData?.previousAssigneeId as string;
 
 		if (!issueId) {
-			throw new Error(
-				"Cannot rollback assign-issue: missing rollbackData (issueId)",
-			);
+			throw new Error("Cannot rollback assign-issue: missing rollbackData (issueId)");
 		}
 
 		const client = this.client!;
@@ -916,14 +845,10 @@ export class LinearPlugin implements Plugin {
 		};
 	}
 
-	private async rollbackArchiveIssue(
-		result: ActionResult,
-	): Promise<UndoFunction> {
+	private async rollbackArchiveIssue(result: ActionResult): Promise<UndoFunction> {
 		const issueId = result.rollbackData?.issueId as string;
 		if (!issueId) {
-			throw new Error(
-				"Cannot rollback archive-issue: missing rollbackData (issueId)",
-			);
+			throw new Error("Cannot rollback archive-issue: missing rollbackData (issueId)");
 		}
 
 		const client = this.client!;
@@ -937,9 +862,7 @@ export class LinearPlugin implements Plugin {
 
 	private ensureInitialized(): void {
 		if (!this.client) {
-			throw new Error(
-				"LinearPlugin is not initialized. Call initialize() before using the plugin.",
-			);
+			throw new Error("LinearPlugin is not initialized. Call initialize() before using the plugin.");
 		}
 	}
 
@@ -955,11 +878,7 @@ export class LinearPlugin implements Plugin {
 		const error = err as Error;
 		const message = error.message ?? String(err);
 
-		if (
-			message.includes("authentication") ||
-			message.includes("401") ||
-			message.includes("Unauthorized")
-		) {
+		if (message.includes("authentication") || message.includes("401") || message.includes("Unauthorized")) {
 			return {
 				success: false,
 				data: {

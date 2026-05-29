@@ -253,9 +253,7 @@ describe("AWSPlugin", () => {
 	});
 
 	it("throws if not initialized", async () => {
-		await expect(plugin.execute("get-caller-identity", {})).rejects.toThrow(
-			"not initialized",
-		);
+		await expect(plugin.execute("get-caller-identity", {})).rejects.toThrow("not initialized");
 	});
 
 	// ── create-access-key ──────────────────────────────────────────
@@ -344,9 +342,7 @@ describe("AWSPlugin", () => {
 
 		expect(result.success).toBe(true);
 		expect(result.data.account).toBe("123456789012");
-		expect(result.data.arn).toBe(
-			"arn:aws:sts::123456789012:assumed-role/Admin/session",
-		);
+		expect(result.data.arn).toBe("arn:aws:sts::123456789012:assumed-role/Admin/session");
 		expect(result.data.userId).toBe("AROA3XFRBF23UEXAMPLE:session");
 	});
 
@@ -407,8 +403,7 @@ describe("AWSPlugin", () => {
 
 		// DescribeSecret throws ResourceNotFoundException
 		const notFoundErr = new Error("Secret not found");
-		(notFoundErr as Error & { name: string }).name =
-			"ResourceNotFoundException";
+		(notFoundErr as Error & { name: string }).name = "ResourceNotFoundException";
 		mockSMSend.mockRejectedValueOnce(notFoundErr);
 
 		// CreateSecret succeeds
@@ -424,9 +419,7 @@ describe("AWSPlugin", () => {
 		});
 
 		expect(result.success).toBe(true);
-		expect(result.data.arn).toBe(
-			"arn:aws:secretsmanager:us-east-1:123456789012:secret:my-secret-abc123",
-		);
+		expect(result.data.arn).toBe("arn:aws:secretsmanager:us-east-1:123456789012:secret:my-secret-abc123");
 		expect(result.data.name).toBe("my-secret");
 		expect(result.data.created).toBe(true);
 		expect(result.rollbackData?.secretName).toBe("my-secret");
@@ -652,9 +645,7 @@ describe("AWSPlugin", () => {
 
 		expect(result.success).toBe(true);
 		expect(result.data.roleName).toBe("my-lambda-role");
-		expect(result.data.arn).toBe(
-			"arn:aws:iam::123456789012:role/my-lambda-role",
-		);
+		expect(result.data.arn).toBe("arn:aws:iam::123456789012:role/my-lambda-role");
 		expect(result.data.roleId).toBe("AROAEXAMPLE123");
 		expect(result.rollbackData?.roleName).toBe("my-lambda-role");
 	});
@@ -693,14 +684,10 @@ describe("AWSPlugin", () => {
 
 		expect(result.success).toBe(true);
 		expect(result.data.roleName).toBe("my-lambda-role");
-		expect(result.data.policyArn).toBe(
-			"arn:aws:iam::aws:policy/AWSLambdaBasicExecutionRole",
-		);
+		expect(result.data.policyArn).toBe("arn:aws:iam::aws:policy/AWSLambdaBasicExecutionRole");
 		expect(result.data.attached).toBe(true);
 		expect(result.rollbackData?.roleName).toBe("my-lambda-role");
-		expect(result.rollbackData?.policyArn).toBe(
-			"arn:aws:iam::aws:policy/AWSLambdaBasicExecutionRole",
-		);
+		expect(result.rollbackData?.policyArn).toBe("arn:aws:iam::aws:policy/AWSLambdaBasicExecutionRole");
 	});
 
 	// ── invoke-lambda ─────────────────────────────────────────────
@@ -778,11 +765,7 @@ describe("AWSPlugin", () => {
 			},
 		};
 
-		const undoFn = await plugin.rollback(
-			"create-access-key",
-			{ userName: "testuser" },
-			executeResult,
-		);
+		const undoFn = await plugin.rollback("create-access-key", { userName: "testuser" }, executeResult);
 
 		// Execute the undo
 		mockIAMSend.mockResolvedValueOnce({});
@@ -850,11 +833,7 @@ describe("AWSPlugin", () => {
 			},
 		};
 
-		const undoFn = await plugin.rollback(
-			"put-secret",
-			{ secretName: "my-secret", secretValue: "val" },
-			executeResult,
-		);
+		const undoFn = await plugin.rollback("put-secret", { secretName: "my-secret", secretValue: "val" }, executeResult);
 
 		mockSMSend.mockResolvedValueOnce({});
 		await undoFn();
@@ -882,14 +861,8 @@ describe("AWSPlugin", () => {
 		};
 
 		await expect(
-			plugin.rollback(
-				"put-secret",
-				{ secretName: "my-secret", secretValue: "val" },
-				executeResult,
-			),
-		).rejects.toThrow(
-			"Cannot rollback put-secret for an existing secret update",
-		);
+			plugin.rollback("put-secret", { secretName: "my-secret", secretValue: "val" }, executeResult),
+		).rejects.toThrow("Cannot rollback put-secret for an existing secret update");
 	});
 
 	// ── Rollback: put-parameter (new parameter) ───────────────────
@@ -952,9 +925,7 @@ describe("AWSPlugin", () => {
 				},
 				executeResult,
 			),
-		).rejects.toThrow(
-			"Cannot rollback put-parameter for an existing parameter update",
-		);
+		).rejects.toThrow("Cannot rollback put-parameter for an existing parameter update");
 	});
 
 	// ── Rollback: create-iam-role ─────────────────────────────────
@@ -1049,20 +1020,16 @@ describe("AWSPlugin", () => {
 	it("rollback for get-caller-identity throws (not reversible)", async () => {
 		await plugin.initialize({});
 
-		await expect(
-			plugin.rollback("get-caller-identity", {}, { success: true, data: {} }),
-		).rejects.toThrow("not reversible");
+		await expect(plugin.rollback("get-caller-identity", {}, { success: true, data: {} })).rejects.toThrow(
+			"not reversible",
+		);
 	});
 
 	it("rollback for assume-role throws (not reversible)", async () => {
 		await plugin.initialize({});
 
 		await expect(
-			plugin.rollback(
-				"assume-role",
-				{ roleArn: "arn:...", sessionName: "s" },
-				{ success: true, data: {} },
-			),
+			plugin.rollback("assume-role", { roleArn: "arn:...", sessionName: "s" }, { success: true, data: {} }),
 		).rejects.toThrow("not reversible");
 	});
 
@@ -1070,11 +1037,7 @@ describe("AWSPlugin", () => {
 		await plugin.initialize({});
 
 		await expect(
-			plugin.rollback(
-				"get-secret",
-				{ secretName: "my-secret" },
-				{ success: true, data: {} },
-			),
+			plugin.rollback("get-secret", { secretName: "my-secret" }, { success: true, data: {} }),
 		).rejects.toThrow("not reversible");
 	});
 
@@ -1082,11 +1045,7 @@ describe("AWSPlugin", () => {
 		await plugin.initialize({});
 
 		await expect(
-			plugin.rollback(
-				"get-parameter",
-				{ name: "/foo", withDecryption: false },
-				{ success: true, data: {} },
-			),
+			plugin.rollback("get-parameter", { name: "/foo", withDecryption: false }, { success: true, data: {} }),
 		).rejects.toThrow("not reversible");
 	});
 
@@ -1107,17 +1066,15 @@ describe("AWSPlugin", () => {
 	it("execute throws on unknown action", async () => {
 		await plugin.initialize({});
 
-		await expect(plugin.execute("nonexistent-action", {})).rejects.toThrow(
-			"Unknown action: nonexistent-action",
-		);
+		await expect(plugin.execute("nonexistent-action", {})).rejects.toThrow("Unknown action: nonexistent-action");
 	});
 
 	it("rollback throws on unknown action", async () => {
 		await plugin.initialize({});
 
-		await expect(
-			plugin.rollback("nonexistent-action", {}, { success: true, data: {} }),
-		).rejects.toThrow("Unknown action: nonexistent-action");
+		await expect(plugin.rollback("nonexistent-action", {}, { success: true, data: {} })).rejects.toThrow(
+			"Unknown action: nonexistent-action",
+		);
 	});
 
 	// ── Error handling: AccessDenied ───────────────────────────────
@@ -1125,11 +1082,8 @@ describe("AWSPlugin", () => {
 	it("handles AccessDeniedException gracefully", async () => {
 		await plugin.initialize({});
 
-		const accessDeniedError = new Error(
-			"User is not authorized to perform iam:CreateAccessKey",
-		);
-		(accessDeniedError as Error & { name: string }).name =
-			"AccessDeniedException";
+		const accessDeniedError = new Error("User is not authorized to perform iam:CreateAccessKey");
+		(accessDeniedError as Error & { name: string }).name = "AccessDeniedException";
 
 		mockIAMSend.mockRejectedValueOnce(accessDeniedError);
 
@@ -1147,11 +1101,8 @@ describe("AWSPlugin", () => {
 	it("handles NoSuchEntityException gracefully", async () => {
 		await plugin.initialize({});
 
-		const noSuchEntityError = new Error(
-			"The user with name ghost does not exist",
-		);
-		(noSuchEntityError as Error & { name: string }).name =
-			"NoSuchEntityException";
+		const noSuchEntityError = new Error("The user with name ghost does not exist");
+		(noSuchEntityError as Error & { name: string }).name = "NoSuchEntityException";
 
 		mockIAMSend.mockRejectedValueOnce(noSuchEntityError);
 
@@ -1169,9 +1120,7 @@ describe("AWSPlugin", () => {
 	it("handles LimitExceededException gracefully", async () => {
 		await plugin.initialize({});
 
-		const limitError = new Error(
-			"Cannot exceed quota for AccessKeysPerUser: 2",
-		);
+		const limitError = new Error("Cannot exceed quota for AccessKeysPerUser: 2");
 		(limitError as Error & { name: string }).name = "LimitExceededException";
 
 		mockIAMSend.mockRejectedValueOnce(limitError);
@@ -1190,8 +1139,7 @@ describe("AWSPlugin", () => {
 		await plugin.initialize({});
 
 		const notFoundErr = new Error("Secret not found");
-		(notFoundErr as Error & { name: string }).name =
-			"ResourceNotFoundException";
+		(notFoundErr as Error & { name: string }).name = "ResourceNotFoundException";
 
 		mockSMSend.mockRejectedValueOnce(notFoundErr);
 
@@ -1285,9 +1233,7 @@ describe("AWSPlugin", () => {
 		await plugin.destroy();
 
 		// After destroy, execute should throw
-		await expect(plugin.execute("get-caller-identity", {})).rejects.toThrow(
-			"not initialized",
-		);
+		await expect(plugin.execute("get-caller-identity", {})).rejects.toThrow("not initialized");
 
 		// All clients should have been destroyed
 		expect(mockIAMDestroy).toHaveBeenCalled();
@@ -1302,32 +1248,30 @@ describe("AWSPlugin", () => {
 	it("throws on missing required param", async () => {
 		await plugin.initialize({});
 
-		await expect(plugin.execute("create-access-key", {})).rejects.toThrow(
-			"Missing required parameter: userName",
-		);
+		await expect(plugin.execute("create-access-key", {})).rejects.toThrow("Missing required parameter: userName");
 	});
 
 	it("throws on missing required param for assume-role", async () => {
 		await plugin.initialize({});
 
-		await expect(
-			plugin.execute("assume-role", { roleArn: "arn:..." }),
-		).rejects.toThrow("Missing required parameter: sessionName");
+		await expect(plugin.execute("assume-role", { roleArn: "arn:..." })).rejects.toThrow(
+			"Missing required parameter: sessionName",
+		);
 	});
 
 	it("throws on missing required param for put-secret", async () => {
 		await plugin.initialize({});
 
-		await expect(
-			plugin.execute("put-secret", { secretName: "my-secret" }),
-		).rejects.toThrow("Missing required parameter: secretValue");
+		await expect(plugin.execute("put-secret", { secretName: "my-secret" })).rejects.toThrow(
+			"Missing required parameter: secretValue",
+		);
 	});
 
 	it("throws on missing required param for invoke-lambda", async () => {
 		await plugin.initialize({});
 
-		await expect(
-			plugin.execute("invoke-lambda", { functionName: "fn" }),
-		).rejects.toThrow("Missing required parameter: invocationType");
+		await expect(plugin.execute("invoke-lambda", { functionName: "fn" })).rejects.toThrow(
+			"Missing required parameter: invocationType",
+		);
 	});
 });

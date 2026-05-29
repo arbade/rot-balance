@@ -1,10 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import type {
-	AIConfig,
-	ExecutionPolicy,
-	PluginConfig,
-} from "@rot-balance/core";
+import type { AIConfig, ExecutionPolicy, PluginConfig } from "@rot-balance/core";
 import { parse as parseYAML, stringify as stringifyYAML } from "yaml";
 
 // ── Config types ──────────────────────────────────────────────────
@@ -61,9 +57,7 @@ export function loadConfig(cwd?: string): RotBalanceConfig {
 	const configPath = getConfigPath(cwd);
 
 	if (!existsSync(configPath)) {
-		throw new Error(
-			`Config file not found: ${configPath}\nRun \`rot-balance init\` to create one.`,
-		);
+		throw new Error(`Config file not found: ${configPath}\nRun \`rot-balance init\` to create one.`);
 	}
 
 	const raw = readFileSync(configPath, "utf-8");

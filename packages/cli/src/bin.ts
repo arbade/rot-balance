@@ -78,13 +78,11 @@ yargs(hideBin(process.argv))
 				})
 				.option("ide", {
 					type: "string",
-					describe:
-						"Target IDE for skill files: claude-code, cursor, gemini, copilot, windsurf, opencode, codex, all",
+					describe: "Target IDE for skill files: claude-code, cursor, gemini, copilot, windsurf, opencode, codex, all",
 				})
 				.option("modules", {
 					type: "string",
-					describe:
-						"Comma-separated modules: core,security,compliance (non-interactive)",
+					describe: "Comma-separated modules: core,security,compliance (non-interactive)",
 				}),
 		async (argv) => {
 			await handleInit({

@@ -43,11 +43,7 @@ describe("mergeAgentDefinition", () => {
 		const merged = mergeAgentDefinition(baseAgent, {
 			guidelines: ["Be concise", "Check permissions"],
 		});
-		expect(merged.guidelines).toEqual([
-			"Be concise",
-			"Be accurate",
-			"Check permissions",
-		]);
+		expect(merged.guidelines).toEqual(["Be concise", "Be accurate", "Check permissions"]);
 	});
 
 	it("replaces allowedPlugins entirely", () => {

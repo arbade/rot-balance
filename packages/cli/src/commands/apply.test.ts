@@ -83,9 +83,7 @@ describe("handleApply", () => {
 	});
 
 	it("throws when plan file does not exist", async () => {
-		await expect(
-			handleApply({ plan: join(TEST_DIR, "nonexistent.json") }),
-		).rejects.toThrow("Plan file not found");
+		await expect(handleApply({ plan: join(TEST_DIR, "nonexistent.json") })).rejects.toThrow("Plan file not found");
 	});
 
 	it("executes workflow and shows success", async () => {

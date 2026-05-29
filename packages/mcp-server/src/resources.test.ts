@@ -26,10 +26,7 @@ vi.mock("@rot-balance/core", () => ({
 
 describe("registerResources", () => {
 	let server: McpServer;
-	let registeredResources: Map<
-		string,
-		{ uri: string; metadata: unknown; handler: Function }
-	>;
+	let registeredResources: Map<string, { uri: string; metadata: unknown; handler: Function }>;
 
 	beforeEach(() => {
 		vi.clearAllMocks();
@@ -73,9 +70,7 @@ describe("registerResources", () => {
 
 	describe("config resource", () => {
 		it("uses rot-balance:// URI scheme", () => {
-			expect(registeredResources.get("config")!.uri).toBe(
-				"rot-balance://config",
-			);
+			expect(registeredResources.get("config")!.uri).toBe("rot-balance://config");
 		});
 
 		it("returns not-found message when config does not exist", async () => {
@@ -84,9 +79,7 @@ describe("registerResources", () => {
 			const handler = registeredResources.get("config")!.handler;
 			const uri = new URL("rot-balance://config");
 			const result = await handler(uri);
-			expect(result.contents[0].text).toContain(
-				"No rot-balance.config.yaml found",
-			);
+			expect(result.contents[0].text).toContain("No rot-balance.config.yaml found");
 		});
 
 		it("returns config content when file exists", async () => {
@@ -113,9 +106,7 @@ describe("registerResources", () => {
 
 	describe("execution-state resource", () => {
 		it("uses rot-balance://state URI", () => {
-			expect(registeredResources.get("execution-state")!.uri).toBe(
-				"rot-balance://state",
-			);
+			expect(registeredResources.get("execution-state")!.uri).toBe("rot-balance://state");
 		});
 
 		it("returns no-execution JSON when no state exists", async () => {
@@ -147,9 +138,7 @@ describe("registerResources", () => {
 
 	describe("plugins resource", () => {
 		it("uses rot-balance://plugins URI", () => {
-			expect(registeredResources.get("plugins")!.uri).toBe(
-				"rot-balance://plugins",
-			);
+			expect(registeredResources.get("plugins")!.uri).toBe("rot-balance://plugins");
 		});
 
 		it("returns all 8 plugins", async () => {
@@ -158,16 +147,7 @@ describe("registerResources", () => {
 			const result = await handler(uri);
 			const parsed = JSON.parse(result.contents[0].text);
 			expect(Object.keys(parsed)).toEqual(
-				expect.arrayContaining([
-					"aws",
-					"github",
-					"slack",
-					"kubernetes",
-					"gcp",
-					"azure",
-					"jira",
-					"linear",
-				]),
+				expect.arrayContaining(["aws", "github", "slack", "kubernetes", "gcp", "azure", "jira", "linear"]),
 			);
 			expect(Object.keys(parsed)).toHaveLength(8);
 		});
@@ -194,9 +174,7 @@ describe("registerResources", () => {
 
 	describe("templates resource", () => {
 		it("uses rot-balance://templates URI", () => {
-			expect(registeredResources.get("templates")!.uri).toBe(
-				"rot-balance://templates",
-			);
+			expect(registeredResources.get("templates")!.uri).toBe("rot-balance://templates");
 		});
 
 		it("lists builtin templates", async () => {

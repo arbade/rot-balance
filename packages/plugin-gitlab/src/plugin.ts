@@ -193,8 +193,7 @@ export class GitLabPlugin implements Plugin {
 		},
 		"list-protected-branches": {
 			name: "list-protected-branches",
-			description:
-				"List protected branches and their access levels for a project",
+			description: "List protected branches and their access levels for a project",
 			inputSchema: {
 				type: "object",
 				required: ["projectId"],
@@ -213,8 +212,7 @@ export class GitLabPlugin implements Plugin {
 		},
 		"get-project-settings": {
 			name: "get-project-settings",
-			description:
-				"Get project settings including merge request approvals and CI/CD configuration",
+			description: "Get project settings including merge request approvals and CI/CD configuration",
 			inputSchema: {
 				type: "object",
 				required: ["projectId"],
@@ -264,9 +262,7 @@ export class GitLabPlugin implements Plugin {
 
 	async initialize(config: PluginConfig): Promise<void> {
 		if (!config.credentials?.token) {
-			throw new GitLabPluginError(
-				"GitLabPlugin requires a personal access token or project token (credentials.token)",
-			);
+			throw new GitLabPluginError("GitLabPlugin requires a personal access token or project token (credentials.token)");
 		}
 		this.token = config.credentials.token as string;
 		if (config.options?.baseUrl) {
@@ -275,10 +271,7 @@ export class GitLabPlugin implements Plugin {
 		this.initialized = true;
 	}
 
-	async execute(
-		action: string,
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	async execute(action: string, params: Record<string, unknown>): Promise<ActionResult> {
 		this.ensureInitialized();
 
 		switch (action) {
@@ -303,11 +296,7 @@ export class GitLabPlugin implements Plugin {
 		}
 	}
 
-	async rollback(
-		action: string,
-		_params: Record<string, unknown>,
-		result: ActionResult,
-	): Promise<UndoFunction> {
+	async rollback(action: string, _params: Record<string, unknown>, result: ActionResult): Promise<UndoFunction> {
 		this.ensureInitialized();
 
 		switch (action) {
@@ -318,19 +307,11 @@ export class GitLabPlugin implements Plugin {
 			case "update-project-variable":
 			case "delete-project-variable":
 			case "delete-group-variable":
-				throw new GitLabPluginError(
-					`${action} is not reversible`,
-					undefined,
-					action,
-				);
+				throw new GitLabPluginError(`${action} is not reversible`, undefined, action);
 			case "list-protected-branches":
 			case "get-project-settings":
 			case "security-scan":
-				throw new GitLabPluginError(
-					`${action} is not reversible — read-only operation`,
-					undefined,
-					action,
-				);
+				throw new GitLabPluginError(`${action} is not reversible — read-only operation`, undefined, action);
 			default:
 				throw new GitLabPluginError(`Unknown action for rollback: ${action}`);
 		}
@@ -345,9 +326,7 @@ export class GitLabPlugin implements Plugin {
 
 		try {
 			// Discover groups the authenticated user belongs to
-			const groups = await this.paginateGet<GitLabGroup>(
-				"/groups?min_access_level=10",
-			);
+			const groups = await this.paginateGet<GitLabGroup>("/groups?min_access_level=10");
 
 			for (const group of groups) {
 				resources.push({
@@ -363,9 +342,7 @@ export class GitLabPlugin implements Plugin {
 
 				// Group CI/CD variables
 				try {
-					const vars = await this.apiGetArray<GitLabVariable>(
-						`/groups/${group.id}/variables`,
-					);
+					const vars = await this.apiGetArray<GitLabVariable>(`/groups/${group.id}/variables`);
 					for (const v of vars) {
 						resources.push({
 							id: `group:${group.id}/var:${v.key}`,
@@ -386,9 +363,7 @@ export class GitLabPlugin implements Plugin {
 
 				// Projects within the group
 				try {
-					const projects = await this.paginateGet<GitLabProject>(
-						`/groups/${group.id}/projects?include_subgroups=true`,
-					);
+					const projects = await this.paginateGet<GitLabProject>(`/groups/${group.id}/projects?include_subgroups=true`);
 
 					for (const project of projects) {
 						resources.push({
@@ -412,9 +387,7 @@ export class GitLabPlugin implements Plugin {
 
 			// Discover personal projects not in any group
 			try {
-				const personalProjects = await this.paginateGet<GitLabProject>(
-					"/projects?owned=true&membership=true",
-				);
+				const personalProjects = await this.paginateGet<GitLabProject>("/projects?owned=true&membership=true");
 
 				for (const project of personalProjects) {
 					if (resources.some((r) => r.id === String(project.id))) continue;
@@ -454,9 +427,7 @@ export class GitLabPlugin implements Plugin {
 
 	// ── Action implementations ─────────────────────────────────────
 
-	private async createProjectVariable(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async createProjectVariable(params: Record<string, unknown>): Promise<ActionResult> {
 		const projectId = this.requireNumber(params, "projectId");
 		const key = this.requireString(params, "key");
 		const value = this.requireString(params, "value");
@@ -465,17 +436,14 @@ export class GitLabPlugin implements Plugin {
 		const environmentScope = (params.environmentScope as string) ?? "*";
 
 		try {
-			const body = await this.apiPost<GitLabVariable>(
-				`/projects/${projectId}/variables`,
-				{
-					key,
-					value,
-					protected: isProtected,
-					masked,
-					environment_scope: environmentScope,
-					variable_type: "env_var",
-				},
-			);
+			const body = await this.apiPost<GitLabVariable>(`/projects/${projectId}/variables`, {
+				key,
+				value,
+				protected: isProtected,
+				masked,
+				environment_scope: environmentScope,
+				variable_type: "env_var",
+			});
 
 			return {
 				success: true,
@@ -487,9 +455,7 @@ export class GitLabPlugin implements Plugin {
 		}
 	}
 
-	private async updateProjectVariable(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async updateProjectVariable(params: Record<string, unknown>): Promise<ActionResult> {
 		const projectId = this.requireNumber(params, "projectId");
 		const key = this.requireString(params, "key");
 		const value = this.requireString(params, "value");
@@ -499,18 +465,13 @@ export class GitLabPlugin implements Plugin {
 
 		try {
 			const filter =
-				environmentScope !== "*"
-					? `?filter[environment_scope]=${encodeURIComponent(environmentScope)}`
-					: "";
-			await this.apiPut(
-				`/projects/${projectId}/variables/${encodeURIComponent(key)}${filter}`,
-				{
-					value,
-					protected: isProtected,
-					masked,
-					environment_scope: environmentScope,
-				},
-			);
+				environmentScope !== "*" ? `?filter[environment_scope]=${encodeURIComponent(environmentScope)}` : "";
+			await this.apiPut(`/projects/${projectId}/variables/${encodeURIComponent(key)}${filter}`, {
+				value,
+				protected: isProtected,
+				masked,
+				environment_scope: environmentScope,
+			});
 
 			return {
 				success: true,
@@ -521,21 +482,15 @@ export class GitLabPlugin implements Plugin {
 		}
 	}
 
-	private async deleteProjectVariable(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async deleteProjectVariable(params: Record<string, unknown>): Promise<ActionResult> {
 		const projectId = this.requireNumber(params, "projectId");
 		const key = this.requireString(params, "key");
 		const environmentScope = (params.environmentScope as string) ?? "*";
 
 		try {
 			const filter =
-				environmentScope !== "*"
-					? `?filter[environment_scope]=${encodeURIComponent(environmentScope)}`
-					: "";
-			await this.apiDelete(
-				`/projects/${projectId}/variables/${encodeURIComponent(key)}${filter}`,
-			);
+				environmentScope !== "*" ? `?filter[environment_scope]=${encodeURIComponent(environmentScope)}` : "";
+			await this.apiDelete(`/projects/${projectId}/variables/${encodeURIComponent(key)}${filter}`);
 
 			return {
 				success: true,
@@ -546,9 +501,7 @@ export class GitLabPlugin implements Plugin {
 		}
 	}
 
-	private async createGroupVariable(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async createGroupVariable(params: Record<string, unknown>): Promise<ActionResult> {
 		const groupId = this.requireNumber(params, "groupId");
 		const key = this.requireString(params, "key");
 		const value = this.requireString(params, "value");
@@ -557,17 +510,14 @@ export class GitLabPlugin implements Plugin {
 		const environmentScope = (params.environmentScope as string) ?? "*";
 
 		try {
-			const body = await this.apiPost<GitLabVariable>(
-				`/groups/${groupId}/variables`,
-				{
-					key,
-					value,
-					protected: isProtected,
-					masked,
-					environment_scope: environmentScope,
-					variable_type: "env_var",
-				},
-			);
+			const body = await this.apiPost<GitLabVariable>(`/groups/${groupId}/variables`, {
+				key,
+				value,
+				protected: isProtected,
+				masked,
+				environment_scope: environmentScope,
+				variable_type: "env_var",
+			});
 
 			return {
 				success: true,
@@ -579,31 +529,23 @@ export class GitLabPlugin implements Plugin {
 		}
 	}
 
-	private async deleteGroupVariable(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async deleteGroupVariable(params: Record<string, unknown>): Promise<ActionResult> {
 		const groupId = this.requireNumber(params, "groupId");
 		const key = this.requireString(params, "key");
 
 		try {
-			await this.apiDelete(
-				`/groups/${groupId}/variables/${encodeURIComponent(key)}`,
-			);
+			await this.apiDelete(`/groups/${groupId}/variables/${encodeURIComponent(key)}`);
 			return { success: true, data: { deleted: true } };
 		} catch (err) {
 			return this.errorResult(err, "delete-group-variable");
 		}
 	}
 
-	private async listProtectedBranches(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async listProtectedBranches(params: Record<string, unknown>): Promise<ActionResult> {
 		const projectId = this.requireNumber(params, "projectId");
 
 		try {
-			const branches = await this.paginateGet<ProtectedBranch>(
-				`/projects/${projectId}/protected_branches`,
-			);
+			const branches = await this.paginateGet<ProtectedBranch>(`/projects/${projectId}/protected_branches`);
 
 			return {
 				success: true,
@@ -629,9 +571,7 @@ export class GitLabPlugin implements Plugin {
 		}
 	}
 
-	private async getProjectSettings(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async getProjectSettings(params: Record<string, unknown>): Promise<ActionResult> {
 		const projectId = this.requireNumber(params, "projectId");
 
 		try {
@@ -656,10 +596,8 @@ export class GitLabPlugin implements Plugin {
 					ciConfigPath: project.ci_config_path ?? ".gitlab-ci.yml",
 					mergeRequestsEnabled: project.merge_requests_enabled ?? false,
 					approvalsBeforeMerge: project.approvals_before_merge ?? 0,
-					requirePipelineSuccess:
-						project.only_allow_merge_if_pipeline_succeeds ?? false,
-					requireAllDiscussionsResolved:
-						project.only_allow_merge_if_all_discussions_are_resolved ?? false,
+					requirePipelineSuccess: project.only_allow_merge_if_pipeline_succeeds ?? false,
+					requireAllDiscussionsResolved: project.only_allow_merge_if_all_discussions_are_resolved ?? false,
 					containerRegistryEnabled: project.container_registry_enabled ?? false,
 					sharedRunnersEnabled: project.shared_runners_enabled ?? false,
 				},
@@ -669,9 +607,7 @@ export class GitLabPlugin implements Plugin {
 		}
 	}
 
-	private async securityScan(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async securityScan(params: Record<string, unknown>): Promise<ActionResult> {
 		const groupId = this.requireNumber(params, "groupId");
 		const findings: Array<{
 			severity: string;
@@ -682,9 +618,7 @@ export class GitLabPlugin implements Plugin {
 		const projectResults: Record<string, unknown> = {};
 
 		try {
-			const projects = await this.paginateGet<GitLabProject>(
-				`/groups/${groupId}/projects?include_subgroups=true`,
-			);
+			const projects = await this.paginateGet<GitLabProject>(`/groups/${groupId}/projects?include_subgroups=true`);
 
 			for (const project of projects) {
 				const fullPath = project.path_with_namespace;
@@ -692,12 +626,8 @@ export class GitLabPlugin implements Plugin {
 
 				// Check protected branches
 				try {
-					const branches = await this.paginateGet<ProtectedBranch>(
-						`/projects/${project.id}/protected_branches`,
-					);
-					const defaultProtected = branches.some(
-						(b) => b.name === project.default_branch,
-					);
+					const branches = await this.paginateGet<ProtectedBranch>(`/projects/${project.id}/protected_branches`);
+					const defaultProtected = branches.some((b) => b.name === project.default_branch);
 					if (!defaultProtected) {
 						projectFindings.push({
 							severity: "high",
@@ -712,8 +642,7 @@ export class GitLabPlugin implements Plugin {
 							severity: "high",
 							check: "GL-SEC-002",
 							project: fullPath,
-							message:
-								"Force push is allowed on one or more protected branches",
+							message: "Force push is allowed on one or more protected branches",
 						});
 					}
 				} catch {
@@ -722,11 +651,8 @@ export class GitLabPlugin implements Plugin {
 
 				// Check CI/CD variables for unmasked secrets
 				try {
-					const vars = await this.apiGetArray<GitLabVariable>(
-						`/projects/${project.id}/variables`,
-					);
-					const suspiciousKeys =
-						/(?:secret|password|token|key|api_key|private)/i;
+					const vars = await this.apiGetArray<GitLabVariable>(`/projects/${project.id}/variables`);
+					const suspiciousKeys = /(?:secret|password|token|key|api_key|private)/i;
 					for (const v of vars) {
 						if (suspiciousKeys.test(v.key) && !v.masked) {
 							projectFindings.push({
@@ -768,9 +694,7 @@ export class GitLabPlugin implements Plugin {
 
 			// Check group-level variables
 			try {
-				const groupVars = await this.apiGetArray<GitLabVariable>(
-					`/groups/${groupId}/variables`,
-				);
+				const groupVars = await this.apiGetArray<GitLabVariable>(`/groups/${groupId}/variables`);
 				const suspiciousKeys = /(?:secret|password|token|key|api_key|private)/i;
 				for (const v of groupVars) {
 					if (suspiciousKeys.test(v.key) && !v.masked) {
@@ -789,20 +713,13 @@ export class GitLabPlugin implements Plugin {
 			return this.errorResult(err, "security-scan");
 		}
 
-		const criticalCount = findings.filter(
-			(f) => f.severity === "critical",
-		).length;
+		const criticalCount = findings.filter((f) => f.severity === "critical").length;
 		const highCount = findings.filter((f) => f.severity === "high").length;
 		const mediumCount = findings.filter((f) => f.severity === "medium").length;
 		const maxPenalty = findings.length * 10;
 		const actualPenalty = criticalCount * 10 + highCount * 5 + mediumCount * 2;
 		const overallScore =
-			maxPenalty > 0
-				? Math.max(
-						0,
-						Math.round(((maxPenalty - actualPenalty) / maxPenalty) * 100),
-					)
-				: 100;
+			maxPenalty > 0 ? Math.max(0, Math.round(((maxPenalty - actualPenalty) / maxPenalty) * 100)) : 100;
 
 		return {
 			success: true,
@@ -833,18 +750,14 @@ export class GitLabPlugin implements Plugin {
 
 	// ── Rollback implementations ───────────────────────────────────
 
-	private async rollbackCreateProjectVariable(
-		result: ActionResult,
-	): Promise<UndoFunction> {
+	private async rollbackCreateProjectVariable(result: ActionResult): Promise<UndoFunction> {
 		const { projectId, key, environmentScope } = result.rollbackData as {
 			projectId: number;
 			key: string;
 			environmentScope: string;
 		};
 		if (!projectId || !key) {
-			throw new GitLabPluginError(
-				"Missing rollbackData for create-project-variable",
-			);
+			throw new GitLabPluginError("Missing rollbackData for create-project-variable");
 		}
 		const baseUrl = this.baseUrl;
 		const token = this.token;
@@ -853,46 +766,37 @@ export class GitLabPlugin implements Plugin {
 				environmentScope && environmentScope !== "*"
 					? `?filter[environment_scope]=${encodeURIComponent(environmentScope)}`
 					: "";
-			await fetch(
-				`${baseUrl}/api/v4/projects/${projectId}/variables/${encodeURIComponent(key)}${filter}`,
-				{ method: "DELETE", headers: { "PRIVATE-TOKEN": token } },
-			);
+			await fetch(`${baseUrl}/api/v4/projects/${projectId}/variables/${encodeURIComponent(key)}${filter}`, {
+				method: "DELETE",
+				headers: { "PRIVATE-TOKEN": token },
+			});
 		};
 	}
 
-	private async rollbackCreateGroupVariable(
-		result: ActionResult,
-	): Promise<UndoFunction> {
+	private async rollbackCreateGroupVariable(result: ActionResult): Promise<UndoFunction> {
 		const { groupId, key } = result.rollbackData as {
 			groupId: number;
 			key: string;
 		};
 		if (!groupId || !key) {
-			throw new GitLabPluginError(
-				"Missing rollbackData for create-group-variable",
-			);
+			throw new GitLabPluginError("Missing rollbackData for create-group-variable");
 		}
 		const baseUrl = this.baseUrl;
 		const token = this.token;
 		return async () => {
-			await fetch(
-				`${baseUrl}/api/v4/groups/${groupId}/variables/${encodeURIComponent(key)}`,
-				{ method: "DELETE", headers: { "PRIVATE-TOKEN": token } },
-			);
+			await fetch(`${baseUrl}/api/v4/groups/${groupId}/variables/${encodeURIComponent(key)}`, {
+				method: "DELETE",
+				headers: { "PRIVATE-TOKEN": token },
+			});
 		};
 	}
 
 	// ── Discovery helpers ──────────────────────────────────────────
 
-	private async discoverProjectResources(
-		project: GitLabProject,
-		resources: SanitizedResource[],
-	): Promise<void> {
+	private async discoverProjectResources(project: GitLabProject, resources: SanitizedResource[]): Promise<void> {
 		// CI/CD variables
 		try {
-			const vars = await this.apiGetArray<GitLabVariable>(
-				`/projects/${project.id}/variables`,
-			);
+			const vars = await this.apiGetArray<GitLabVariable>(`/projects/${project.id}/variables`);
 			for (const v of vars) {
 				resources.push({
 					id: `project:${project.id}/var:${v.key}`,
@@ -914,9 +818,7 @@ export class GitLabPlugin implements Plugin {
 
 		// Protected branches
 		try {
-			const branches = await this.paginateGet<ProtectedBranch>(
-				`/projects/${project.id}/protected_branches`,
-			);
+			const branches = await this.paginateGet<ProtectedBranch>(`/projects/${project.id}/protected_branches`);
 			for (const b of branches) {
 				resources.push({
 					id: `project:${project.id}/branch:${b.id}`,
@@ -946,10 +848,7 @@ export class GitLabPlugin implements Plugin {
 			headers: { "PRIVATE-TOKEN": this.token, Accept: "application/json" },
 		});
 		if (!resp.ok) {
-			throw new GitLabPluginError(
-				`GET ${path}: ${resp.status} ${resp.statusText}`,
-				resp.status,
-			);
+			throw new GitLabPluginError(`GET ${path}: ${resp.status} ${resp.statusText}`, resp.status);
 		}
 		return resp.json() as Promise<T>;
 	}
@@ -970,10 +869,7 @@ export class GitLabPlugin implements Plugin {
 		});
 		if (!resp.ok) {
 			const text = await resp.text().catch(() => "");
-			throw new GitLabPluginError(
-				`POST ${path}: ${resp.status} ${resp.statusText} — ${text}`,
-				resp.status,
-			);
+			throw new GitLabPluginError(`POST ${path}: ${resp.status} ${resp.statusText} — ${text}`, resp.status);
 		}
 		return resp.json() as Promise<T>;
 	}
@@ -990,10 +886,7 @@ export class GitLabPlugin implements Plugin {
 		});
 		if (!resp.ok) {
 			const text = await resp.text().catch(() => "");
-			throw new GitLabPluginError(
-				`PUT ${path}: ${resp.status} ${resp.statusText} — ${text}`,
-				resp.status,
-			);
+			throw new GitLabPluginError(`PUT ${path}: ${resp.status} ${resp.statusText} — ${text}`, resp.status);
 		}
 	}
 
@@ -1003,10 +896,7 @@ export class GitLabPlugin implements Plugin {
 			headers: { "PRIVATE-TOKEN": this.token },
 		});
 		if (!resp.ok && resp.status !== 404) {
-			throw new GitLabPluginError(
-				`DELETE ${path}: ${resp.status} ${resp.statusText}`,
-				resp.status,
-			);
+			throw new GitLabPluginError(`DELETE ${path}: ${resp.status} ${resp.statusText}`, resp.status);
 		}
 	}
 
@@ -1017,26 +907,18 @@ export class GitLabPlugin implements Plugin {
 
 		while (true) {
 			const separator = path.includes("?") ? "&" : "?";
-			const url = this.apiUrl(
-				`${path}${separator}page=${page}&per_page=${perPage}`,
-			);
+			const url = this.apiUrl(`${path}${separator}page=${page}&per_page=${perPage}`);
 			const resp = await fetch(url, {
 				method: "GET",
 				headers: { "PRIVATE-TOKEN": this.token, Accept: "application/json" },
 			});
 			if (!resp.ok) {
-				throw new GitLabPluginError(
-					`GET ${path} (page ${page}): ${resp.status} ${resp.statusText}`,
-					resp.status,
-				);
+				throw new GitLabPluginError(`GET ${path} (page ${page}): ${resp.status} ${resp.statusText}`, resp.status);
 			}
 			const items: T[] = (await resp.json()) as T[];
 			all.push(...items);
 
-			const totalPages = Number.parseInt(
-				resp.headers.get("x-total-pages") ?? "1",
-				10,
-			);
+			const totalPages = Number.parseInt(resp.headers.get("x-total-pages") ?? "1", 10);
 			if (page >= totalPages || items.length === 0) break;
 			page++;
 		}
@@ -1048,9 +930,7 @@ export class GitLabPlugin implements Plugin {
 
 	private ensureInitialized(): void {
 		if (!this.initialized) {
-			throw new GitLabPluginError(
-				"GitLabPlugin is not initialized. Call initialize() first.",
-			);
+			throw new GitLabPluginError("GitLabPlugin is not initialized. Call initialize() first.");
 		}
 	}
 

@@ -74,8 +74,7 @@ export class BitbucketPlugin implements Plugin {
 	readonly actions: Record<string, ActionDefinition> = {
 		"create-pipeline-variable": {
 			name: "create-pipeline-variable",
-			description:
-				"Create a pipeline variable (secret or plain) on a repository",
+			description: "Create a pipeline variable (secret or plain) on a repository",
 			inputSchema: {
 				type: "object",
 				required: ["workspace", "repoSlug", "key", "value", "secured"],
@@ -104,14 +103,7 @@ export class BitbucketPlugin implements Plugin {
 			description: "Update an existing pipeline variable value",
 			inputSchema: {
 				type: "object",
-				required: [
-					"workspace",
-					"repoSlug",
-					"variableUuid",
-					"key",
-					"value",
-					"secured",
-				],
+				required: ["workspace", "repoSlug", "variableUuid", "key", "value", "secured"],
 				properties: {
 					workspace: { type: "string" },
 					repoSlug: { type: "string" },
@@ -205,14 +197,7 @@ export class BitbucketPlugin implements Plugin {
 			description: "Create a deployment environment variable",
 			inputSchema: {
 				type: "object",
-				required: [
-					"workspace",
-					"repoSlug",
-					"environmentUuid",
-					"key",
-					"value",
-					"secured",
-				],
+				required: ["workspace", "repoSlug", "environmentUuid", "key", "value", "secured"],
 				properties: {
 					workspace: { type: "string" },
 					repoSlug: { type: "string" },
@@ -258,8 +243,7 @@ export class BitbucketPlugin implements Plugin {
 		},
 		"get-repository-settings": {
 			name: "get-repository-settings",
-			description:
-				"Get repository settings including pipeline configuration and branch model",
+			description: "Get repository settings including pipeline configuration and branch model",
 			inputSchema: {
 				type: "object",
 				required: ["workspace", "repoSlug"],
@@ -311,13 +295,10 @@ export class BitbucketPlugin implements Plugin {
 	async initialize(config: PluginConfig): Promise<void> {
 		if (config.credentials?.token) {
 			this.authHeader = `Bearer ${config.credentials.token}`;
-		} else if (
-			config.credentials?.username &&
-			config.credentials?.appPassword
-		) {
-			const encoded = Buffer.from(
-				`${config.credentials.username}:${config.credentials.appPassword}`,
-			).toString("base64");
+		} else if (config.credentials?.username && config.credentials?.appPassword) {
+			const encoded = Buffer.from(`${config.credentials.username}:${config.credentials.appPassword}`).toString(
+				"base64",
+			);
 			this.authHeader = `Basic ${encoded}`;
 		} else {
 			throw new BitbucketPluginError(
@@ -327,10 +308,7 @@ export class BitbucketPlugin implements Plugin {
 		this.initialized = true;
 	}
 
-	async execute(
-		action: string,
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	async execute(action: string, params: Record<string, unknown>): Promise<ActionResult> {
 		this.ensureInitialized();
 
 		switch (action) {
@@ -357,11 +335,7 @@ export class BitbucketPlugin implements Plugin {
 		}
 	}
 
-	async rollback(
-		action: string,
-		_params: Record<string, unknown>,
-		result: ActionResult,
-	): Promise<UndoFunction> {
+	async rollback(action: string, _params: Record<string, unknown>, result: ActionResult): Promise<UndoFunction> {
 		this.ensureInitialized();
 
 		switch (action) {
@@ -374,23 +348,13 @@ export class BitbucketPlugin implements Plugin {
 			case "update-pipeline-variable":
 			case "delete-pipeline-variable":
 			case "delete-workspace-variable":
-				throw new BitbucketPluginError(
-					`${action} is not reversible`,
-					undefined,
-					action,
-				);
+				throw new BitbucketPluginError(`${action} is not reversible`, undefined, action);
 			case "list-branch-restrictions":
 			case "get-repository-settings":
 			case "security-scan":
-				throw new BitbucketPluginError(
-					`${action} is not reversible — read-only operation`,
-					undefined,
-					action,
-				);
+				throw new BitbucketPluginError(`${action} is not reversible — read-only operation`, undefined, action);
 			default:
-				throw new BitbucketPluginError(
-					`Unknown action for rollback: ${action}`,
-				);
+				throw new BitbucketPluginError(`Unknown action for rollback: ${action}`);
 		}
 	}
 
@@ -402,9 +366,7 @@ export class BitbucketPlugin implements Plugin {
 		const resources: SanitizedResource[] = [];
 
 		try {
-			const workspaces = await this.paginate<BitbucketWorkspace>(
-				`${BB_API}/workspaces`,
-			);
+			const workspaces = await this.paginate<BitbucketWorkspace>(`${BB_API}/workspaces`);
 
 			for (const ws of workspaces) {
 				resources.push({
@@ -417,9 +379,7 @@ export class BitbucketPlugin implements Plugin {
 				});
 
 				try {
-					const repos = await this.paginate<BitbucketRepo>(
-						`${BB_API}/repositories/${ws.slug}`,
-					);
+					const repos = await this.paginate<BitbucketRepo>(`${BB_API}/repositories/${ws.slug}`);
 
 					for (const repo of repos) {
 						resources.push({
@@ -435,12 +395,7 @@ export class BitbucketPlugin implements Plugin {
 							},
 						});
 
-						await this.discoverRepoResources(
-							ws.slug,
-							repo.slug,
-							repo.full_name,
-							resources,
-						);
+						await this.discoverRepoResources(ws.slug, repo.slug, repo.full_name, resources);
 					}
 				} catch {
 					/* continue on error */
@@ -464,9 +419,7 @@ export class BitbucketPlugin implements Plugin {
 
 	// ── Action implementations ─────────────────────────────────────
 
-	private async createPipelineVariable(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async createPipelineVariable(params: Record<string, unknown>): Promise<ActionResult> {
 		const workspace = this.requireString(params, "workspace");
 		const repoSlug = this.requireString(params, "repoSlug");
 		const key = this.requireString(params, "key");
@@ -489,9 +442,7 @@ export class BitbucketPlugin implements Plugin {
 		}
 	}
 
-	private async updatePipelineVariable(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async updatePipelineVariable(params: Record<string, unknown>): Promise<ActionResult> {
 		const workspace = this.requireString(params, "workspace");
 		const repoSlug = this.requireString(params, "repoSlug");
 		const variableUuid = this.requireString(params, "variableUuid");
@@ -514,9 +465,7 @@ export class BitbucketPlugin implements Plugin {
 		}
 	}
 
-	private async deletePipelineVariable(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async deletePipelineVariable(params: Record<string, unknown>): Promise<ActionResult> {
 		const workspace = this.requireString(params, "workspace");
 		const repoSlug = this.requireString(params, "repoSlug");
 		const variableUuid = this.requireString(params, "variableUuid");
@@ -535,9 +484,7 @@ export class BitbucketPlugin implements Plugin {
 		}
 	}
 
-	private async createWorkspaceVariable(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async createWorkspaceVariable(params: Record<string, unknown>): Promise<ActionResult> {
 		const workspace = this.requireString(params, "workspace");
 		const key = this.requireString(params, "key");
 		const value = this.requireString(params, "value");
@@ -559,9 +506,7 @@ export class BitbucketPlugin implements Plugin {
 		}
 	}
 
-	private async deleteWorkspaceVariable(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async deleteWorkspaceVariable(params: Record<string, unknown>): Promise<ActionResult> {
 		const workspace = this.requireString(params, "workspace");
 		const variableUuid = this.requireString(params, "variableUuid");
 
@@ -579,9 +524,7 @@ export class BitbucketPlugin implements Plugin {
 		}
 	}
 
-	private async createDeploymentVariable(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async createDeploymentVariable(params: Record<string, unknown>): Promise<ActionResult> {
 		const workspace = this.requireString(params, "workspace");
 		const repoSlug = this.requireString(params, "repoSlug");
 		const environmentUuid = this.requireString(params, "environmentUuid");
@@ -610,9 +553,7 @@ export class BitbucketPlugin implements Plugin {
 		}
 	}
 
-	private async listBranchRestrictions(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async listBranchRestrictions(params: Record<string, unknown>): Promise<ActionResult> {
 		const workspace = this.requireString(params, "workspace");
 		const repoSlug = this.requireString(params, "repoSlug");
 
@@ -639,16 +580,12 @@ export class BitbucketPlugin implements Plugin {
 		}
 	}
 
-	private async getRepositorySettings(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async getRepositorySettings(params: Record<string, unknown>): Promise<ActionResult> {
 		const workspace = this.requireString(params, "workspace");
 		const repoSlug = this.requireString(params, "repoSlug");
 
 		try {
-			const repo = await this.apiGet<BitbucketRepo>(
-				`${BB_API}/repositories/${workspace}/${repoSlug}`,
-			);
+			const repo = await this.apiGet<BitbucketRepo>(`${BB_API}/repositories/${workspace}/${repoSlug}`);
 
 			let pipelinesEnabled = false;
 			try {
@@ -662,9 +599,7 @@ export class BitbucketPlugin implements Plugin {
 
 			let branchingModel: unknown = null;
 			try {
-				branchingModel = await this.apiGet(
-					`${BB_API}/repositories/${workspace}/${repoSlug}/branching-model`,
-				);
+				branchingModel = await this.apiGet(`${BB_API}/repositories/${workspace}/${repoSlug}/branching-model`);
 			} catch {
 				/* branching model not configured */
 			}
@@ -677,9 +612,7 @@ export class BitbucketPlugin implements Plugin {
 					mainBranch: repo.mainbranch?.name ?? "main",
 					pipelinesEnabled,
 					branchingModel,
-					project: repo.project
-						? { key: repo.project.key, name: repo.project.name }
-						: null,
+					project: repo.project ? { key: repo.project.key, name: repo.project.name } : null,
 				},
 			};
 		} catch (err) {
@@ -687,9 +620,7 @@ export class BitbucketPlugin implements Plugin {
 		}
 	}
 
-	private async securityScan(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async securityScan(params: Record<string, unknown>): Promise<ActionResult> {
 		const workspace = this.requireString(params, "workspace");
 		const findings: Array<{
 			severity: string;
@@ -700,9 +631,7 @@ export class BitbucketPlugin implements Plugin {
 		const repoResults: Record<string, unknown> = {};
 
 		try {
-			const repos = await this.paginate<BitbucketRepo>(
-				`${BB_API}/repositories/${workspace}`,
-			);
+			const repos = await this.paginate<BitbucketRepo>(`${BB_API}/repositories/${workspace}`);
 
 			for (const repo of repos) {
 				const slug = repo.slug;
@@ -715,9 +644,7 @@ export class BitbucketPlugin implements Plugin {
 						`${BB_API}/repositories/${workspace}/${slug}/branch-restrictions`,
 					);
 					const mainBranch = repo.mainbranch?.name ?? "main";
-					const mainProtected = restrictions.some(
-						(r) => r.pattern === mainBranch || r.pattern === `${mainBranch}/*`,
-					);
+					const mainProtected = restrictions.some((r) => r.pattern === mainBranch || r.pattern === `${mainBranch}/*`);
 					if (!mainProtected) {
 						repoFindings.push({
 							severity: "high",
@@ -726,9 +653,7 @@ export class BitbucketPlugin implements Plugin {
 							message: `Main branch "${mainBranch}" has no branch restrictions`,
 						});
 					}
-					const hasPushRestriction = restrictions.some(
-						(r) => r.kind === "push",
-					);
+					const hasPushRestriction = restrictions.some((r) => r.kind === "push");
 					if (!hasPushRestriction) {
 						repoFindings.push({
 							severity: "high",
@@ -746,8 +671,7 @@ export class BitbucketPlugin implements Plugin {
 					const variables = await this.paginate<PipelineVariable>(
 						`${BB_API}/repositories/${workspace}/${slug}/pipelines_config/variables/`,
 					);
-					const suspiciousKeys =
-						/(?:secret|password|token|key|api_key|private)/i;
+					const suspiciousKeys = /(?:secret|password|token|key|api_key|private)/i;
 					for (const v of variables) {
 						if (suspiciousKeys.test(v.key) && !v.secured) {
 							repoFindings.push({
@@ -782,20 +706,13 @@ export class BitbucketPlugin implements Plugin {
 			return this.errorResult(err, "security-scan");
 		}
 
-		const criticalCount = findings.filter(
-			(f) => f.severity === "critical",
-		).length;
+		const criticalCount = findings.filter((f) => f.severity === "critical").length;
 		const highCount = findings.filter((f) => f.severity === "high").length;
 		const mediumCount = findings.filter((f) => f.severity === "medium").length;
 		const maxPenalty = findings.length * 10;
 		const actualPenalty = criticalCount * 10 + highCount * 5 + mediumCount * 2;
 		const overallScore =
-			maxPenalty > 0
-				? Math.max(
-						0,
-						Math.round(((maxPenalty - actualPenalty) / maxPenalty) * 100),
-					)
-				: 100;
+			maxPenalty > 0 ? Math.max(0, Math.round(((maxPenalty - actualPenalty) / maxPenalty) * 100)) : 100;
 
 		return {
 			success: true,
@@ -826,18 +743,14 @@ export class BitbucketPlugin implements Plugin {
 
 	// ── Rollback implementations ───────────────────────────────────
 
-	private async rollbackCreatePipelineVariable(
-		result: ActionResult,
-	): Promise<UndoFunction> {
+	private async rollbackCreatePipelineVariable(result: ActionResult): Promise<UndoFunction> {
 		const { workspace, repoSlug, variableUuid } = result.rollbackData as {
 			workspace: string;
 			repoSlug: string;
 			variableUuid: string;
 		};
 		if (!workspace || !repoSlug || !variableUuid) {
-			throw new BitbucketPluginError(
-				"Missing rollbackData for create-pipeline-variable",
-			);
+			throw new BitbucketPluginError("Missing rollbackData for create-pipeline-variable");
 		}
 		const authHeader = this.authHeader;
 		return async () => {
@@ -848,41 +761,32 @@ export class BitbucketPlugin implements Plugin {
 		};
 	}
 
-	private async rollbackCreateWorkspaceVariable(
-		result: ActionResult,
-	): Promise<UndoFunction> {
+	private async rollbackCreateWorkspaceVariable(result: ActionResult): Promise<UndoFunction> {
 		const { workspace, variableUuid } = result.rollbackData as {
 			workspace: string;
 			variableUuid: string;
 		};
 		if (!workspace || !variableUuid) {
-			throw new BitbucketPluginError(
-				"Missing rollbackData for create-workspace-variable",
-			);
+			throw new BitbucketPluginError("Missing rollbackData for create-workspace-variable");
 		}
 		const authHeader = this.authHeader;
 		return async () => {
-			await fetch(
-				`${BB_API}/workspaces/${workspace}/pipelines-config/variables/${encodeURIComponent(variableUuid)}`,
-				{ method: "DELETE", headers: { Authorization: authHeader } },
-			);
+			await fetch(`${BB_API}/workspaces/${workspace}/pipelines-config/variables/${encodeURIComponent(variableUuid)}`, {
+				method: "DELETE",
+				headers: { Authorization: authHeader },
+			});
 		};
 	}
 
-	private async rollbackCreateDeploymentVariable(
-		result: ActionResult,
-	): Promise<UndoFunction> {
-		const { workspace, repoSlug, environmentUuid, variableUuid } =
-			result.rollbackData as {
-				workspace: string;
-				repoSlug: string;
-				environmentUuid: string;
-				variableUuid: string;
-			};
+	private async rollbackCreateDeploymentVariable(result: ActionResult): Promise<UndoFunction> {
+		const { workspace, repoSlug, environmentUuid, variableUuid } = result.rollbackData as {
+			workspace: string;
+			repoSlug: string;
+			environmentUuid: string;
+			variableUuid: string;
+		};
 		if (!workspace || !repoSlug || !environmentUuid || !variableUuid) {
-			throw new BitbucketPluginError(
-				"Missing rollbackData for create-deployment-variable",
-			);
+			throw new BitbucketPluginError("Missing rollbackData for create-deployment-variable");
 		}
 		const authHeader = this.authHeader;
 		return async () => {
@@ -1000,10 +904,7 @@ export class BitbucketPlugin implements Plugin {
 			},
 		});
 		if (!resp.ok) {
-			throw new BitbucketPluginError(
-				`GET ${url}: ${resp.status} ${resp.statusText}`,
-				resp.status,
-			);
+			throw new BitbucketPluginError(`GET ${url}: ${resp.status} ${resp.statusText}`, resp.status);
 		}
 		return resp.json() as Promise<T>;
 	}
@@ -1020,10 +921,7 @@ export class BitbucketPlugin implements Plugin {
 		});
 		if (!resp.ok) {
 			const text = await resp.text().catch(() => "");
-			throw new BitbucketPluginError(
-				`POST ${url}: ${resp.status} ${resp.statusText} — ${text}`,
-				resp.status,
-			);
+			throw new BitbucketPluginError(`POST ${url}: ${resp.status} ${resp.statusText} — ${text}`, resp.status);
 		}
 		return resp.json() as Promise<T>;
 	}
@@ -1040,10 +938,7 @@ export class BitbucketPlugin implements Plugin {
 		});
 		if (!resp.ok) {
 			const text = await resp.text().catch(() => "");
-			throw new BitbucketPluginError(
-				`PUT ${url}: ${resp.status} ${resp.statusText} — ${text}`,
-				resp.status,
-			);
+			throw new BitbucketPluginError(`PUT ${url}: ${resp.status} ${resp.statusText} — ${text}`, resp.status);
 		}
 	}
 
@@ -1055,10 +950,7 @@ export class BitbucketPlugin implements Plugin {
 			},
 		});
 		if (!resp.ok && resp.status !== 404) {
-			throw new BitbucketPluginError(
-				`DELETE ${url}: ${resp.status} ${resp.statusText}`,
-				resp.status,
-			);
+			throw new BitbucketPluginError(`DELETE ${url}: ${resp.status} ${resp.statusText}`, resp.status);
 		}
 	}
 
@@ -1067,8 +959,7 @@ export class BitbucketPlugin implements Plugin {
 		let nextUrl: string | undefined = url;
 
 		while (nextUrl) {
-			const page: PaginatedResponse<T> =
-				await this.apiGet<PaginatedResponse<T>>(nextUrl);
+			const page: PaginatedResponse<T> = await this.apiGet<PaginatedResponse<T>>(nextUrl);
 			all.push(...page.values);
 			nextUrl = page.next;
 		}
@@ -1080,9 +971,7 @@ export class BitbucketPlugin implements Plugin {
 
 	private ensureInitialized(): void {
 		if (!this.initialized) {
-			throw new BitbucketPluginError(
-				"BitbucketPlugin is not initialized. Call initialize() first.",
-			);
+			throw new BitbucketPluginError("BitbucketPlugin is not initialized. Call initialize() first.");
 		}
 	}
 

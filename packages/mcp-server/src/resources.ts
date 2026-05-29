@@ -228,19 +228,9 @@ export function registerResources(server: McpServer): void {
 			mimeType: "application/json",
 		},
 		async (uri) => {
-			const templates: Record<
-				string,
-				{ description: string; available: boolean }
-			> = {};
+			const templates: Record<string, { description: string; available: boolean }> = {};
 
-			const templateDir = join(
-				process.cwd(),
-				"node_modules",
-				"@rot-balance",
-				"cli",
-				"dist",
-				"templates",
-			);
+			const templateDir = join(process.cwd(), "node_modules", "@rot-balance", "cli", "dist", "templates");
 			const builtinTemplates = ["key-rotation", "secret-sync"];
 
 			for (const name of builtinTemplates) {
@@ -258,9 +248,7 @@ export function registerResources(server: McpServer): void {
 			if (existsSync(localDir)) {
 				try {
 					const { readdirSync } = await import("node:fs");
-					const files = readdirSync(localDir).filter(
-						(f: string) => f.endsWith(".yaml") || f.endsWith(".yml"),
-					);
+					const files = readdirSync(localDir).filter((f: string) => f.endsWith(".yaml") || f.endsWith(".yml"));
 					for (const file of files) {
 						const name = file.replace(/\.ya?ml$/, "");
 						templates[name] = {

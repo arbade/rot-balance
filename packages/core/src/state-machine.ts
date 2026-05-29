@@ -1,11 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { sanitizeString } from "./security/sanitizer.js";
 import { scrubSecrets } from "./security/secret-box.js";
-import type {
-	ExecutionState,
-	ExecutionStatus,
-	StepExecution,
-} from "./types/execution.js";
+import type { ExecutionState, ExecutionStatus, StepExecution } from "./types/execution.js";
 import type { ActionResult } from "./types/plugin.js";
 
 const VALID_TRANSITIONS: Record<ExecutionStatus, ExecutionStatus[]> = {
@@ -45,11 +41,7 @@ export class StateMachine {
 			throw new InvalidTransitionError(this.state.status, to);
 		}
 		this.state.status = to;
-		if (
-			to === "completed" ||
-			to === "rolled_back" ||
-			to === "partially_failed"
-		) {
+		if (to === "completed" || to === "rolled_back" || to === "partially_failed") {
 			this.state.completedAt = new Date().toISOString();
 		}
 	}

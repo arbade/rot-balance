@@ -34,14 +34,10 @@ describe("GitLabPlugin", () => {
 	});
 
 	it("throws when not initialized", async () => {
-		await expect(
-			plugin.execute("security-scan", { groupId: 1 }),
-		).rejects.toThrow("not initialized");
+		await expect(plugin.execute("security-scan", { groupId: 1 })).rejects.toThrow("not initialized");
 	});
 
 	it("requires a token on initialize", async () => {
-		await expect(plugin.initialize({})).rejects.toThrow(
-			"requires a personal access token",
-		);
+		await expect(plugin.initialize({})).rejects.toThrow("requires a personal access token");
 	});
 });

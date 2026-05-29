@@ -1,10 +1,4 @@
-import {
-	existsSync,
-	mkdirSync,
-	readFileSync,
-	rmSync,
-	writeFileSync,
-} from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -95,9 +89,7 @@ describe("handleInit — non-interactive", () => {
 	});
 
 	it("throws without --plugins and --engine in non-interactive mode", async () => {
-		await expect(handleInit({ yes: true })).rejects.toThrow(
-			"Non-interactive mode requires --plugins and --engine",
-		);
+		await expect(handleInit({ yes: true })).rejects.toThrow("Non-interactive mode requires --plugins and --engine");
 	});
 
 	it("uses custom model when provided", async () => {
@@ -108,10 +100,7 @@ describe("handleInit — non-interactive", () => {
 			model: "gpt-4.1",
 		});
 
-		const content = readFileSync(
-			join(TEST_DIR, "rot-balance.config.yaml"),
-			"utf-8",
-		);
+		const content = readFileSync(join(TEST_DIR, "rot-balance.config.yaml"), "utf-8");
 		expect(content).toContain("gpt-4.1");
 	});
 
@@ -122,10 +111,7 @@ describe("handleInit — non-interactive", () => {
 			engine: "ollama",
 		});
 
-		const content = readFileSync(
-			join(TEST_DIR, "rot-balance.config.yaml"),
-			"utf-8",
-		);
+		const content = readFileSync(join(TEST_DIR, "rot-balance.config.yaml"), "utf-8");
 		expect(content).toContain("kubernetes");
 		expect(content).toContain("ollama");
 	});

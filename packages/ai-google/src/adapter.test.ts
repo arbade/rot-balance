@@ -27,11 +27,7 @@ import { GoogleAdapter } from "./adapter.js";
 // Helpers
 // ---------------------------------------------------------------------------
 
-function makeTextResponse(
-	text: string,
-	promptTokenCount = 10,
-	candidatesTokenCount = 20,
-) {
+function makeTextResponse(text: string, promptTokenCount = 10, candidatesTokenCount = 20) {
 	return {
 		response: {
 			text: () => text,
@@ -130,9 +126,7 @@ describe("GoogleAdapter", () => {
 
 	describe("generate() without schema", () => {
 		it("returns text content as T", async () => {
-			mockGenerateContent.mockResolvedValueOnce(
-				makeTextResponse("Hello, world!"),
-			);
+			mockGenerateContent.mockResolvedValueOnce(makeTextResponse("Hello, world!"));
 
 			const result = await adapter.generate({
 				model: "gemini-2.5-pro",
@@ -149,9 +143,7 @@ describe("GoogleAdapter", () => {
 		});
 
 		it("reports cached when cachedContentTokenCount > 0", async () => {
-			mockGenerateContent.mockResolvedValueOnce(
-				makeCachedResponse("cached response"),
-			);
+			mockGenerateContent.mockResolvedValueOnce(makeCachedResponse("cached response"));
 
 			const result = await adapter.generate({
 				model: "gemini-2.5-pro",
@@ -175,9 +167,7 @@ describe("GoogleAdapter", () => {
 			});
 
 			const callArgs = mockGenerateContent.mock.calls[0][0];
-			expect(callArgs.contents).toEqual([
-				{ role: "user", parts: [{ text: "hi" }] },
-			]);
+			expect(callArgs.contents).toEqual([{ role: "user", parts: [{ text: "hi" }] }]);
 		});
 
 		it("maps assistant role to model role", async () => {
@@ -207,9 +197,7 @@ describe("GoogleAdapter", () => {
 		});
 
 		it("returns structured output parsed through the schema", async () => {
-			mockGenerateContent.mockResolvedValueOnce(
-				makeTextResponse(JSON.stringify({ name: "Alice", age: 30 })),
-			);
+			mockGenerateContent.mockResolvedValueOnce(makeTextResponse(JSON.stringify({ name: "Alice", age: 30 })));
 
 			const result = await adapter.generate({
 				model: "gemini-2.5-pro",
@@ -222,9 +210,7 @@ describe("GoogleAdapter", () => {
 		});
 
 		it("throws when JSON parsing fails", async () => {
-			mockGenerateContent.mockResolvedValueOnce(
-				makeTextResponse("not valid json"),
-			);
+			mockGenerateContent.mockResolvedValueOnce(makeTextResponse("not valid json"));
 
 			await expect(
 				adapter.generate({
@@ -290,9 +276,7 @@ describe("GoogleAdapter", () => {
 		});
 
 		it("yields error chunk on SDK failure", async () => {
-			mockGenerateContentStream.mockRejectedValueOnce(
-				new Error("stream failure"),
-			);
+			mockGenerateContentStream.mockRejectedValueOnce(new Error("stream failure"));
 
 			const chunks: import("@rot-balance/core").StreamChunk[] = [];
 			for await (const chunk of adapter.stream({
@@ -323,9 +307,7 @@ describe("GoogleAdapter", () => {
 		});
 
 		it("returns ok:false on failure", async () => {
-			mockGenerateContent.mockRejectedValueOnce(
-				new Error("connection refused"),
-			);
+			mockGenerateContent.mockRejectedValueOnce(new Error("connection refused"));
 
 			const result = await adapter.healthCheck();
 
@@ -339,9 +321,7 @@ describe("GoogleAdapter", () => {
 
 	describe("error handling", () => {
 		it("wraps authentication errors", async () => {
-			mockGenerateContent.mockRejectedValueOnce(
-				new Error("API_KEY_INVALID: The provided API key is invalid."),
-			);
+			mockGenerateContent.mockRejectedValueOnce(new Error("API_KEY_INVALID: The provided API key is invalid."));
 
 			await expect(
 				adapter.generate({
@@ -353,9 +333,7 @@ describe("GoogleAdapter", () => {
 		});
 
 		it("wraps rate limit errors", async () => {
-			mockGenerateContent.mockRejectedValueOnce(
-				new Error("429 RESOURCE_EXHAUSTED: Quota exceeded"),
-			);
+			mockGenerateContent.mockRejectedValueOnce(new Error("429 RESOURCE_EXHAUSTED: Quota exceeded"));
 
 			await expect(
 				adapter.generate({
@@ -367,9 +345,7 @@ describe("GoogleAdapter", () => {
 		});
 
 		it("wraps server errors", async () => {
-			mockGenerateContent.mockRejectedValueOnce(
-				new Error("500 INTERNAL: Server error"),
-			);
+			mockGenerateContent.mockRejectedValueOnce(new Error("500 INTERNAL: Server error"));
 
 			await expect(
 				adapter.generate({

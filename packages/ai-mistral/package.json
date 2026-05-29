@@ -41,13 +41,5 @@
 	"engines": {
 		"node": ">=20.0.0"
 	},
-	"keywords": [
-		"rot-balance",
-		"ai",
-		"orchestration",
-		"workflow",
-		"multi-model",
-		"mistral",
-		"llm"
-	]
+	"keywords": ["rot-balance", "ai", "orchestration", "workflow", "multi-model", "mistral", "llm"]
 }

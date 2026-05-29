@@ -314,8 +314,7 @@ const ACTION_APPLY_LABEL: ActionDefinition = {
 
 const ACTION_DELETE_POD: ActionDefinition = {
 	name: "delete-pod",
-	description:
-		"Delete a pod (useful for restart; pod will be recreated by controller)",
+	description: "Delete a pod (useful for restart; pod will be recreated by controller)",
 	inputSchema: {
 		type: "object",
 		properties: {
@@ -387,10 +386,7 @@ export class KubernetesPlugin implements Plugin {
 
 	// ── Execute ────────────────────────────────────────────────────────
 
-	async execute(
-		action: string,
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	async execute(action: string, params: Record<string, unknown>): Promise<ActionResult> {
 		this.ensureInitialized();
 
 		switch (action) {
@@ -425,11 +421,7 @@ export class KubernetesPlugin implements Plugin {
 
 	// ── Rollback ───────────────────────────────────────────────────────
 
-	async rollback(
-		action: string,
-		_params: Record<string, unknown>,
-		result: ActionResult,
-	): Promise<UndoFunction> {
+	async rollback(action: string, _params: Record<string, unknown>, result: ActionResult): Promise<UndoFunction> {
 		this.ensureInitialized();
 
 		switch (action) {
@@ -438,35 +430,25 @@ export class KubernetesPlugin implements Plugin {
 			case "update-secret":
 				return this.rollbackUpdateSecret(result);
 			case "delete-secret":
-				throw new Error(
-					"Action 'delete-secret' is not reversible — cannot rollback a permanent deletion",
-				);
+				throw new Error("Action 'delete-secret' is not reversible — cannot rollback a permanent deletion");
 			case "rollout-restart":
-				throw new Error(
-					"Action 'rollout-restart' is not reversible — cannot undo a rolling restart",
-				);
+				throw new Error("Action 'rollout-restart' is not reversible — cannot undo a rolling restart");
 			case "create-configmap":
 				return this.rollbackCreateConfigMap(result);
 			case "update-configmap":
 				return this.rollbackUpdateConfigMap(result);
 			case "delete-configmap":
-				throw new Error(
-					"Action 'delete-configmap' is not reversible — cannot rollback a permanent deletion",
-				);
+				throw new Error("Action 'delete-configmap' is not reversible — cannot rollback a permanent deletion");
 			case "scale-deployment":
 				return this.rollbackScaleDeployment(result);
 			case "get-pod-logs":
-				throw new Error(
-					"Action 'get-pod-logs' is read-only — nothing to rollback",
-				);
+				throw new Error("Action 'get-pod-logs' is read-only — nothing to rollback");
 			case "create-namespace":
 				return this.rollbackCreateNamespace(result);
 			case "apply-label":
 				return this.rollbackApplyLabel(result);
 			case "delete-pod":
-				throw new Error(
-					"Action 'delete-pod' is not reversible — pod will be recreated by controller",
-				);
+				throw new Error("Action 'delete-pod' is not reversible — pod will be recreated by controller");
 			default:
 				throw new Error(`Unknown action: ${action}`);
 		}
@@ -496,8 +478,7 @@ export class KubernetesPlugin implements Plugin {
 					name: nsName,
 					metadata: {
 						status: ns.status?.phase ?? "",
-						creationTimestamp:
-							ns.metadata?.creationTimestamp?.toISOString() ?? "",
+						creationTimestamp: ns.metadata?.creationTimestamp?.toISOString() ?? "",
 					},
 				});
 
@@ -517,8 +498,7 @@ export class KubernetesPlugin implements Plugin {
 							metadata: {
 								namespace: nsName,
 								type: secret.type ?? "Opaque",
-								creationTimestamp:
-									secret.metadata?.creationTimestamp?.toISOString() ?? "",
+								creationTimestamp: secret.metadata?.creationTimestamp?.toISOString() ?? "",
 								// Never include secret data — only key names
 								keys: Object.keys(secret.data ?? {}).join(","),
 							},
@@ -531,9 +511,7 @@ export class KubernetesPlugin implements Plugin {
 		} catch (err) {
 			const error = err as Error & { statusCode?: number };
 			if (error.statusCode === 401 || error.statusCode === 403) {
-				throw new Error(
-					`Access denied while discovering Kubernetes resources: ${error.message}`,
-				);
+				throw new Error(`Access denied while discovering Kubernetes resources: ${error.message}`);
 			}
 			// For other errors, return partial results
 		}
@@ -547,9 +525,7 @@ export class KubernetesPlugin implements Plugin {
 
 	// ── Private action implementations ─────────────────────────────────
 
-	private async createSecret(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async createSecret(params: Record<string, unknown>): Promise<ActionResult> {
 		const namespace = this.requireString(params, "namespace");
 		const name = this.requireString(params, "name");
 		const data = params.data as Record<string, string>;
@@ -595,9 +571,7 @@ export class KubernetesPlugin implements Plugin {
 		}
 	}
 
-	private async updateSecret(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async updateSecret(params: Record<string, unknown>): Promise<ActionResult> {
 		const namespace = this.requireString(params, "namespace");
 		const name = this.requireString(params, "name");
 		const data = params.data as Record<string, string>;
@@ -613,9 +587,7 @@ export class KubernetesPlugin implements Plugin {
 				namespace,
 			});
 
-			const previousData = new SecretBox(
-				JSON.stringify(currentSecret.data ?? {}),
-			);
+			const previousData = new SecretBox(JSON.stringify(currentSecret.data ?? {}));
 
 			// Base64-encode the new data values
 			const encodedData: Record<string, string> = {};
@@ -659,9 +631,7 @@ export class KubernetesPlugin implements Plugin {
 		}
 	}
 
-	private async deleteSecret(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async deleteSecret(params: Record<string, unknown>): Promise<ActionResult> {
 		const namespace = this.requireString(params, "namespace");
 		const name = this.requireString(params, "name");
 
@@ -681,9 +651,7 @@ export class KubernetesPlugin implements Plugin {
 		}
 	}
 
-	private async rolloutRestart(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async rolloutRestart(params: Record<string, unknown>): Promise<ActionResult> {
 		const namespace = this.requireString(params, "namespace");
 		const deploymentName = this.requireString(params, "deploymentName");
 
@@ -722,9 +690,7 @@ export class KubernetesPlugin implements Plugin {
 
 	// ── ConfigMap actions ───────────────────────────────────────────────
 
-	private async createConfigMap(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async createConfigMap(params: Record<string, unknown>): Promise<ActionResult> {
 		const namespace = this.requireString(params, "namespace");
 		const name = this.requireString(params, "name");
 		const data = params.data as Record<string, string>;
@@ -762,9 +728,7 @@ export class KubernetesPlugin implements Plugin {
 		}
 	}
 
-	private async updateConfigMap(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async updateConfigMap(params: Record<string, unknown>): Promise<ActionResult> {
 		const namespace = this.requireString(params, "namespace");
 		const name = this.requireString(params, "name");
 		const data = params.data as Record<string, string>;
@@ -816,9 +780,7 @@ export class KubernetesPlugin implements Plugin {
 		}
 	}
 
-	private async deleteConfigMap(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async deleteConfigMap(params: Record<string, unknown>): Promise<ActionResult> {
 		const namespace = this.requireString(params, "namespace");
 		const name = this.requireString(params, "name");
 
@@ -840,9 +802,7 @@ export class KubernetesPlugin implements Plugin {
 
 	// ── Deployment / Pod actions ──────────────────────────────────────
 
-	private async scaleDeployment(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async scaleDeployment(params: Record<string, unknown>): Promise<ActionResult> {
 		const namespace = this.requireString(params, "namespace");
 		const name = this.requireString(params, "name");
 		const replicas = params.replicas;
@@ -890,15 +850,11 @@ export class KubernetesPlugin implements Plugin {
 		}
 	}
 
-	private async getPodLogs(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async getPodLogs(params: Record<string, unknown>): Promise<ActionResult> {
 		const namespace = this.requireString(params, "namespace");
 		const name = this.requireString(params, "name");
-		const container =
-			typeof params.container === "string" ? params.container : undefined;
-		const tailLines =
-			typeof params.tailLines === "number" ? params.tailLines : undefined;
+		const container = typeof params.container === "string" ? params.container : undefined;
+		const tailLines = typeof params.tailLines === "number" ? params.tailLines : undefined;
 
 		try {
 			const response = await this.coreApi!.readNamespacedPodLog({
@@ -921,9 +877,7 @@ export class KubernetesPlugin implements Plugin {
 		}
 	}
 
-	private async deletePod(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async deletePod(params: Record<string, unknown>): Promise<ActionResult> {
 		const namespace = this.requireString(params, "namespace");
 		const name = this.requireString(params, "name");
 
@@ -945,9 +899,7 @@ export class KubernetesPlugin implements Plugin {
 
 	// ── Namespace actions ─────────────────────────────────────────────
 
-	private async createNamespace(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async createNamespace(params: Record<string, unknown>): Promise<ActionResult> {
 		const name = this.requireString(params, "name");
 		const labels = params.labels as Record<string, string> | undefined;
 
@@ -983,9 +935,7 @@ export class KubernetesPlugin implements Plugin {
 
 	// ── Label actions ─────────────────────────────────────────────────
 
-	private async applyLabel(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async applyLabel(params: Record<string, unknown>): Promise<ActionResult> {
 		const namespace = this.requireString(params, "namespace");
 		const resourceType = this.requireString(params, "resourceType");
 		const name = this.requireString(params, "name");
@@ -997,9 +947,7 @@ export class KubernetesPlugin implements Plugin {
 
 		const validTypes = ["pod", "deployment", "service"];
 		if (!validTypes.includes(resourceType)) {
-			throw new Error(
-				`Invalid resourceType: ${resourceType}. Must be one of: ${validTypes.join(", ")}`,
-			);
+			throw new Error(`Invalid resourceType: ${resourceType}. Must be one of: ${validTypes.join(", ")}`);
 		}
 
 		try {
@@ -1086,16 +1034,12 @@ export class KubernetesPlugin implements Plugin {
 
 	// ── Rollback implementations ───────────────────────────────────────
 
-	private async rollbackCreateSecret(
-		result: ActionResult,
-	): Promise<UndoFunction> {
+	private async rollbackCreateSecret(result: ActionResult): Promise<UndoFunction> {
 		const name = result.rollbackData?.name as string;
 		const namespace = result.rollbackData?.namespace as string;
 
 		if (!name || !namespace) {
-			throw new Error(
-				"Cannot rollback create-secret: missing rollbackData (name or namespace)",
-			);
+			throw new Error("Cannot rollback create-secret: missing rollbackData (name or namespace)");
 		}
 
 		const coreApi = this.coreApi!;
@@ -1105,19 +1049,14 @@ export class KubernetesPlugin implements Plugin {
 		};
 	}
 
-	private async rollbackUpdateSecret(
-		result: ActionResult,
-	): Promise<UndoFunction> {
+	private async rollbackUpdateSecret(result: ActionResult): Promise<UndoFunction> {
 		const name = result.rollbackData?.name as string;
 		const namespace = result.rollbackData?.namespace as string;
 		const previousDataBox = result.rollbackData?.previousData;
-		const previousType =
-			(result.rollbackData?.previousType as string) ?? "Opaque";
+		const previousType = (result.rollbackData?.previousType as string) ?? "Opaque";
 
 		if (!name || !namespace || !previousDataBox) {
-			throw new Error(
-				"Cannot rollback update-secret: missing rollbackData (name, namespace, or previousData)",
-			);
+			throw new Error("Cannot rollback update-secret: missing rollbackData (name, namespace, or previousData)");
 		}
 
 		const coreApi = this.coreApi!;
@@ -1155,16 +1094,12 @@ export class KubernetesPlugin implements Plugin {
 
 	// ── Rollback: ConfigMap ─────────────────────────────────────────────
 
-	private async rollbackCreateConfigMap(
-		result: ActionResult,
-	): Promise<UndoFunction> {
+	private async rollbackCreateConfigMap(result: ActionResult): Promise<UndoFunction> {
 		const name = result.rollbackData?.name as string;
 		const namespace = result.rollbackData?.namespace as string;
 
 		if (!name || !namespace) {
-			throw new Error(
-				"Cannot rollback create-configmap: missing rollbackData (name or namespace)",
-			);
+			throw new Error("Cannot rollback create-configmap: missing rollbackData (name or namespace)");
 		}
 
 		const coreApi = this.coreApi!;
@@ -1174,17 +1109,13 @@ export class KubernetesPlugin implements Plugin {
 		};
 	}
 
-	private async rollbackUpdateConfigMap(
-		result: ActionResult,
-	): Promise<UndoFunction> {
+	private async rollbackUpdateConfigMap(result: ActionResult): Promise<UndoFunction> {
 		const name = result.rollbackData?.name as string;
 		const namespace = result.rollbackData?.namespace as string;
 		const previousDataStr = result.rollbackData?.previousData as string;
 
 		if (!name || !namespace || previousDataStr === undefined) {
-			throw new Error(
-				"Cannot rollback update-configmap: missing rollbackData (name, namespace, or previousData)",
-			);
+			throw new Error("Cannot rollback update-configmap: missing rollbackData (name, namespace, or previousData)");
 		}
 
 		const coreApi = this.coreApi!;
@@ -1217,17 +1148,13 @@ export class KubernetesPlugin implements Plugin {
 
 	// ── Rollback: Scale Deployment ────────────────────────────────────
 
-	private async rollbackScaleDeployment(
-		result: ActionResult,
-	): Promise<UndoFunction> {
+	private async rollbackScaleDeployment(result: ActionResult): Promise<UndoFunction> {
 		const name = result.rollbackData?.name as string;
 		const namespace = result.rollbackData?.namespace as string;
 		const previousReplicas = result.rollbackData?.previousReplicas as number;
 
 		if (!name || !namespace || previousReplicas === undefined) {
-			throw new Error(
-				"Cannot rollback scale-deployment: missing rollbackData (name, namespace, or previousReplicas)",
-			);
+			throw new Error("Cannot rollback scale-deployment: missing rollbackData (name, namespace, or previousReplicas)");
 		}
 
 		const appsApi = this.appsApi!;
@@ -1247,15 +1174,11 @@ export class KubernetesPlugin implements Plugin {
 
 	// ── Rollback: Create Namespace ────────────────────────────────────
 
-	private async rollbackCreateNamespace(
-		result: ActionResult,
-	): Promise<UndoFunction> {
+	private async rollbackCreateNamespace(result: ActionResult): Promise<UndoFunction> {
 		const name = result.rollbackData?.name as string;
 
 		if (!name) {
-			throw new Error(
-				"Cannot rollback create-namespace: missing rollbackData (name)",
-			);
+			throw new Error("Cannot rollback create-namespace: missing rollbackData (name)");
 		}
 
 		const coreApi = this.coreApi!;
@@ -1267,16 +1190,11 @@ export class KubernetesPlugin implements Plugin {
 
 	// ── Rollback: Apply Label ─────────────────────────────────────────
 
-	private async rollbackApplyLabel(
-		result: ActionResult,
-	): Promise<UndoFunction> {
+	private async rollbackApplyLabel(result: ActionResult): Promise<UndoFunction> {
 		const name = result.rollbackData?.name as string;
 		const namespace = result.rollbackData?.namespace as string;
 		const resourceType = result.rollbackData?.resourceType as string;
-		const previousLabels = result.rollbackData?.previousLabels as Record<
-			string,
-			string | null
-		>;
+		const previousLabels = result.rollbackData?.previousLabels as Record<string, string | null>;
 
 		if (!name || !namespace || !resourceType || !previousLabels) {
 			throw new Error(
@@ -1326,9 +1244,7 @@ export class KubernetesPlugin implements Plugin {
 
 	private ensureInitialized(): void {
 		if (!this.coreApi || !this.appsApi) {
-			throw new Error(
-				"KubernetesPlugin is not initialized. Call initialize() before using the plugin.",
-			);
+			throw new Error("KubernetesPlugin is not initialized. Call initialize() before using the plugin.");
 		}
 	}
 

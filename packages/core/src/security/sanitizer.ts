@@ -41,20 +41,13 @@ function matchesSecretPattern(value: string): string | null {
 			return pattern.source;
 		}
 	}
-	if (
-		value.length > 20 &&
-		!value.includes(" ") &&
-		shannonEntropy(value) > 4.5
-	) {
+	if (value.length > 20 && !value.includes(" ") && shannonEntropy(value) > 4.5) {
 		return "high-entropy-string";
 	}
 	return null;
 }
 
-export function sanitize(
-	data: Record<string, unknown>,
-	options: { strict?: boolean } = {},
-): Record<string, unknown> {
+export function sanitize(data: Record<string, unknown>, options: { strict?: boolean } = {}): Record<string, unknown> {
 	return sanitizeObject(data, "", options.strict ?? false);
 }
 
@@ -66,18 +59,11 @@ export function sanitizeString(value: string): string {
 	return result;
 }
 
-export function assertNoSecrets(
-	data: Record<string, unknown>,
-	context: string,
-): void {
+export function assertNoSecrets(data: Record<string, unknown>, context: string): void {
 	checkForSecrets(data, context);
 }
 
-function sanitizeObject(
-	obj: Record<string, unknown>,
-	path: string,
-	strict: boolean,
-): Record<string, unknown> {
+function sanitizeObject(obj: Record<string, unknown>, path: string, strict: boolean): Record<string, unknown> {
 	const result: Record<string, unknown> = {};
 
 	for (const [key, value] of Object.entries(obj)) {
@@ -96,11 +82,7 @@ function sanitizeObject(
 		} else if (Array.isArray(value)) {
 			result[key] = value.map((item, i) => {
 				if (typeof item === "object" && item !== null) {
-					return sanitizeObject(
-						item as Record<string, unknown>,
-						`${currentPath}[${i}]`,
-						strict,
-					);
+					return sanitizeObject(item as Record<string, unknown>, `${currentPath}[${i}]`, strict);
 				}
 				if (typeof item === "string") {
 					const pattern = matchesSecretPattern(item);
@@ -114,11 +96,7 @@ function sanitizeObject(
 				return item;
 			});
 		} else if (typeof value === "object" && value !== null) {
-			result[key] = sanitizeObject(
-				value as Record<string, unknown>,
-				currentPath,
-				strict,
-			);
+			result[key] = sanitizeObject(value as Record<string, unknown>, currentPath, strict);
 		} else {
 			result[key] = value;
 		}
@@ -145,10 +123,7 @@ function checkForSecrets(obj: Record<string, unknown>, path: string): void {
 						throw new SecretLeakageError(`${currentPath}[${i}]`, pattern);
 					}
 				} else if (typeof item === "object" && item !== null) {
-					checkForSecrets(
-						item as Record<string, unknown>,
-						`${currentPath}[${i}]`,
-					);
+					checkForSecrets(item as Record<string, unknown>, `${currentPath}[${i}]`);
 				}
 			}
 		} else if (typeof value === "object" && value !== null) {

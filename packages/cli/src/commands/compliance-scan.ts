@@ -26,13 +26,9 @@ interface RawDomain {
 	checks: RawCheck[];
 }
 
-export async function loadComplianceDomains(
-	checksDir: string,
-): Promise<ComplianceDomain[]> {
+export async function loadComplianceDomains(checksDir: string): Promise<ComplianceDomain[]> {
 	const files = await readdir(checksDir);
-	const yamlFiles = files.filter(
-		(f) => f.endsWith(".yaml") || f.endsWith(".yml"),
-	);
+	const yamlFiles = files.filter((f) => f.endsWith(".yaml") || f.endsWith(".yml"));
 	const domains: ComplianceDomain[] = [];
 
 	for (const file of yamlFiles) {
@@ -76,11 +72,7 @@ export async function runComplianceScan(
 		scanner.registerPlugin("aws", new AWSPlugin(), awsConfig);
 	}
 
-	scanner.registerPlugin(
-		"privacy-crawler",
-		new PrivacyCrawlerPlugin(),
-		privacyCrawlerConfig ?? {},
-	);
+	scanner.registerPlugin("privacy-crawler", new PrivacyCrawlerPlugin(), privacyCrawlerConfig ?? {});
 
 	if (privacyCrawlerConfig?.targetUrl) {
 		scanner.addBinding({
@@ -95,9 +87,7 @@ export async function runComplianceScan(
 
 	console.log("\n=== GDPR Compliance Scan Report ===\n");
 	console.log(`Date: ${report.timestamp.toISOString()}`);
-	console.log(
-		`Overall Score: ${report.totalScore}/100 (Grade: ${report.grade})\n`,
-	);
+	console.log(`Overall Score: ${report.totalScore}/100 (Grade: ${report.grade})\n`);
 
 	console.log("--- Summary ---");
 	console.log(`Total Checks: ${report.summary.totalChecks}`);
@@ -113,9 +103,7 @@ export async function runComplianceScan(
 
 	console.log("--- Domain Scores ---");
 	for (const domain of report.domains) {
-		const scorable = domain.checkResults.filter(
-			(r) => r.status !== "skipped" && r.status !== "n/a",
-		);
+		const scorable = domain.checkResults.filter((r) => r.status !== "skipped" && r.status !== "n/a");
 		const autoScanned = scorable.length;
 		const passed = scorable.filter((r) => r.status === "pass").length;
 		const icon = domain.score >= 75 ? "+" : domain.score >= 50 ? "~" : "-";
@@ -124,16 +112,12 @@ export async function runComplianceScan(
 		);
 	}
 
-	const failedChecks = report.domains
-		.flatMap((d) => d.checkResults)
-		.filter((r) => r.status === "fail");
+	const failedChecks = report.domains.flatMap((d) => d.checkResults).filter((r) => r.status === "fail");
 
 	if (failedChecks.length > 0) {
 		console.log("\n--- Failed Checks ---");
 		for (const check of failedChecks) {
-			console.log(
-				`\n  [${check.severity.toUpperCase()}] ${check.checkId}: ${check.checkName} (${check.article})`,
-			);
+			console.log(`\n  [${check.severity.toUpperCase()}] ${check.checkId}: ${check.checkName} (${check.article})`);
 			for (const finding of check.findings) {
 				console.log(`    - ${finding.message}`);
 			}

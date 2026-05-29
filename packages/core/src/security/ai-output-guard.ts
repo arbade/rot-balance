@@ -26,10 +26,7 @@ export interface AIGeneratedStep {
 	[key: string]: unknown;
 }
 
-export function validateAIOutput(
-	raw: unknown,
-	policy: ExecutionPolicy,
-): AIGeneratedPlan {
+export function validateAIOutput(raw: unknown, policy: ExecutionPolicy): AIGeneratedPlan {
 	let parsedRaw = raw;
 
 	// Auto-parse string responses (with optional markdown fences)
@@ -58,33 +55,20 @@ export function validateAIOutput(
 	}
 
 	// 1. Must be an object
-	if (
-		typeof parsedRaw !== "object" ||
-		parsedRaw === null ||
-		Array.isArray(parsedRaw)
-	) {
-		throw new AIOutputGuardError(
-			"AI returned non-object output",
-			truncate(String(raw)),
-		);
+	if (typeof parsedRaw !== "object" || parsedRaw === null || Array.isArray(parsedRaw)) {
+		throw new AIOutputGuardError("AI returned non-object output", truncate(String(raw)));
 	}
 
 	const obj = parsedRaw as Record<string, unknown>;
 
 	// 1.5. reasoning string is encouraged but optional for resilience
 	if (obj.reasoning !== undefined && typeof obj.reasoning !== "string") {
-		throw new AIOutputGuardError(
-			"AI output reasoning must be a string",
-			truncate(JSON.stringify(obj)),
-		);
+		throw new AIOutputGuardError("AI output reasoning must be a string", truncate(JSON.stringify(obj)));
 	}
 
 	// 2. Must have steps array
 	if (!Array.isArray(obj.steps)) {
-		throw new AIOutputGuardError(
-			"AI output missing 'steps' array",
-			truncate(JSON.stringify(obj)),
-		);
+		throw new AIOutputGuardError("AI output missing 'steps' array", truncate(JSON.stringify(obj)));
 	}
 
 	const steps = obj.steps as unknown[];
@@ -98,10 +82,7 @@ export function validateAIOutput(
 	}
 
 	if (steps.length === 0) {
-		throw new AIOutputGuardError(
-			"AI generated empty plan with 0 steps",
-			truncate(JSON.stringify(obj)),
-		);
+		throw new AIOutputGuardError("AI generated empty plan with 0 steps", truncate(JSON.stringify(obj)));
 	}
 
 	// 4. Validate each step structure and constraints
@@ -111,38 +92,22 @@ export function validateAIOutput(
 		const step = steps[i];
 
 		if (typeof step !== "object" || step === null) {
-			throw new AIOutputGuardError(
-				`Step ${i + 1} is not an object`,
-				truncate(JSON.stringify(step)),
-			);
+			throw new AIOutputGuardError(`Step ${i + 1} is not an object`, truncate(JSON.stringify(step)));
 		}
 
 		const s = step as Record<string, unknown>;
 
 		// Required fields
 		if (typeof s.sequence !== "number") {
-			throw new AIOutputGuardError(
-				`Step ${i + 1} missing or invalid 'sequence' field`,
-				truncate(JSON.stringify(s)),
-			);
+			throw new AIOutputGuardError(`Step ${i + 1} missing or invalid 'sequence' field`, truncate(JSON.stringify(s)));
 		}
 		if (typeof s.plugin !== "string" || s.plugin.length === 0) {
-			throw new AIOutputGuardError(
-				`Step ${s.sequence} missing or invalid 'plugin' field`,
-				truncate(JSON.stringify(s)),
-			);
+			throw new AIOutputGuardError(`Step ${s.sequence} missing or invalid 'plugin' field`, truncate(JSON.stringify(s)));
 		}
 		if (typeof s.action !== "string" || s.action.length === 0) {
-			throw new AIOutputGuardError(
-				`Step ${s.sequence} missing or invalid 'action' field`,
-				truncate(JSON.stringify(s)),
-			);
+			throw new AIOutputGuardError(`Step ${s.sequence} missing or invalid 'action' field`, truncate(JSON.stringify(s)));
 		}
-		if (
-			typeof s.parameters !== "object" ||
-			s.parameters === null ||
-			Array.isArray(s.parameters)
-		) {
+		if (typeof s.parameters !== "object" || s.parameters === null || Array.isArray(s.parameters)) {
 			throw new AIOutputGuardError(
 				`Step ${s.sequence} missing or invalid 'parameters' field`,
 				truncate(JSON.stringify(s)),
@@ -150,10 +115,7 @@ export function validateAIOutput(
 		}
 
 		// Plugin allowlist check
-		if (
-			policy.allowedPlugins.length > 0 &&
-			!policy.allowedPlugins.includes(s.plugin)
-		) {
+		if (policy.allowedPlugins.length > 0 && !policy.allowedPlugins.includes(s.plugin)) {
 			throw new AIOutputGuardError(
 				`Step ${s.sequence} references plugin '${s.plugin}' which is not in allowed list: [${policy.allowedPlugins.join(", ")}]`,
 				truncate(JSON.stringify(s)),
@@ -172,10 +134,7 @@ export function validateAIOutput(
 		}
 
 		// Parameter safety: no prototype pollution paths
-		validateParameterSafety(
-			s.sequence as number,
-			s.parameters as Record<string, unknown>,
-		);
+		validateParameterSafety(s.sequence as number, s.parameters as Record<string, unknown>);
 
 		validatedSteps.push({
 			sequence: s.sequence as number,
@@ -211,10 +170,7 @@ const DANGEROUS_PARAM_PATTERNS = [
 	/;\s*(rm|del|drop|truncate)/i, // command injection
 ];
 
-function validateParameterSafety(
-	stepSequence: number,
-	params: Record<string, unknown>,
-): void {
+function validateParameterSafety(stepSequence: number, params: Record<string, unknown>): void {
 	for (const [key, value] of Object.entries(params)) {
 		if (typeof value === "string") {
 			for (const pattern of DANGEROUS_PARAM_PATTERNS) {
@@ -225,11 +181,7 @@ function validateParameterSafety(
 					);
 				}
 			}
-		} else if (
-			typeof value === "object" &&
-			value !== null &&
-			!Array.isArray(value)
-		) {
+		} else if (typeof value === "object" && value !== null && !Array.isArray(value)) {
 			validateParameterSafety(stepSequence, value as Record<string, unknown>);
 		}
 	}

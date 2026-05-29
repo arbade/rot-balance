@@ -5,15 +5,8 @@ export interface Plugin {
 	readonly actions: Record<string, ActionDefinition>;
 
 	initialize(config: PluginConfig): Promise<void>;
-	execute(
-		action: string,
-		params: Record<string, unknown>,
-	): Promise<ActionResult>;
-	rollback(
-		action: string,
-		params: Record<string, unknown>,
-		result: ActionResult,
-	): Promise<UndoFunction>;
+	execute(action: string, params: Record<string, unknown>): Promise<ActionResult>;
+	rollback(action: string, params: Record<string, unknown>, result: ActionResult): Promise<UndoFunction>;
 	discover?(config: PluginConfig): Promise<DiscoveryResult>;
 	destroy?(): Promise<void>;
 }

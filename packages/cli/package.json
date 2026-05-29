@@ -7,12 +7,7 @@
 		"rot-balance": "dist/bin.js"
 	},
 	"main": "dist/bin.js",
-	"files": [
-		"dist",
-		"dist/templates",
-		"dist/bundled-skills",
-		"dist/bundled-commands"
-	],
+	"files": ["dist", "dist/templates", "dist/bundled-skills", "dist/bundled-commands"],
 	"repository": {
 		"type": "git",
 		"url": "https://github.com/arbade/rot-balance.git",

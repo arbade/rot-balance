@@ -1,16 +1,6 @@
-import type {
-	ExecutionState,
-	SanitizedResource,
-	StepDefinition,
-	StepExecution,
-} from "@rot-balance/core";
+import type { ExecutionState, SanitizedResource, StepDefinition, StepExecution } from "@rot-balance/core";
 import { describe, expect, it } from "vitest";
-import {
-	renderExecutionSummary,
-	renderPlanTable,
-	renderResourceTable,
-	renderStepTable,
-} from "./table.js";
+import { renderExecutionSummary, renderPlanTable, renderResourceTable, renderStepTable } from "./table.js";
 
 describe("renderResourceTable", () => {
 	it("renders resources into a table string", () => {
@@ -98,9 +88,7 @@ describe("renderStepTable", () => {
 	});
 
 	it("shows dash for steps without timing", () => {
-		const steps: StepExecution[] = [
-			{ sequence: 1, name: "Pending Step", status: "pending" },
-		];
+		const steps: StepExecution[] = [{ sequence: 1, name: "Pending Step", status: "pending" }];
 
 		const output = renderStepTable(steps);
 		expect(output).toContain("-");

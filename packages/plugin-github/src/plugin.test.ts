@@ -150,9 +150,7 @@ describe("GitHubPlugin", () => {
 			delete process.env["GITHUB_TOKEN"];
 			try {
 				const plugin = createPlugin();
-				await expect(plugin.initialize({})).rejects.toThrow(
-					/GitHub token is required/,
-				);
+				await expect(plugin.initialize({})).rejects.toThrow(/GitHub token is required/);
 			} finally {
 				if (original !== undefined) {
 					process.env["GITHUB_TOKEN"] = original;
@@ -256,8 +254,7 @@ describe("GitHubPlugin", () => {
 			mockOctokit.issues.createComment.mockResolvedValueOnce({
 				data: {
 					id: 999,
-					html_url:
-						"https://github.com/test-org/test-repo/issues/42#issuecomment-999",
+					html_url: "https://github.com/test-org/test-repo/issues/42#issuecomment-999",
 				},
 			});
 
@@ -856,9 +853,7 @@ describe("GitHubPlugin", () => {
 			it(`throws for ${action}`, async () => {
 				const plugin = createPlugin();
 				await initPlugin(plugin);
-				await expect(
-					plugin.rollback(action, {}, { success: true, data: {} }),
-				).rejects.toThrow(/not reversible/);
+				await expect(plugin.rollback(action, {}, { success: true, data: {} })).rejects.toThrow(/not reversible/);
 			});
 		}
 	});
@@ -974,15 +969,11 @@ describe("GitHubPlugin", () => {
 			expect(types).toContain("organization");
 			expect(types).toContain("secret");
 			// Personal repo
-			const personalRepo = result.resources.find(
-				(r) => r.name === "arbade/personal-repo",
-			);
+			const personalRepo = result.resources.find((r) => r.name === "arbade/personal-repo");
 			expect(personalRepo?.metadata["scope"]).toBe("personal");
 
 			// Org repo
-			const orgRepo = result.resources.find(
-				(r) => r.name === "acme-org/contracts",
-			);
+			const orgRepo = result.resources.find((r) => r.name === "acme-org/contracts");
 			expect(orgRepo?.metadata["scope"]).toBe("organization");
 			expect(orgRepo?.metadata["org"]).toBe("acme-org");
 
@@ -1005,9 +996,9 @@ describe("GitHubPlugin", () => {
 				message: "Bad credentials",
 			});
 
-			await expect(
-				plugin.execute("create-issue", { owner: "o", repo: "r", title: "t" }),
-			).rejects.toThrow(/Authentication failed/);
+			await expect(plugin.execute("create-issue", { owner: "o", repo: "r", title: "t" })).rejects.toThrow(
+				/Authentication failed/,
+			);
 		});
 
 		it("wraps 403 errors", async () => {
@@ -1018,9 +1009,7 @@ describe("GitHubPlugin", () => {
 				message: "Forbidden",
 			});
 
-			await expect(
-				plugin.execute("create-issue", { owner: "o", repo: "r", title: "t" }),
-			).rejects.toThrow(/Forbidden/);
+			await expect(plugin.execute("create-issue", { owner: "o", repo: "r", title: "t" })).rejects.toThrow(/Forbidden/);
 		});
 
 		it("wraps 404 errors", async () => {
@@ -1031,9 +1020,9 @@ describe("GitHubPlugin", () => {
 				message: "Not Found",
 			});
 
-			await expect(
-				plugin.execute("create-issue", { owner: "o", repo: "r", title: "t" }),
-			).rejects.toThrow(/Resource not found/);
+			await expect(plugin.execute("create-issue", { owner: "o", repo: "r", title: "t" })).rejects.toThrow(
+				/Resource not found/,
+			);
 		});
 
 		it("wraps 429 errors", async () => {
@@ -1044,9 +1033,9 @@ describe("GitHubPlugin", () => {
 				message: "rate limit",
 			});
 
-			await expect(
-				plugin.execute("create-issue", { owner: "o", repo: "r", title: "t" }),
-			).rejects.toThrow(/Rate limit exceeded/);
+			await expect(plugin.execute("create-issue", { owner: "o", repo: "r", title: "t" })).rejects.toThrow(
+				/Rate limit exceeded/,
+			);
 		});
 
 		it("wraps 5xx errors", async () => {
@@ -1057,40 +1046,38 @@ describe("GitHubPlugin", () => {
 				message: "Bad Gateway",
 			});
 
-			await expect(
-				plugin.execute("create-issue", { owner: "o", repo: "r", title: "t" }),
-			).rejects.toThrow(/GitHub server error/);
+			await expect(plugin.execute("create-issue", { owner: "o", repo: "r", title: "t" })).rejects.toThrow(
+				/GitHub server error/,
+			);
 		});
 
 		it("throws when calling execute before initialize", async () => {
 			const plugin = createPlugin();
-			await expect(
-				plugin.execute("create-issue", { owner: "o", repo: "r", title: "t" }),
-			).rejects.toThrow(/not initialized/);
+			await expect(plugin.execute("create-issue", { owner: "o", repo: "r", title: "t" })).rejects.toThrow(
+				/not initialized/,
+			);
 		});
 
 		it("throws for missing required parameters", async () => {
 			const plugin = createPlugin();
 			await initPlugin(plugin);
-			await expect(
-				plugin.execute("create-issue", { owner: "o", repo: "r" }),
-			).rejects.toThrow(/Missing or invalid required parameter "title"/);
+			await expect(plugin.execute("create-issue", { owner: "o", repo: "r" })).rejects.toThrow(
+				/Missing or invalid required parameter "title"/,
+			);
 		});
 
 		it("throws for unknown action", async () => {
 			const plugin = createPlugin();
 			await initPlugin(plugin);
-			await expect(plugin.execute("nonexistent", {})).rejects.toThrow(
-				/Unknown action/,
-			);
+			await expect(plugin.execute("nonexistent", {})).rejects.toThrow(/Unknown action/);
 		});
 
 		it("throws for unknown rollback action", async () => {
 			const plugin = createPlugin();
 			await initPlugin(plugin);
-			await expect(
-				plugin.rollback("nonexistent", {}, { success: true, data: {} }),
-			).rejects.toThrow(/Unknown action for rollback/);
+			await expect(plugin.rollback("nonexistent", {}, { success: true, data: {} })).rejects.toThrow(
+				/Unknown action for rollback/,
+			);
 		});
 	});
 
@@ -1104,9 +1091,9 @@ describe("GitHubPlugin", () => {
 			await initPlugin(plugin);
 			await plugin.destroy();
 
-			await expect(
-				plugin.execute("create-issue", { owner: "o", repo: "r", title: "t" }),
-			).rejects.toThrow(/not initialized/);
+			await expect(plugin.execute("create-issue", { owner: "o", repo: "r", title: "t" })).rejects.toThrow(
+				/not initialized/,
+			);
 		});
 	});
 });

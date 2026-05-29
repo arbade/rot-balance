@@ -388,38 +388,26 @@ describe("OpenRouterAdapter", () => {
 	describe("wrapError", () => {
 		it("normalizes 401 errors", async () => {
 			const { APIError } = await import("openai");
-			mockCreate.mockRejectedValueOnce(
-				new APIError(401, undefined, "Unauthorized", undefined),
-			);
+			mockCreate.mockRejectedValueOnce(new APIError(401, undefined, "Unauthorized", undefined));
 
 			const adapter = new OpenRouterAdapter();
-			await expect(adapter.generate(baseParams())).rejects.toThrow(
-				"OpenRouter authentication failed",
-			);
+			await expect(adapter.generate(baseParams())).rejects.toThrow("OpenRouter authentication failed");
 		});
 
 		it("normalizes 429 errors", async () => {
 			const { APIError } = await import("openai");
-			mockCreate.mockRejectedValueOnce(
-				new APIError(429, undefined, "Rate limited", undefined),
-			);
+			mockCreate.mockRejectedValueOnce(new APIError(429, undefined, "Rate limited", undefined));
 
 			const adapter = new OpenRouterAdapter();
-			await expect(adapter.generate(baseParams())).rejects.toThrow(
-				"OpenRouter rate limit exceeded",
-			);
+			await expect(adapter.generate(baseParams())).rejects.toThrow("OpenRouter rate limit exceeded");
 		});
 
 		it("normalizes 5xx errors", async () => {
 			const { APIError } = await import("openai");
-			mockCreate.mockRejectedValueOnce(
-				new APIError(500, undefined, "Internal Server Error", undefined),
-			);
+			mockCreate.mockRejectedValueOnce(new APIError(500, undefined, "Internal Server Error", undefined));
 
 			const adapter = new OpenRouterAdapter();
-			await expect(adapter.generate(baseParams())).rejects.toThrow(
-				"OpenRouter server error",
-			);
+			await expect(adapter.generate(baseParams())).rejects.toThrow("OpenRouter server error");
 		});
 
 		it("preserves timeout errors", async () => {
@@ -431,9 +419,7 @@ describe("OpenRouterAdapter", () => {
 			);
 
 			const adapter = new OpenRouterAdapter();
-			await expect(
-				adapter.generate(baseParams({ timeout: 10 })),
-			).rejects.toThrow("timed out");
+			await expect(adapter.generate(baseParams({ timeout: 10 }))).rejects.toThrow("timed out");
 		});
 	});
 });

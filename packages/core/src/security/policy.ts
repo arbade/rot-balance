@@ -47,10 +47,7 @@ export function validateWorkflowAgainstPolicy(
 	}
 
 	// 2. Max duration enforcement
-	if (
-		workflow.constraints?.maxDuration &&
-		workflow.constraints.maxDuration > policy.maxDurationMs
-	) {
+	if (workflow.constraints?.maxDuration && workflow.constraints.maxDuration > policy.maxDurationMs) {
 		throw new PolicyViolationError(
 			"MAX_DURATION_EXCEEDED",
 			`Workflow duration ${workflow.constraints.maxDuration}ms exceeds policy limit ${policy.maxDurationMs}ms`,
@@ -59,10 +56,7 @@ export function validateWorkflowAgainstPolicy(
 
 	for (const step of workflow.steps) {
 		// 3. Plugin allowlist
-		if (
-			policy.allowedPlugins.length > 0 &&
-			!policy.allowedPlugins.includes(step.plugin)
-		) {
+		if (policy.allowedPlugins.length > 0 && !policy.allowedPlugins.includes(step.plugin)) {
 			throw new PolicyViolationError(
 				"PLUGIN_NOT_ALLOWED",
 				`Plugin '${step.plugin}' is not in the allowed list: [${policy.allowedPlugins.join(", ")}]`,
@@ -115,10 +109,7 @@ function validateActionExists(step: StepDefinition, plugin: Plugin): void {
 	}
 }
 
-function validateParameterEnvAccess(
-	step: StepDefinition,
-	allowedVars: string[],
-): void {
+function validateParameterEnvAccess(step: StepDefinition, allowedVars: string[]): void {
 	for (const [key, value] of Object.entries(step.parameters)) {
 		if (isParameterRef(value) && value.type === "env") {
 			const varName = value.variable as string;
@@ -198,10 +189,7 @@ function validateDependencyGraph(steps: StepDefinition[]): void {
 			}
 			// No self-dependency
 			if (dep === step.sequence) {
-				throw new PolicyViolationError(
-					"CIRCULAR_DEPENDENCY",
-					`Step ${step.sequence} depends on itself`,
-				);
+				throw new PolicyViolationError("CIRCULAR_DEPENDENCY", `Step ${step.sequence} depends on itself`);
 			}
 			// No forward dependency (dependency must be earlier step)
 			if (dep >= step.sequence) {
@@ -214,9 +202,7 @@ function validateDependencyGraph(steps: StepDefinition[]): void {
 	}
 }
 
-function isParameterRef(
-	value: unknown,
-): value is { type: string; [key: string]: unknown } {
+function isParameterRef(value: unknown): value is { type: string; [key: string]: unknown } {
 	return (
 		typeof value === "object" &&
 		value !== null &&

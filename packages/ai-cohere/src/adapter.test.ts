@@ -177,9 +177,7 @@ describe("CohereAdapter", () => {
 			});
 
 			const callArgs = mockChat.mock.calls[0][0];
-			expect(callArgs.preamble).toBe(
-				"Main system prompt.\nAdditional context.",
-			);
+			expect(callArgs.preamble).toBe("Main system prompt.\nAdditional context.");
 			// system messages should not appear in chatHistory
 			expect(callArgs.chatHistory).toEqual([]);
 		});
@@ -223,9 +221,7 @@ describe("CohereAdapter", () => {
 		});
 
 		it("returns structured output parsed through the schema", async () => {
-			mockChat.mockResolvedValueOnce(
-				makeChatResponse(JSON.stringify({ name: "Alice", age: 30 })),
-			);
+			mockChat.mockResolvedValueOnce(makeChatResponse(JSON.stringify({ name: "Alice", age: 30 })));
 
 			const result = await adapter.generate({
 				model: "command-r-plus",
@@ -238,9 +234,7 @@ describe("CohereAdapter", () => {
 		});
 
 		it("sends responseFormat when schema is provided", async () => {
-			mockChat.mockResolvedValueOnce(
-				makeChatResponse(JSON.stringify({ name: "Bob", age: 25 })),
-			);
+			mockChat.mockResolvedValueOnce(makeChatResponse(JSON.stringify({ name: "Bob", age: 25 })));
 
 			await adapter.generate({
 				model: "command-r-plus",

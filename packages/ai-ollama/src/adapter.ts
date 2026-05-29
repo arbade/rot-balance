@@ -64,19 +64,14 @@ export class OllamaAdapter implements AIEngineAdapter {
 	private readonly client: Ollama;
 
 	constructor(options: OllamaAdapterOptions = {}) {
-		const host =
-			options.host ?? process.env.OLLAMA_HOST ?? "http://localhost:11434";
+		const host = options.host ?? process.env.OLLAMA_HOST ?? "http://localhost:11434";
 		this.client = new Ollama({ host });
 	}
 
 	async generate<T>(params: GenerateParams<T>): Promise<GenerateResult<T>> {
 		const start = performance.now();
 
-		const messages = this.buildMessages(
-			params.systemPrompt,
-			params.messages,
-			params.schema,
-		);
+		const messages = this.buildMessages(params.systemPrompt, params.messages, params.schema);
 
 		try {
 			const response = await this.client.chat({
@@ -181,8 +176,7 @@ export class OllamaAdapter implements AIEngineAdapter {
 
 		let system = systemPrompt;
 		if (schema) {
-			system +=
-				"\n\nYou MUST respond with valid JSON only. No markdown, no explanation — just the JSON object.";
+			system += "\n\nYou MUST respond with valid JSON only. No markdown, no explanation — just the JSON object.";
 		}
 
 		mapped.push({ role: "system", content: system });
@@ -194,17 +188,12 @@ export class OllamaAdapter implements AIEngineAdapter {
 		return mapped;
 	}
 
-	private parseStructured<T>(
-		raw: string,
-		schema: { parse: (v: unknown) => T },
-	): T {
+	private parseStructured<T>(raw: string, schema: { parse: (v: unknown) => T }): T {
 		let cleaned = raw.trim();
 
 		// Strip markdown code fences if present
 		if (cleaned.startsWith("```")) {
-			cleaned = cleaned
-				.replace(/^```(?:json)?\s*\n?/, "")
-				.replace(/\n?```\s*$/, "");
+			cleaned = cleaned.replace(/^```(?:json)?\s*\n?/, "").replace(/\n?```\s*$/, "");
 		}
 
 		const parsed: unknown = JSON.parse(cleaned);
@@ -221,9 +210,7 @@ export class OllamaAdapter implements AIEngineAdapter {
 		}
 
 		if (message.includes("model") && message.includes("not found")) {
-			return new Error(
-				`Model not found. Pull it first with "ollama pull <model>". (${message})`,
-			);
+			return new Error(`Model not found. Pull it first with "ollama pull <model>". (${message})`);
 		}
 
 		if (message.includes("timeout") || message.includes("ETIMEDOUT")) {

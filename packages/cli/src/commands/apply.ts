@@ -1,10 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import type {
-	ExecuteOptions,
-	ExecutionState,
-	WorkflowDefinition,
-} from "@rot-balance/core";
+import type { ExecuteOptions, ExecutionState, WorkflowDefinition } from "@rot-balance/core";
 import chalk from "chalk";
 import { loadConfig } from "../config.js";
 import { handleError } from "../error-handler.js";
@@ -27,9 +23,7 @@ export async function handleApply(argv: ApplyArgs): Promise<void> {
 		const planPath = argv.plan ?? DEFAULT_PLAN_PATH;
 
 		if (!existsSync(planPath)) {
-			throw new Error(
-				`Plan file not found: ${planPath}\nRun \`rot-balance plan\` first to generate a workflow plan.`,
-			);
+			throw new Error(`Plan file not found: ${planPath}\nRun \`rot-balance plan\` first to generate a workflow plan.`);
 		}
 
 		const planContent = readFileSync(planPath, "utf-8");
@@ -39,11 +33,7 @@ export async function handleApply(argv: ApplyArgs): Promise<void> {
 			console.log("");
 			console.log(chalk.bold(`  Workflow: ${workflow.name}`));
 			console.log(chalk.dim(`  ${workflow.description}`));
-			console.log(
-				chalk.dim(
-					`  Steps: ${workflow.steps.length}, Error strategy: ${workflow.onError}`,
-				),
-			);
+			console.log(chalk.dim(`  Steps: ${workflow.steps.length}, Error strategy: ${workflow.onError}`));
 			console.log("");
 			console.log(renderPlanTable(workflow.steps));
 			console.log("");
@@ -51,9 +41,7 @@ export async function handleApply(argv: ApplyArgs): Promise<void> {
 
 		if (argv.dryRun) {
 			if (!argv.json) {
-				console.log(
-					chalk.cyan("  Dry-run mode — validating without executing..."),
-				);
+				console.log(chalk.cyan("  Dry-run mode — validating without executing..."));
 			}
 		}
 
@@ -66,9 +54,8 @@ export async function handleApply(argv: ApplyArgs): Promise<void> {
 		}
 
 		const config = loadConfig();
-		const { orchestrator, plugins } = await withSpinner(
-			"Initializing plugins and AI engine...",
-			() => buildOrchestrator(config),
+		const { orchestrator, plugins } = await withSpinner("Initializing plugins and AI engine...", () =>
+			buildOrchestrator(config),
 		);
 
 		let state: ExecutionState;
@@ -76,11 +63,7 @@ export async function handleApply(argv: ApplyArgs): Promise<void> {
 		if (argv.dryRun) {
 			if (!argv.json) {
 				console.log(chalk.green("\n  Dry-run validation passed."));
-				console.log(
-					chalk.dim(
-						"  All plugins loaded, actions verified, policy checks passed.",
-					),
-				);
+				console.log(chalk.dim("  All plugins loaded, actions verified, policy checks passed."));
 				console.log(chalk.dim("  Run without --dry-run to execute.\n"));
 			} else {
 				console.log(
@@ -97,9 +80,7 @@ export async function handleApply(argv: ApplyArgs): Promise<void> {
 			return;
 		}
 
-		const spinner = createSpinner(
-			`Executing ${workflow.steps.length} steps...`,
-		);
+		const spinner = createSpinner(`Executing ${workflow.steps.length} steps...`);
 		spinner.start();
 
 		const executeOptions: ExecuteOptions = {
@@ -136,21 +117,11 @@ export async function handleApply(argv: ApplyArgs): Promise<void> {
 			if (state.status === "completed") {
 				console.log(chalk.green.bold("  Workflow completed successfully.\n"));
 			} else if (state.status === "rolled_back") {
-				console.log(
-					chalk.yellow.bold(
-						"  Workflow failed — all steps rolled back successfully.\n",
-					),
-				);
+				console.log(chalk.yellow.bold("  Workflow failed — all steps rolled back successfully.\n"));
 			} else if (state.status === "partially_failed") {
-				console.log(
-					chalk.red.bold(
-						"  Workflow failed — some rollbacks also failed. Check status for details.\n",
-					),
-				);
+				console.log(chalk.red.bold("  Workflow failed — some rollbacks also failed. Check status for details.\n"));
 			} else {
-				console.log(
-					chalk.yellow(`  Workflow ended in state: ${state.status}\n`),
-				);
+				console.log(chalk.yellow(`  Workflow ended in state: ${state.status}\n`));
 			}
 		}
 

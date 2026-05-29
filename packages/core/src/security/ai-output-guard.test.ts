@@ -39,24 +39,17 @@ describe("AI Output Guard", () => {
 	});
 
 	it("rejects non-object AI output", () => {
-		expect(() =>
-			validateAIOutput("just a string response", strictPolicy),
-		).toThrow(AIOutputGuardError);
+		expect(() => validateAIOutput("just a string response", strictPolicy)).toThrow(AIOutputGuardError);
 	});
 
 	it("rejects null AI output", () => {
-		expect(() => validateAIOutput(null, strictPolicy)).toThrow(
-			AIOutputGuardError,
-		);
+		expect(() => validateAIOutput(null, strictPolicy)).toThrow(AIOutputGuardError);
 	});
 
 	it("rejects non-object AI output", () => {
-		expect(() =>
-			validateAIOutput(
-				{ reasoning: "thought", plan: "do stuff" },
-				strictPolicy,
-			),
-		).toThrow("missing 'steps' array");
+		expect(() => validateAIOutput({ reasoning: "thought", plan: "do stuff" }, strictPolicy)).toThrow(
+			"missing 'steps' array",
+		);
 	});
 
 	it("rejects AI plan exceeding max steps", () => {
@@ -96,15 +89,11 @@ describe("AI Output Guard", () => {
 			],
 		};
 
-		expect(() => validateAIOutput(raw, strictPolicy)).toThrow(
-			"policy allows maximum 4",
-		);
+		expect(() => validateAIOutput(raw, strictPolicy)).toThrow("policy allows maximum 4");
 	});
 
 	it("rejects AI plan with empty steps", () => {
-		expect(() =>
-			validateAIOutput({ reasoning: "none", steps: [] }, strictPolicy),
-		).toThrow("0 steps");
+		expect(() => validateAIOutput({ reasoning: "none", steps: [] }, strictPolicy)).toThrow("0 steps");
 	});
 
 	it("rejects step with missing sequence", () => {
@@ -112,9 +101,7 @@ describe("AI Output Guard", () => {
 			reasoning: "missing seq",
 			steps: [{ plugin: "aws", action: "create-access-key", parameters: {} }],
 		};
-		expect(() => validateAIOutput(raw, strictPolicy)).toThrow(
-			"missing or invalid 'sequence'",
-		);
+		expect(() => validateAIOutput(raw, strictPolicy)).toThrow("missing or invalid 'sequence'");
 	});
 
 	it("rejects step referencing disallowed plugin", () => {
@@ -129,21 +116,15 @@ describe("AI Output Guard", () => {
 				},
 			],
 		};
-		expect(() => validateAIOutput(raw, strictPolicy)).toThrow(
-			"not in allowed list",
-		);
+		expect(() => validateAIOutput(raw, strictPolicy)).toThrow("not in allowed list");
 	});
 
 	it("rejects step with disallowed action", () => {
 		const raw = {
 			reasoning: "disallowed action",
-			steps: [
-				{ sequence: 1, plugin: "aws", action: "drop-all-keys", parameters: {} },
-			],
+			steps: [{ sequence: 1, plugin: "aws", action: "drop-all-keys", parameters: {} }],
 		};
-		expect(() => validateAIOutput(raw, strictPolicy)).toThrow(
-			"not in allowed list",
-		);
+		expect(() => validateAIOutput(raw, strictPolicy)).toThrow("not in allowed list");
 	});
 
 	it("rejects step with __proto__ in parameters", () => {
@@ -158,9 +139,7 @@ describe("AI Output Guard", () => {
 				},
 			],
 		};
-		expect(() => validateAIOutput(raw, strictPolicy)).toThrow(
-			"dangerous pattern",
-		);
+		expect(() => validateAIOutput(raw, strictPolicy)).toThrow("dangerous pattern");
 	});
 
 	it("rejects step with path traversal in parameters", () => {
@@ -175,9 +154,7 @@ describe("AI Output Guard", () => {
 				},
 			],
 		};
-		expect(() => validateAIOutput(raw, strictPolicy)).toThrow(
-			"dangerous pattern",
-		);
+		expect(() => validateAIOutput(raw, strictPolicy)).toThrow("dangerous pattern");
 	});
 
 	it("rejects step with eval in parameters", () => {
@@ -192,9 +169,7 @@ describe("AI Output Guard", () => {
 				},
 			],
 		};
-		expect(() => validateAIOutput(raw, strictPolicy)).toThrow(
-			"dangerous pattern",
-		);
+		expect(() => validateAIOutput(raw, strictPolicy)).toThrow("dangerous pattern");
 	});
 
 	it("rejects step with template literal injection", () => {
@@ -209,9 +184,7 @@ describe("AI Output Guard", () => {
 				},
 			],
 		};
-		expect(() => validateAIOutput(raw, strictPolicy)).toThrow(
-			"dangerous pattern",
-		);
+		expect(() => validateAIOutput(raw, strictPolicy)).toThrow("dangerous pattern");
 	});
 
 	it("rejects step with require() injection", () => {
@@ -226,9 +199,7 @@ describe("AI Output Guard", () => {
 				},
 			],
 		};
-		expect(() => validateAIOutput(raw, strictPolicy)).toThrow(
-			"dangerous pattern",
-		);
+		expect(() => validateAIOutput(raw, strictPolicy)).toThrow("dangerous pattern");
 	});
 
 	it("rejects step with command injection in nested params", () => {
@@ -243,9 +214,7 @@ describe("AI Output Guard", () => {
 				},
 			],
 		};
-		expect(() => validateAIOutput(raw, strictPolicy)).toThrow(
-			"dangerous pattern",
-		);
+		expect(() => validateAIOutput(raw, strictPolicy)).toThrow("dangerous pattern");
 	});
 
 	it("rejects broken step sequence", () => {
@@ -266,8 +235,6 @@ describe("AI Output Guard", () => {
 				},
 			],
 		};
-		expect(() => validateAIOutput(raw, strictPolicy)).toThrow(
-			"sequence integrity",
-		);
+		expect(() => validateAIOutput(raw, strictPolicy)).toThrow("sequence integrity");
 	});
 });

@@ -1,12 +1,4 @@
-import {
-	appendFileSync,
-	cpSync,
-	existsSync,
-	mkdirSync,
-	readFileSync,
-	readdirSync,
-	writeFileSync,
-} from "node:fs";
+import { appendFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as p from "@clack/prompts";
@@ -88,9 +80,7 @@ export async function handleInit(argv: InitArgs): Promise<void> {
 	p.intro(chalk.bold("rot-balance init"));
 
 	if (configExists(cwd)) {
-		const overwrite = await promptConfirmation(
-			"rot-balance.config.yaml already exists. Overwrite?",
-		);
+		const overwrite = await promptConfirmation("rot-balance.config.yaml already exists. Overwrite?");
 		if (!overwrite) {
 			p.cancel("Init cancelled — existing config preserved.");
 			return;
@@ -125,8 +115,7 @@ export async function handleInit(argv: InitArgs): Promise<void> {
 		}
 
 		pluginConfigs[pluginName] = {
-			credentials:
-				Object.keys(credentials).length > 0 ? credentials : undefined,
+			credentials: Object.keys(credentials).length > 0 ? credentials : undefined,
 		};
 	}
 
@@ -176,32 +165,21 @@ export async function handleInit(argv: InitArgs): Promise<void> {
 	// ── Setup .rot-balance/ directory structure ────────────────────────
 	const selectedModules = await promptModuleSelection();
 	setupRotBalanceDir(cwd, selectedModules);
-	p.log.success(
-		`Created ${chalk.bold(".rot-balance/")} with modules: ${selectedModules.join(", ")}`,
-	);
+	p.log.success(`Created ${chalk.bold(".rot-balance/")} with modules: ${selectedModules.join(", ")}`);
 
 	// ── Copy skills to IDE ─────────────────────────────────────────────
 	const selectedIde = await promptIdeSelection();
 	if (selectedIde) {
 		const count = copySkillsToIde(cwd, selectedIde);
-		p.log.success(
-			`Copied ${count} skills to ${chalk.bold(IDE_SKILL_PATHS[selectedIde])}`,
-		);
+		p.log.success(`Copied ${count} skills to ${chalk.bold(IDE_SKILL_PATHS[selectedIde])}`);
 	}
 
-	p.outro(
-		chalk.green(
-			"rot-balance initialized! Set your environment variables and run `rot-balance discover`.",
-		),
-	);
+	p.outro(chalk.green("rot-balance initialized! Set your environment variables and run `rot-balance discover`."));
 }
 
 // ── Non-interactive mode ──────────────────────────────────────────
 
-async function handleNonInteractive(
-	argv: InitArgs,
-	cwd: string,
-): Promise<void> {
+async function handleNonInteractive(argv: InitArgs, cwd: string): Promise<void> {
 	if (!argv.plugins || !argv.engine) {
 		throw new Error(
 			"Non-interactive mode requires --plugins and --engine flags.\n" +
@@ -229,8 +207,7 @@ async function handleNonInteractive(
 		}
 
 		pluginConfigs[pluginName] = {
-			credentials:
-				Object.keys(credentials).length > 0 ? credentials : undefined,
+			credentials: Object.keys(credentials).length > 0 ? credentials : undefined,
 		};
 	}
 
@@ -263,13 +240,9 @@ async function handleNonInteractive(
 	generateEnvExample(cwd, envVars);
 	updateGitignore(cwd);
 
-	const selectedModules = (argv.modules?.split(",").map((s) => s.trim()) ?? [
-		...MODULES,
-	]) as Module[];
+	const selectedModules = (argv.modules?.split(",").map((s) => s.trim()) ?? [...MODULES]) as Module[];
 	setupRotBalanceDir(cwd, selectedModules);
-	console.log(
-		`.rot-balance/ created with modules: ${selectedModules.join(", ")}`,
-	);
+	console.log(`.rot-balance/ created with modules: ${selectedModules.join(", ")}`);
 
 	if (argv.ide) {
 		const ides = argv.ide === "all" ? Object.keys(IDE_SKILL_PATHS) : [argv.ide];
@@ -279,24 +252,15 @@ async function handleNonInteractive(
 		}
 	}
 
-	console.log(
-		"rot-balance initialized. Set environment variables and run `rot-balance discover`.",
-	);
+	console.log("rot-balance initialized. Set environment variables and run `rot-balance discover`.");
 }
 
 // ── Helpers ───────────────────────────────────────────────────────
 
-function generateEnvExample(
-	cwd: string,
-	envVars: Array<{ name: string; label: string; secret: boolean }>,
-): void {
+function generateEnvExample(cwd: string, envVars: Array<{ name: string; label: string; secret: boolean }>): void {
 	if (envVars.length === 0) return;
 
-	const lines = [
-		"# rot-balance environment variables",
-		"# Copy this file to .env and fill in your values",
-		"",
-	];
+	const lines = ["# rot-balance environment variables", "# Copy this file to .env and fill in your values", ""];
 
 	const seen = new Set<string>();
 	for (const { name, label, secret } of envVars) {
@@ -462,9 +426,7 @@ function setupRotBalanceDir(cwd: string, modules: Module[]): void {
 	const workflowLines = ["name,description,module,path"];
 
 	if (modules.includes("core")) {
-		agentLines.push(
-			'"rot-master","Rot Master","Master orchestrator","core",".rot-balance/core/agents/rot-master.md"',
-		);
+		agentLines.push('"rot-master","Rot Master","Master orchestrator","core",".rot-balance/core/agents/rot-master.md"');
 	}
 	if (modules.includes("security")) {
 		agentLines.push(
@@ -513,16 +475,8 @@ function setupRotBalanceDir(cwd: string, modules: Module[]): void {
 		);
 	}
 
-	writeFileSync(
-		join(cfgDir, "agent-manifest.csv"),
-		agentLines.join("\n") + "\n",
-		"utf-8",
-	);
-	writeFileSync(
-		join(cfgDir, "workflow-manifest.csv"),
-		workflowLines.join("\n") + "\n",
-		"utf-8",
-	);
+	writeFileSync(join(cfgDir, "agent-manifest.csv"), agentLines.join("\n") + "\n", "utf-8");
+	writeFileSync(join(cfgDir, "workflow-manifest.csv"), workflowLines.join("\n") + "\n", "utf-8");
 }
 
 // ── Copy skills to IDE ───────────────────────────────────────────
@@ -539,9 +493,7 @@ function copySkillsToIde(cwd: string, ide: string): number {
 	const targetDir = join(cwd, idePath);
 	let count = 0;
 
-	const skillDirs = readdirSync(skillsSource, { withFileTypes: true }).filter(
-		(d) => d.isDirectory(),
-	);
+	const skillDirs = readdirSync(skillsSource, { withFileTypes: true }).filter((d) => d.isDirectory());
 
 	for (const dir of skillDirs) {
 		const srcSkill = join(skillsSource, dir.name, "SKILL.md");

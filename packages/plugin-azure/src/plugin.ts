@@ -51,8 +51,7 @@ const ACTION_CREATE_APP_SECRET: ActionDefinition = {
 
 const ACTION_ROTATE_APP_SECRET: ActionDefinition = {
 	name: "rotate-app-secret",
-	description:
-		"Rotate an app secret — creates a new secret and revokes the old one",
+	description: "Rotate an app secret — creates a new secret and revokes the old one",
 	inputSchema: {
 		type: "object",
 		properties: {
@@ -328,12 +327,7 @@ const ACTION_CREATE_MANAGED_IDENTITY: ActionDefinition = {
 			identityName: { type: "string", description: "Managed identity name" },
 			location: { type: "string", description: "Azure region (e.g. eastus)" },
 		},
-		required: [
-			"subscriptionId",
-			"resourceGroupName",
-			"identityName",
-			"location",
-		],
+		required: ["subscriptionId", "resourceGroupName", "identityName", "location"],
 	},
 	outputSchema: {
 		type: "object",
@@ -379,12 +373,9 @@ export class AzurePlugin implements Plugin {
 	// ── Lifecycle ──────────────────────────────────────────────────────
 
 	async initialize(config: PluginConfig): Promise<void> {
-		const tenantId =
-			config.credentials?.tenantId ?? process.env.AZURE_TENANT_ID;
-		const clientId =
-			config.credentials?.clientId ?? process.env.AZURE_CLIENT_ID;
-		const clientSecret =
-			config.credentials?.clientSecret ?? process.env.AZURE_CLIENT_SECRET;
+		const tenantId = config.credentials?.tenantId ?? process.env.AZURE_TENANT_ID;
+		const clientId = config.credentials?.clientId ?? process.env.AZURE_CLIENT_ID;
+		const clientSecret = config.credentials?.clientSecret ?? process.env.AZURE_CLIENT_SECRET;
 
 		if (!tenantId || !clientId || !clientSecret) {
 			throw new Error(
@@ -393,17 +384,11 @@ export class AzurePlugin implements Plugin {
 		}
 
 		this.tenantId = tenantId;
-		this.credential = new ClientSecretCredential(
-			tenantId,
-			clientId,
-			clientSecret,
-		);
+		this.credential = new ClientSecretCredential(tenantId, clientId, clientSecret);
 		// subscriptionId is required by the constructor but not used for AD operations
 		this.authClient = new AuthorizationManagementClient(
 			this.credential,
-			config.credentials?.subscriptionId ??
-				process.env.AZURE_SUBSCRIPTION_ID ??
-				"00000000-0000-0000-0000-000000000000",
+			config.credentials?.subscriptionId ?? process.env.AZURE_SUBSCRIPTION_ID ?? "00000000-0000-0000-0000-000000000000",
 		);
 	}
 
@@ -415,10 +400,7 @@ export class AzurePlugin implements Plugin {
 
 	// ── Execute ────────────────────────────────────────────────────────
 
-	async execute(
-		action: string,
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	async execute(action: string, params: Record<string, unknown>): Promise<ActionResult> {
 		this.ensureInitialized();
 
 		switch (action) {
@@ -453,11 +435,7 @@ export class AzurePlugin implements Plugin {
 
 	// ── Rollback ───────────────────────────────────────────────────────
 
-	async rollback(
-		action: string,
-		_params: Record<string, unknown>,
-		result: ActionResult,
-	): Promise<UndoFunction> {
+	async rollback(action: string, _params: Record<string, unknown>, result: ActionResult): Promise<UndoFunction> {
 		this.ensureInitialized();
 
 		switch (action) {
@@ -476,29 +454,17 @@ export class AzurePlugin implements Plugin {
 
 			// Not reversible
 			case "revoke-app-secret":
-				throw new Error(
-					"Action 'revoke-app-secret' is not reversible — cannot rollback a permanent revocation",
-				);
+				throw new Error("Action 'revoke-app-secret' is not reversible — cannot rollback a permanent revocation");
 			case "list-app-registrations":
-				throw new Error(
-					"Action 'list-app-registrations' is not reversible — read-only operation",
-				);
+				throw new Error("Action 'list-app-registrations' is not reversible — read-only operation");
 			case "get-key-vault-secret":
-				throw new Error(
-					"Action 'get-key-vault-secret' is not reversible — read-only operation",
-				);
+				throw new Error("Action 'get-key-vault-secret' is not reversible — read-only operation");
 			case "delete-key-vault-secret":
-				throw new Error(
-					"Action 'delete-key-vault-secret' is not reversible — deletion cannot be undone",
-				);
+				throw new Error("Action 'delete-key-vault-secret' is not reversible — deletion cannot be undone");
 			case "delete-role-assignment":
-				throw new Error(
-					"Action 'delete-role-assignment' is not reversible — deletion cannot be undone",
-				);
+				throw new Error("Action 'delete-role-assignment' is not reversible — deletion cannot be undone");
 			case "list-resource-groups":
-				throw new Error(
-					"Action 'list-resource-groups' is not reversible — read-only operation",
-				);
+				throw new Error("Action 'list-resource-groups' is not reversible — read-only operation");
 			default:
 				throw new Error(`Unknown action: ${action}`);
 		}
@@ -516,23 +482,16 @@ export class AzurePlugin implements Plugin {
 
 		// ── App registrations (Graph) ──────────────────────────────
 		try {
-			const token = await this.credential!.getToken(
-				"https://graph.microsoft.com/.default",
-			);
+			const token = await this.credential!.getToken("https://graph.microsoft.com/.default");
 
-			const response = await fetch(
-				"https://graph.microsoft.com/v1.0/applications",
-				{
-					headers: {
-						Authorization: `Bearer ${token.token}`,
-					},
+			const response = await fetch("https://graph.microsoft.com/v1.0/applications", {
+				headers: {
+					Authorization: `Bearer ${token.token}`,
 				},
-			);
+			});
 
 			if (!response.ok) {
-				throw new Error(
-					`Graph API error: ${response.status} ${response.statusText}`,
-				);
+				throw new Error(`Graph API error: ${response.status} ${response.statusText}`);
 			}
 
 			const data = (await response.json()) as {
@@ -574,26 +533,16 @@ export class AzurePlugin implements Plugin {
 			}
 		} catch (err) {
 			const error = err as Error;
-			if (
-				error.message.includes("401") ||
-				error.message.includes("403") ||
-				error.message.includes("Unauthorized")
-			) {
-				throw new Error(
-					`Access denied while discovering Azure AD resources: ${error.message}`,
-				);
+			if (error.message.includes("401") || error.message.includes("403") || error.message.includes("Unauthorized")) {
+				throw new Error(`Access denied while discovering Azure AD resources: ${error.message}`);
 			}
 			// For other errors, continue with partial results
 		}
 
 		// ── Resource groups (ARM) ──────────────────────────────────
 		try {
-			const subscriptionId =
-				process.env.AZURE_SUBSCRIPTION_ID ??
-				"00000000-0000-0000-0000-000000000000";
-			const token = await this.credential!.getToken(
-				"https://management.azure.com/.default",
-			);
+			const subscriptionId = process.env.AZURE_SUBSCRIPTION_ID ?? "00000000-0000-0000-0000-000000000000";
+			const token = await this.credential!.getToken("https://management.azure.com/.default");
 
 			const response = await fetch(
 				`https://management.azure.com/subscriptions/${subscriptionId}/resourcegroups?api-version=2021-04-01`,
@@ -630,12 +579,8 @@ export class AzurePlugin implements Plugin {
 
 		// ── Role assignments at subscription scope (ARM) ───────────
 		try {
-			const subscriptionId =
-				process.env.AZURE_SUBSCRIPTION_ID ??
-				"00000000-0000-0000-0000-000000000000";
-			const token = await this.credential!.getToken(
-				"https://management.azure.com/.default",
-			);
+			const subscriptionId = process.env.AZURE_SUBSCRIPTION_ID ?? "00000000-0000-0000-0000-000000000000";
+			const token = await this.credential!.getToken("https://management.azure.com/.default");
 
 			const response = await fetch(
 				`https://management.azure.com/subscriptions/${subscriptionId}/providers/Microsoft.Authorization/roleAssignments?api-version=2022-04-01`,
@@ -679,12 +624,8 @@ export class AzurePlugin implements Plugin {
 		// ── Key Vault secrets (vault.azure.net) ────────────────────
 		// Note: We need vault names. Discover via ARM management API.
 		try {
-			const subscriptionId =
-				process.env.AZURE_SUBSCRIPTION_ID ??
-				"00000000-0000-0000-0000-000000000000";
-			const armToken = await this.credential!.getToken(
-				"https://management.azure.com/.default",
-			);
+			const subscriptionId = process.env.AZURE_SUBSCRIPTION_ID ?? "00000000-0000-0000-0000-000000000000";
+			const armToken = await this.credential!.getToken("https://management.azure.com/.default");
 
 			const vaultsResponse = await fetch(
 				`https://management.azure.com/subscriptions/${subscriptionId}/providers/Microsoft.KeyVault/vaults?api-version=2023-07-01`,
@@ -704,9 +645,7 @@ export class AzurePlugin implements Plugin {
 					}>;
 				};
 
-				const kvToken = await this.credential!.getToken(
-					"https://vault.azure.net/.default",
-				);
+				const kvToken = await this.credential!.getToken("https://vault.azure.net/.default");
 
 				for (const vault of vaultsData.value ?? []) {
 					resources.push({
@@ -720,14 +659,11 @@ export class AzurePlugin implements Plugin {
 
 					// List secrets in this vault
 					try {
-						const secretsResponse = await fetch(
-							`https://${vault.name}.vault.azure.net/secrets?api-version=7.4`,
-							{
-								headers: {
-									Authorization: `Bearer ${kvToken.token}`,
-								},
+						const secretsResponse = await fetch(`https://${vault.name}.vault.azure.net/secrets?api-version=7.4`, {
+							headers: {
+								Authorization: `Bearer ${kvToken.token}`,
 							},
-						);
+						});
 
 						if (secretsResponse.ok) {
 							const secretsData = (await secretsResponse.json()) as {
@@ -769,37 +705,28 @@ export class AzurePlugin implements Plugin {
 
 	// ── Private action implementations ─────────────────────────────────
 
-	private async createAppSecret(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async createAppSecret(params: Record<string, unknown>): Promise<ActionResult> {
 		const appId = this.requireString(params, "appId");
 		const displayName = this.requireString(params, "displayName");
 
 		try {
-			const token = await this.credential!.getToken(
-				"https://graph.microsoft.com/.default",
-			);
+			const token = await this.credential!.getToken("https://graph.microsoft.com/.default");
 
-			const response = await fetch(
-				`https://graph.microsoft.com/v1.0/applications(appId='${appId}')/addPassword`,
-				{
-					method: "POST",
-					headers: {
-						Authorization: `Bearer ${token.token}`,
-						"Content-Type": "application/json",
-					},
-					body: JSON.stringify({
-						passwordCredential: {
-							displayName,
-						},
-					}),
+			const response = await fetch(`https://graph.microsoft.com/v1.0/applications(appId='${appId}')/addPassword`, {
+				method: "POST",
+				headers: {
+					Authorization: `Bearer ${token.token}`,
+					"Content-Type": "application/json",
 				},
-			);
+				body: JSON.stringify({
+					passwordCredential: {
+						displayName,
+					},
+				}),
+			});
 
 			if (!response.ok) {
-				throw new Error(
-					`Graph API error: ${response.status} ${response.statusText}`,
-				);
+				throw new Error(`Graph API error: ${response.status} ${response.statusText}`);
 			}
 
 			const data = (await response.json()) as {
@@ -826,17 +753,13 @@ export class AzurePlugin implements Plugin {
 		}
 	}
 
-	private async rotateAppSecret(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async rotateAppSecret(params: Record<string, unknown>): Promise<ActionResult> {
 		const appId = this.requireString(params, "appId");
 		const oldKeyId = this.requireString(params, "oldKeyId");
 		const displayName = this.requireString(params, "displayName");
 
 		try {
-			const token = await this.credential!.getToken(
-				"https://graph.microsoft.com/.default",
-			);
+			const token = await this.credential!.getToken("https://graph.microsoft.com/.default");
 
 			// Step 1: Create the new secret
 			const createResponse = await fetch(
@@ -856,9 +779,7 @@ export class AzurePlugin implements Plugin {
 			);
 
 			if (!createResponse.ok) {
-				throw new Error(
-					`Graph API error creating new secret: ${createResponse.status}`,
-				);
+				throw new Error(`Graph API error creating new secret: ${createResponse.status}`);
 			}
 
 			const newSecret = (await createResponse.json()) as {
@@ -880,9 +801,7 @@ export class AzurePlugin implements Plugin {
 			);
 
 			if (!removeResponse.ok) {
-				throw new Error(
-					`Graph API error revoking old secret: ${removeResponse.status}`,
-				);
+				throw new Error(`Graph API error revoking old secret: ${removeResponse.status}`);
 			}
 
 			return {
@@ -905,33 +824,24 @@ export class AzurePlugin implements Plugin {
 		}
 	}
 
-	private async revokeAppSecret(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async revokeAppSecret(params: Record<string, unknown>): Promise<ActionResult> {
 		const appId = this.requireString(params, "appId");
 		const keyId = this.requireString(params, "keyId");
 
 		try {
-			const token = await this.credential!.getToken(
-				"https://graph.microsoft.com/.default",
-			);
+			const token = await this.credential!.getToken("https://graph.microsoft.com/.default");
 
-			const response = await fetch(
-				`https://graph.microsoft.com/v1.0/applications(appId='${appId}')/removePassword`,
-				{
-					method: "POST",
-					headers: {
-						Authorization: `Bearer ${token.token}`,
-						"Content-Type": "application/json",
-					},
-					body: JSON.stringify({ keyId }),
+			const response = await fetch(`https://graph.microsoft.com/v1.0/applications(appId='${appId}')/removePassword`, {
+				method: "POST",
+				headers: {
+					Authorization: `Bearer ${token.token}`,
+					"Content-Type": "application/json",
 				},
-			);
+				body: JSON.stringify({ keyId }),
+			});
 
 			if (!response.ok) {
-				throw new Error(
-					`Graph API error: ${response.status} ${response.statusText}`,
-				);
+				throw new Error(`Graph API error: ${response.status} ${response.statusText}`);
 			}
 
 			return {
@@ -948,23 +858,16 @@ export class AzurePlugin implements Plugin {
 
 	private async listAppRegistrations(): Promise<ActionResult> {
 		try {
-			const token = await this.credential!.getToken(
-				"https://graph.microsoft.com/.default",
-			);
+			const token = await this.credential!.getToken("https://graph.microsoft.com/.default");
 
-			const response = await fetch(
-				"https://graph.microsoft.com/v1.0/applications",
-				{
-					headers: {
-						Authorization: `Bearer ${token.token}`,
-					},
+			const response = await fetch("https://graph.microsoft.com/v1.0/applications", {
+				headers: {
+					Authorization: `Bearer ${token.token}`,
 				},
-			);
+			});
 
 			if (!response.ok) {
-				throw new Error(
-					`Graph API error: ${response.status} ${response.statusText}`,
-				);
+				throw new Error(`Graph API error: ${response.status} ${response.statusText}`);
 			}
 
 			const data = (await response.json()) as {
@@ -990,29 +893,22 @@ export class AzurePlugin implements Plugin {
 
 	// ── Key Vault implementations ──────────────────────────────────────
 
-	private async setKeyVaultSecret(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async setKeyVaultSecret(params: Record<string, unknown>): Promise<ActionResult> {
 		const vaultName = this.requireString(params, "vaultName");
 		const secretName = this.requireString(params, "secretName");
 		const secretValue = this.requireString(params, "secretValue");
 
 		try {
-			const token = await this.credential!.getToken(
-				"https://vault.azure.net/.default",
-			);
+			const token = await this.credential!.getToken("https://vault.azure.net/.default");
 
 			// Try to fetch the current version first, for rollback
 			let previousValue: string | null = null;
 			try {
-				const getResponse = await fetch(
-					`https://${vaultName}.vault.azure.net/secrets/${secretName}?api-version=7.4`,
-					{
-						headers: {
-							Authorization: `Bearer ${token.token}`,
-						},
+				const getResponse = await fetch(`https://${vaultName}.vault.azure.net/secrets/${secretName}?api-version=7.4`, {
+					headers: {
+						Authorization: `Bearer ${token.token}`,
 					},
-				);
+				});
 				if (getResponse.ok) {
 					const getData = (await getResponse.json()) as { value: string };
 					previousValue = getData.value;
@@ -1022,22 +918,17 @@ export class AzurePlugin implements Plugin {
 			}
 
 			// Set the new secret value
-			const response = await fetch(
-				`https://${vaultName}.vault.azure.net/secrets/${secretName}?api-version=7.4`,
-				{
-					method: "PUT",
-					headers: {
-						Authorization: `Bearer ${token.token}`,
-						"Content-Type": "application/json",
-					},
-					body: JSON.stringify({ value: secretValue }),
+			const response = await fetch(`https://${vaultName}.vault.azure.net/secrets/${secretName}?api-version=7.4`, {
+				method: "PUT",
+				headers: {
+					Authorization: `Bearer ${token.token}`,
+					"Content-Type": "application/json",
 				},
-			);
+				body: JSON.stringify({ value: secretValue }),
+			});
 
 			if (!response.ok) {
-				throw new Error(
-					`Key Vault API error: ${response.status} ${response.statusText}`,
-				);
+				throw new Error(`Key Vault API error: ${response.status} ${response.statusText}`);
 			}
 
 			const data = (await response.json()) as {
@@ -1063,30 +954,21 @@ export class AzurePlugin implements Plugin {
 		}
 	}
 
-	private async getKeyVaultSecret(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async getKeyVaultSecret(params: Record<string, unknown>): Promise<ActionResult> {
 		const vaultName = this.requireString(params, "vaultName");
 		const secretName = this.requireString(params, "secretName");
 
 		try {
-			const token = await this.credential!.getToken(
-				"https://vault.azure.net/.default",
-			);
+			const token = await this.credential!.getToken("https://vault.azure.net/.default");
 
-			const response = await fetch(
-				`https://${vaultName}.vault.azure.net/secrets/${secretName}?api-version=7.4`,
-				{
-					headers: {
-						Authorization: `Bearer ${token.token}`,
-					},
+			const response = await fetch(`https://${vaultName}.vault.azure.net/secrets/${secretName}?api-version=7.4`, {
+				headers: {
+					Authorization: `Bearer ${token.token}`,
 				},
-			);
+			});
 
 			if (!response.ok) {
-				throw new Error(
-					`Key Vault API error: ${response.status} ${response.statusText}`,
-				);
+				throw new Error(`Key Vault API error: ${response.status} ${response.statusText}`);
 			}
 
 			const data = (await response.json()) as {
@@ -1106,31 +988,22 @@ export class AzurePlugin implements Plugin {
 		}
 	}
 
-	private async deleteKeyVaultSecret(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async deleteKeyVaultSecret(params: Record<string, unknown>): Promise<ActionResult> {
 		const vaultName = this.requireString(params, "vaultName");
 		const secretName = this.requireString(params, "secretName");
 
 		try {
-			const token = await this.credential!.getToken(
-				"https://vault.azure.net/.default",
-			);
+			const token = await this.credential!.getToken("https://vault.azure.net/.default");
 
-			const response = await fetch(
-				`https://${vaultName}.vault.azure.net/secrets/${secretName}?api-version=7.4`,
-				{
-					method: "DELETE",
-					headers: {
-						Authorization: `Bearer ${token.token}`,
-					},
+			const response = await fetch(`https://${vaultName}.vault.azure.net/secrets/${secretName}?api-version=7.4`, {
+				method: "DELETE",
+				headers: {
+					Authorization: `Bearer ${token.token}`,
 				},
-			);
+			});
 
 			if (!response.ok) {
-				throw new Error(
-					`Key Vault API error: ${response.status} ${response.statusText}`,
-				);
+				throw new Error(`Key Vault API error: ${response.status} ${response.statusText}`);
 			}
 
 			const data = (await response.json()) as {
@@ -1151,17 +1024,13 @@ export class AzurePlugin implements Plugin {
 
 	// ── RBAC implementations ───────────────────────────────────────────
 
-	private async createRoleAssignment(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async createRoleAssignment(params: Record<string, unknown>): Promise<ActionResult> {
 		const scope = this.requireString(params, "scope");
 		const roleDefinitionId = this.requireString(params, "roleDefinitionId");
 		const principalId = this.requireString(params, "principalId");
 
 		try {
-			const token = await this.credential!.getToken(
-				"https://management.azure.com/.default",
-			);
+			const token = await this.credential!.getToken("https://management.azure.com/.default");
 
 			const assignmentId = randomUUID();
 
@@ -1183,9 +1052,7 @@ export class AzurePlugin implements Plugin {
 			);
 
 			if (!response.ok) {
-				throw new Error(
-					`ARM API error: ${response.status} ${response.statusText}`,
-				);
+				throw new Error(`ARM API error: ${response.status} ${response.statusText}`);
 			}
 
 			const data = (await response.json()) as {
@@ -1210,16 +1077,12 @@ export class AzurePlugin implements Plugin {
 		}
 	}
 
-	private async deleteRoleAssignment(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async deleteRoleAssignment(params: Record<string, unknown>): Promise<ActionResult> {
 		const scope = this.requireString(params, "scope");
 		const roleAssignmentId = this.requireString(params, "roleAssignmentId");
 
 		try {
-			const token = await this.credential!.getToken(
-				"https://management.azure.com/.default",
-			);
+			const token = await this.credential!.getToken("https://management.azure.com/.default");
 
 			const response = await fetch(
 				`https://management.azure.com/${scope}/providers/Microsoft.Authorization/roleAssignments/${roleAssignmentId}?api-version=2022-04-01`,
@@ -1232,9 +1095,7 @@ export class AzurePlugin implements Plugin {
 			);
 
 			if (!response.ok) {
-				throw new Error(
-					`ARM API error: ${response.status} ${response.statusText}`,
-				);
+				throw new Error(`ARM API error: ${response.status} ${response.statusText}`);
 			}
 
 			return {
@@ -1250,17 +1111,13 @@ export class AzurePlugin implements Plugin {
 
 	// ── Resource Group implementations ─────────────────────────────────
 
-	private async createResourceGroup(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async createResourceGroup(params: Record<string, unknown>): Promise<ActionResult> {
 		const subscriptionId = this.requireString(params, "subscriptionId");
 		const resourceGroupName = this.requireString(params, "resourceGroupName");
 		const location = this.requireString(params, "location");
 
 		try {
-			const token = await this.credential!.getToken(
-				"https://management.azure.com/.default",
-			);
+			const token = await this.credential!.getToken("https://management.azure.com/.default");
 
 			const response = await fetch(
 				`https://management.azure.com/subscriptions/${subscriptionId}/resourcegroups/${resourceGroupName}?api-version=2021-04-01`,
@@ -1275,9 +1132,7 @@ export class AzurePlugin implements Plugin {
 			);
 
 			if (!response.ok) {
-				throw new Error(
-					`ARM API error: ${response.status} ${response.statusText}`,
-				);
+				throw new Error(`ARM API error: ${response.status} ${response.statusText}`);
 			}
 
 			const data = (await response.json()) as {
@@ -1304,15 +1159,11 @@ export class AzurePlugin implements Plugin {
 		}
 	}
 
-	private async listResourceGroups(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async listResourceGroups(params: Record<string, unknown>): Promise<ActionResult> {
 		const subscriptionId = this.requireString(params, "subscriptionId");
 
 		try {
-			const token = await this.credential!.getToken(
-				"https://management.azure.com/.default",
-			);
+			const token = await this.credential!.getToken("https://management.azure.com/.default");
 
 			const response = await fetch(
 				`https://management.azure.com/subscriptions/${subscriptionId}/resourcegroups?api-version=2021-04-01`,
@@ -1324,9 +1175,7 @@ export class AzurePlugin implements Plugin {
 			);
 
 			if (!response.ok) {
-				throw new Error(
-					`ARM API error: ${response.status} ${response.statusText}`,
-				);
+				throw new Error(`ARM API error: ${response.status} ${response.statusText}`);
 			}
 
 			const data = (await response.json()) as {
@@ -1354,18 +1203,14 @@ export class AzurePlugin implements Plugin {
 
 	// ── Managed Identity implementation ────────────────────────────────
 
-	private async createManagedIdentity(
-		params: Record<string, unknown>,
-	): Promise<ActionResult> {
+	private async createManagedIdentity(params: Record<string, unknown>): Promise<ActionResult> {
 		const subscriptionId = this.requireString(params, "subscriptionId");
 		const resourceGroupName = this.requireString(params, "resourceGroupName");
 		const identityName = this.requireString(params, "identityName");
 		const location = this.requireString(params, "location");
 
 		try {
-			const token = await this.credential!.getToken(
-				"https://management.azure.com/.default",
-			);
+			const token = await this.credential!.getToken("https://management.azure.com/.default");
 
 			const response = await fetch(
 				`https://management.azure.com/subscriptions/${subscriptionId}/resourceGroups/${resourceGroupName}/providers/Microsoft.ManagedIdentity/userAssignedIdentities/${identityName}?api-version=2023-01-31`,
@@ -1380,9 +1225,7 @@ export class AzurePlugin implements Plugin {
 			);
 
 			if (!response.ok) {
-				throw new Error(
-					`ARM API error: ${response.status} ${response.statusText}`,
-				);
+				throw new Error(`ARM API error: ${response.status} ${response.statusText}`);
 			}
 
 			const data = (await response.json()) as {
@@ -1416,139 +1259,103 @@ export class AzurePlugin implements Plugin {
 
 	// ── Rollback implementations ───────────────────────────────────────
 
-	private async rollbackCreateAppSecret(
-		result: ActionResult,
-	): Promise<UndoFunction> {
+	private async rollbackCreateAppSecret(result: ActionResult): Promise<UndoFunction> {
 		const appId = result.rollbackData?.appId as string;
 		const keyId = result.rollbackData?.keyId as string;
 
 		if (!appId || !keyId) {
-			throw new Error(
-				"Cannot rollback create-app-secret: missing rollbackData (appId or keyId)",
-			);
+			throw new Error("Cannot rollback create-app-secret: missing rollbackData (appId or keyId)");
 		}
 
 		const credential = this.credential!;
 
 		return async () => {
-			const token = await credential.getToken(
-				"https://graph.microsoft.com/.default",
-			);
+			const token = await credential.getToken("https://graph.microsoft.com/.default");
 
-			await fetch(
-				`https://graph.microsoft.com/v1.0/applications(appId='${appId}')/removePassword`,
-				{
-					method: "POST",
-					headers: {
-						Authorization: `Bearer ${token.token}`,
-						"Content-Type": "application/json",
-					},
-					body: JSON.stringify({ keyId }),
+			await fetch(`https://graph.microsoft.com/v1.0/applications(appId='${appId}')/removePassword`, {
+				method: "POST",
+				headers: {
+					Authorization: `Bearer ${token.token}`,
+					"Content-Type": "application/json",
 				},
-			);
+				body: JSON.stringify({ keyId }),
+			});
 		};
 	}
 
-	private async rollbackRotateAppSecret(
-		result: ActionResult,
-	): Promise<UndoFunction> {
+	private async rollbackRotateAppSecret(result: ActionResult): Promise<UndoFunction> {
 		const appId = result.rollbackData?.appId as string;
 		const newKeyId = result.rollbackData?.newKeyId as string;
 
 		if (!appId || !newKeyId) {
-			throw new Error(
-				"Cannot rollback rotate-app-secret: missing rollbackData (appId or newKeyId)",
-			);
+			throw new Error("Cannot rollback rotate-app-secret: missing rollbackData (appId or newKeyId)");
 		}
 
 		const credential = this.credential!;
 
 		return async () => {
-			const token = await credential.getToken(
-				"https://graph.microsoft.com/.default",
-			);
+			const token = await credential.getToken("https://graph.microsoft.com/.default");
 
 			// Remove the newly created secret (the old one cannot be restored)
-			await fetch(
-				`https://graph.microsoft.com/v1.0/applications(appId='${appId}')/removePassword`,
-				{
-					method: "POST",
-					headers: {
-						Authorization: `Bearer ${token.token}`,
-						"Content-Type": "application/json",
-					},
-					body: JSON.stringify({ keyId: newKeyId }),
+			await fetch(`https://graph.microsoft.com/v1.0/applications(appId='${appId}')/removePassword`, {
+				method: "POST",
+				headers: {
+					Authorization: `Bearer ${token.token}`,
+					"Content-Type": "application/json",
 				},
-			);
+				body: JSON.stringify({ keyId: newKeyId }),
+			});
 		};
 	}
 
-	private async rollbackSetKeyVaultSecret(
-		result: ActionResult,
-	): Promise<UndoFunction> {
+	private async rollbackSetKeyVaultSecret(result: ActionResult): Promise<UndoFunction> {
 		const vaultName = result.rollbackData?.vaultName as string;
 		const secretName = result.rollbackData?.secretName as string;
 		const previousValue = result.rollbackData?.previousValue as string | null;
 
 		if (!vaultName || !secretName) {
-			throw new Error(
-				"Cannot rollback set-key-vault-secret: missing rollbackData (vaultName or secretName)",
-			);
+			throw new Error("Cannot rollback set-key-vault-secret: missing rollbackData (vaultName or secretName)");
 		}
 
 		const credential = this.credential!;
 
 		return async () => {
-			const token = await credential.getToken(
-				"https://vault.azure.net/.default",
-			);
+			const token = await credential.getToken("https://vault.azure.net/.default");
 
 			if (previousValue !== null) {
 				// Restore previous value
-				await fetch(
-					`https://${vaultName}.vault.azure.net/secrets/${secretName}?api-version=7.4`,
-					{
-						method: "PUT",
-						headers: {
-							Authorization: `Bearer ${token.token}`,
-							"Content-Type": "application/json",
-						},
-						body: JSON.stringify({ value: previousValue }),
+				await fetch(`https://${vaultName}.vault.azure.net/secrets/${secretName}?api-version=7.4`, {
+					method: "PUT",
+					headers: {
+						Authorization: `Bearer ${token.token}`,
+						"Content-Type": "application/json",
 					},
-				);
+					body: JSON.stringify({ value: previousValue }),
+				});
 			} else {
 				// No previous value — delete the secret
-				await fetch(
-					`https://${vaultName}.vault.azure.net/secrets/${secretName}?api-version=7.4`,
-					{
-						method: "DELETE",
-						headers: {
-							Authorization: `Bearer ${token.token}`,
-						},
+				await fetch(`https://${vaultName}.vault.azure.net/secrets/${secretName}?api-version=7.4`, {
+					method: "DELETE",
+					headers: {
+						Authorization: `Bearer ${token.token}`,
 					},
-				);
+				});
 			}
 		};
 	}
 
-	private async rollbackCreateRoleAssignment(
-		result: ActionResult,
-	): Promise<UndoFunction> {
+	private async rollbackCreateRoleAssignment(result: ActionResult): Promise<UndoFunction> {
 		const scope = result.rollbackData?.scope as string;
 		const roleAssignmentId = result.rollbackData?.roleAssignmentId as string;
 
 		if (!scope || !roleAssignmentId) {
-			throw new Error(
-				"Cannot rollback create-role-assignment: missing rollbackData (scope or roleAssignmentId)",
-			);
+			throw new Error("Cannot rollback create-role-assignment: missing rollbackData (scope or roleAssignmentId)");
 		}
 
 		const credential = this.credential!;
 
 		return async () => {
-			const token = await credential.getToken(
-				"https://management.azure.com/.default",
-			);
+			const token = await credential.getToken("https://management.azure.com/.default");
 
 			await fetch(
 				`https://management.azure.com/${scope}/providers/Microsoft.Authorization/roleAssignments/${roleAssignmentId}?api-version=2022-04-01`,
@@ -1562,9 +1369,7 @@ export class AzurePlugin implements Plugin {
 		};
 	}
 
-	private async rollbackCreateResourceGroup(
-		result: ActionResult,
-	): Promise<UndoFunction> {
+	private async rollbackCreateResourceGroup(result: ActionResult): Promise<UndoFunction> {
 		const subscriptionId = result.rollbackData?.subscriptionId as string;
 		const resourceGroupName = result.rollbackData?.resourceGroupName as string;
 
@@ -1577,9 +1382,7 @@ export class AzurePlugin implements Plugin {
 		const credential = this.credential!;
 
 		return async () => {
-			const token = await credential.getToken(
-				"https://management.azure.com/.default",
-			);
+			const token = await credential.getToken("https://management.azure.com/.default");
 
 			await fetch(
 				`https://management.azure.com/subscriptions/${subscriptionId}/resourcegroups/${resourceGroupName}?api-version=2021-04-01`,
@@ -1593,9 +1396,7 @@ export class AzurePlugin implements Plugin {
 		};
 	}
 
-	private async rollbackCreateManagedIdentity(
-		result: ActionResult,
-	): Promise<UndoFunction> {
+	private async rollbackCreateManagedIdentity(result: ActionResult): Promise<UndoFunction> {
 		const subscriptionId = result.rollbackData?.subscriptionId as string;
 		const resourceGroupName = result.rollbackData?.resourceGroupName as string;
 		const identityName = result.rollbackData?.identityName as string;
@@ -1609,9 +1410,7 @@ export class AzurePlugin implements Plugin {
 		const credential = this.credential!;
 
 		return async () => {
-			const token = await credential.getToken(
-				"https://management.azure.com/.default",
-			);
+			const token = await credential.getToken("https://management.azure.com/.default");
 
 			await fetch(
 				`https://management.azure.com/subscriptions/${subscriptionId}/resourceGroups/${resourceGroupName}/providers/Microsoft.ManagedIdentity/userAssignedIdentities/${identityName}?api-version=2023-01-31`,
@@ -1629,9 +1428,7 @@ export class AzurePlugin implements Plugin {
 
 	private ensureInitialized(): void {
 		if (!this.credential || !this.authClient) {
-			throw new Error(
-				"AzurePlugin is not initialized. Call initialize() before using the plugin.",
-			);
+			throw new Error("AzurePlugin is not initialized. Call initialize() before using the plugin.");
 		}
 	}
 

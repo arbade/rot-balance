@@ -8,9 +8,7 @@ export async function handleStatus(): Promise<void> {
 
 	if (!state) {
 		console.log(chalk.dim("\n  No active or previous execution found."));
-		console.log(
-			chalk.dim("  Run `rot-balance apply` to execute a workflow.\n"),
-		);
+		console.log(chalk.dim("  Run `rot-balance apply` to execute a workflow.\n"));
 		return;
 	}
 

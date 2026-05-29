@@ -75,9 +75,7 @@ describe("handleRollback", () => {
 	it("shows message when no execution state found", async () => {
 		mockCheckpointerLoad.mockReturnValue(null);
 		await handleRollback({});
-		expect(
-			consoleOutput.some((s) => s.includes("No execution state found")),
-		).toBe(true);
+		expect(consoleOutput.some((s) => s.includes("No execution state found"))).toBe(true);
 	});
 
 	it("rejects rollback for non-eligible states", async () => {
@@ -97,9 +95,7 @@ describe("handleRollback", () => {
 			steps: [],
 		});
 
-		await expect(handleRollback({ runId: "run-999" })).rejects.toThrow(
-			"Run ID mismatch",
-		);
+		await expect(handleRollback({ runId: "run-999" })).rejects.toThrow("Run ID mismatch");
 	});
 
 	it("shows message when no completed steps to rollback", async () => {
@@ -109,9 +105,7 @@ describe("handleRollback", () => {
 			steps: [{ sequence: 1, name: "Step 1", status: "failed" }],
 		});
 		await handleRollback({});
-		expect(consoleOutput.some((s) => s.includes("No completed steps"))).toBe(
-			true,
-		);
+		expect(consoleOutput.some((s) => s.includes("No completed steps"))).toBe(true);
 	});
 
 	it("shows message when no reversible steps found", async () => {
@@ -124,9 +118,7 @@ describe("handleRollback", () => {
 		mockRollbackDepth.mockReturnValue(0);
 
 		await handleRollback({ autoApprove: true });
-		expect(consoleOutput.some((s) => s.includes("No reversible steps"))).toBe(
-			true,
-		);
+		expect(consoleOutput.some((s) => s.includes("No reversible steps"))).toBe(true);
 	});
 
 	it("executes rollback and shows success report", async () => {

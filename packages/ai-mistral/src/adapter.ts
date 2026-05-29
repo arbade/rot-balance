@@ -76,9 +76,7 @@ export class MistralAdapter implements AIEngineAdapter {
 			model: params.model,
 			messages,
 			maxTokens: params.maxTokens ?? DEFAULT_MAX_TOKENS,
-			...(params.temperature !== undefined
-				? { temperature: params.temperature }
-				: {}),
+			...(params.temperature !== undefined ? { temperature: params.temperature } : {}),
 		};
 
 		// If a schema is provided, use JSON mode
@@ -88,19 +86,15 @@ export class MistralAdapter implements AIEngineAdapter {
 
 		try {
 			const response = await this.withTimeout(
-				this.client.chat.complete(
-					requestBody as Parameters<typeof this.client.chat.complete>[0],
-				),
+				this.client.chat.complete(requestBody as Parameters<typeof this.client.chat.complete>[0]),
 				params.timeout,
 			);
 
 			const latencyMs = performance.now() - start;
 
 			const rawContent =
-				(response as Record<string, unknown>).choices &&
-				Array.isArray((response as Record<string, unknown>).choices)
-					? ((response as { choices: Array<{ message: { content: string } }> })
-							.choices[0]?.message?.content ?? "")
+				(response as Record<string, unknown>).choices && Array.isArray((response as Record<string, unknown>).choices)
+					? ((response as { choices: Array<{ message: { content: string } }> }).choices[0]?.message?.content ?? "")
 					: "";
 
 			let content: T;
@@ -138,19 +132,14 @@ export class MistralAdapter implements AIEngineAdapter {
 		try {
 			const stream = await this.client.chat.stream({
 				model: params.model,
-				messages: messages as Parameters<
-					typeof this.client.chat.stream
-				>[0]["messages"],
+				messages: messages as Parameters<typeof this.client.chat.stream>[0]["messages"],
 				maxTokens: params.maxTokens ?? DEFAULT_MAX_TOKENS,
-				...(params.temperature !== undefined
-					? { temperature: params.temperature }
-					: {}),
+				...(params.temperature !== undefined ? { temperature: params.temperature } : {}),
 			});
 
 			for await (const event of stream) {
-				const delta = (
-					event as { data: { choices: Array<{ delta: { content?: string } }> } }
-				).data?.choices?.[0]?.delta;
+				const delta = (event as { data: { choices: Array<{ delta: { content?: string } }> } }).data?.choices?.[0]
+					?.delta;
 				if (delta?.content) {
 					yield {
 						type: "text",
@@ -217,20 +206,14 @@ export class MistralAdapter implements AIEngineAdapter {
 	/**
 	 * Wrap a promise with an optional timeout.
 	 */
-	private async withTimeout<T>(
-		promise: Promise<T>,
-		timeoutMs?: number,
-	): Promise<T> {
+	private async withTimeout<T>(promise: Promise<T>, timeoutMs?: number): Promise<T> {
 		if (!timeoutMs) {
 			return promise;
 		}
 		return Promise.race([
 			promise,
 			new Promise<never>((_, reject) =>
-				setTimeout(
-					() => reject(new Error(`Request timed out after ${timeoutMs}ms`)),
-					timeoutMs,
-				),
+				setTimeout(() => reject(new Error(`Request timed out after ${timeoutMs}ms`)), timeoutMs),
 			),
 		]);
 	}
@@ -239,18 +222,13 @@ export class MistralAdapter implements AIEngineAdapter {
 	 * Normalise SDK / HTTP errors into plain Error instances with clear messages.
 	 */
 	private wrapError(error: unknown): Error {
-		if (
-			error instanceof Error &&
-			error.message.startsWith("Request timed out")
-		) {
+		if (error instanceof Error && error.message.startsWith("Request timed out")) {
 			return error;
 		}
 
 		// The Mistral SDK throws errors with status codes as properties
 		if (error instanceof Error) {
-			const statusCode =
-				(error as { statusCode?: number }).statusCode ??
-				(error as { status?: number }).status;
+			const statusCode = (error as { statusCode?: number }).statusCode ?? (error as { status?: number }).status;
 
 			if (statusCode === 401) {
 				return new Error("Mistral authentication failed: invalid API key.");
@@ -259,9 +237,7 @@ export class MistralAdapter implements AIEngineAdapter {
 				return new Error("Mistral rate limit exceeded. Please retry later.");
 			}
 			if (statusCode !== undefined && statusCode >= 500) {
-				return new Error(
-					`Mistral server error (${statusCode}): ${error.message}`,
-				);
+				return new Error(`Mistral server error (${statusCode}): ${error.message}`);
 			}
 
 			// Also check message content for status-related hints
@@ -272,19 +248,14 @@ export class MistralAdapter implements AIEngineAdapter {
 			) {
 				return new Error("Mistral authentication failed: invalid API key.");
 			}
-			if (
-				error.message.includes("429") ||
-				error.message.toLowerCase().includes("rate limit")
-			) {
+			if (error.message.includes("429") || error.message.toLowerCase().includes("rate limit")) {
 				return new Error("Mistral rate limit exceeded. Please retry later.");
 			}
 			if (error.message.includes("5") && error.message.includes("00")) {
 				// Check more carefully for 5xx
 				const match = error.message.match(/\b(5\d{2})\b/);
 				if (match) {
-					return new Error(
-						`Mistral server error (${match[1]}): ${error.message}`,
-					);
+					return new Error(`Mistral server error (${match[1]}): ${error.message}`);
 				}
 			}
 

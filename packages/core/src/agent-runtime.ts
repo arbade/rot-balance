@@ -1,11 +1,6 @@
 import { assertNoSecrets } from "./security/sanitizer.js";
 import { scrubSecrets } from "./security/secret-box.js";
-import type {
-	AIEngineAdapter,
-	GenerateParams,
-	Message,
-	ToolDefinition,
-} from "./types/ai-engine.js";
+import type { AIEngineAdapter, GenerateParams, Message, ToolDefinition } from "./types/ai-engine.js";
 import type { ActionResult, Plugin } from "./types/plugin.js";
 import type {
 	AIConfig,
@@ -91,11 +86,7 @@ export class AgentRuntime {
 
 			const result = await this.aiAdapter.generate(params);
 
-			if (
-				result.toolCalls &&
-				result.toolCalls.length > 0 &&
-				result.stopReason === "tool_use"
-			) {
+			if (result.toolCalls && result.toolCalls.length > 0 && result.stopReason === "tool_use") {
 				const allToolCallResults: AgentToolCall[] = [];
 
 				for (const tc of result.toolCalls) {
@@ -112,12 +103,7 @@ export class AgentRuntime {
 					options?.onToolCall?.(toolCall);
 
 					try {
-						const actionResult = await this.executeToolCall(
-							agent,
-							pluginName,
-							actionName,
-							tc.input,
-						);
+						const actionResult = await this.executeToolCall(agent, pluginName, actionName, tc.input);
 						toolCall.result = actionResult;
 					} catch (err) {
 						toolCall.result = {
@@ -130,8 +116,7 @@ export class AgentRuntime {
 					allToolCallResults.push(toolCall);
 				}
 
-				const textContent =
-					typeof result.content === "string" ? result.content : "";
+				const textContent = typeof result.content === "string" ? result.content : "";
 				if (textContent) {
 					messages.push({ role: "assistant", content: textContent });
 				}
@@ -139,9 +124,7 @@ export class AgentRuntime {
 				const toolResultText = allToolCallResults
 					.map((tc) => {
 						const status = tc.result?.success ? "SUCCESS" : "FAILED";
-						const data = tc.result
-							? JSON.stringify(scrubSecrets(tc.result.data))
-							: "no result";
+						const data = tc.result ? JSON.stringify(scrubSecrets(tc.result.data)) : "no result";
 						return `[${tc.plugin}.${tc.action}] ${status}: ${data}`;
 					})
 					.join("\n");
@@ -167,10 +150,7 @@ export class AgentRuntime {
 				continue;
 			}
 
-			const content =
-				typeof result.content === "string"
-					? result.content
-					: JSON.stringify(result.content);
+			const content = typeof result.content === "string" ? result.content : JSON.stringify(result.content);
 			const turn: AgentTurn = {
 				agentId: agent.id,
 				role: "agent",
@@ -198,11 +178,7 @@ export class AgentRuntime {
 		options?.onTurn?.(turn);
 
 		let turnCount = 1;
-		while (
-			turn.toolCalls &&
-			turn.toolCalls.length > 0 &&
-			turnCount < maxTurns
-		) {
+		while (turn.toolCalls && turn.toolCalls.length > 0 && turnCount < maxTurns) {
 			const continueTurn = await this.runTurn(
 				agent,
 				session,
@@ -258,10 +234,7 @@ export class AgentRuntime {
 			}
 
 			for (const [actionKey, actionDef] of Object.entries(plugin.actions)) {
-				if (
-					agent.allowedActions?.[pluginName] &&
-					!agent.allowedActions[pluginName].includes(actionKey)
-				) {
+				if (agent.allowedActions?.[pluginName] && !agent.allowedActions[pluginName].includes(actionKey)) {
 					continue;
 				}
 
@@ -286,20 +259,13 @@ export class AgentRuntime {
 			throw new AgentPermissionError(agent.id, pluginName);
 		}
 
-		if (
-			agent.allowedActions?.[pluginName] &&
-			!agent.allowedActions[pluginName].includes(actionName)
-		) {
+		if (agent.allowedActions?.[pluginName] && !agent.allowedActions[pluginName].includes(actionName)) {
 			throw new AgentPermissionError(agent.id, pluginName, actionName);
 		}
 
 		const plugin = this.plugins.get(pluginName);
 		if (!plugin) {
-			throw new AgentToolCallError(
-				pluginName,
-				actionName,
-				new Error(`Plugin '${pluginName}' not found`),
-			);
+			throw new AgentToolCallError(pluginName, actionName, new Error(`Plugin '${pluginName}' not found`));
 		}
 
 		const declaredActions = Object.keys(plugin.actions);
@@ -307,17 +273,12 @@ export class AgentRuntime {
 			throw new AgentToolCallError(
 				pluginName,
 				actionName,
-				new Error(
-					`Action '${actionName}' not declared by plugin '${pluginName}'`,
-				),
+				new Error(`Action '${actionName}' not declared by plugin '${pluginName}'`),
 			);
 		}
 
 		try {
-			assertNoSecrets(
-				parameters as Record<string, unknown>,
-				`agent tool call ${pluginName}.${actionName}`,
-			);
+			assertNoSecrets(parameters as Record<string, unknown>, `agent tool call ${pluginName}.${actionName}`);
 		} catch (err) {
 			throw new AgentToolCallError(pluginName, actionName, err);
 		}
@@ -337,10 +298,7 @@ export class AgentRuntime {
 		return [name.slice(0, dotIndex), name.slice(dotIndex + 1)];
 	}
 
-	private buildMessages(
-		agent: AgentDefinition,
-		session: AgentSessionState,
-	): Message[] {
+	private buildMessages(agent: AgentDefinition, session: AgentSessionState): Message[] {
 		const messages: Message[] = [];
 
 		for (const turn of session.turns) {
