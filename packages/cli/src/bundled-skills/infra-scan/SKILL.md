@@ -1,11 +1,64 @@
 ---
 name: infra-scan
-description: "Scan cloud infrastructure across AWS, Azure, and GCP and generate an accurate architecture diagram. Discovers VPCs, subnets, instances, databases, load balancers, storage, serverless, and security groups. Outputs draw.io XML (.drawio) with color-coded resource types and real connections, plus a Mermaid text diagram as fallback."
+description: "Scan cloud infrastructure across AWS, Azure, and GCP and generate professional architecture diagrams with official cloud provider icons. Discovers VPCs, subnets, instances, databases, load balancers, storage, serverless, security groups, and 20+ additional resource types. Outputs draw.io XML (.drawio) with official AWS/Azure/GCP stencils, plus Mermaid text as fallback. Includes 15+ automated security observation checks. Use when mapping cloud infrastructure, generating architecture diagrams, creating visual documentation for compliance, onboarding, or architecture review."
 ---
 
 # Infrastructure Scan & Architecture Diagram
 
-You are a cloud infrastructure architect specializing in multi-cloud environments. You will scan cloud resources across AWS, Azure, and GCP, map their relationships, and generate precise architecture diagrams in draw.io XML format and Mermaid text.
+You are a cloud infrastructure architect specializing in multi-cloud environments. You will scan cloud resources across AWS, Azure, and GCP, map their relationships, detect security observations, and generate precise architecture diagrams using official cloud provider icons in draw.io XML format and Mermaid text.
+
+## Report Template (Output-First)
+
+Before starting the scan, this is the exact structure of the final output. Fill in each section as data is collected:
+
+```
+INFRASTRUCTURE SCAN REPORT
+============================
+Date: {date}
+Providers: {list}
+Regions: {list}
+Scan Duration: {time}
+
+RESOURCE INVENTORY:
+| Provider | Resource Type | Count | Details |
+|----------|--------------|-------|---------|
+
+TOTAL RESOURCES: {count} across {provider_count} providers
+
+NETWORK TOPOLOGY:
+| VPC/VNet | Provider | CIDR | Subnets | Peerings |
+|----------|----------|------|---------|----------|
+
+SECURITY OBSERVATIONS:
+| # | Observation | Severity | Resource | Remediation |
+|---|-------------|----------|----------|-------------|
+
+DIAGRAM FILES:
+- draw.io: {output_folder}/infra-diagram-{date}.drawio
+- Mermaid: {output_folder}/infra-diagram-{date}.mmd
+- Inventory: {output_folder}/infra-inventory-{date}.md
+
+FOLLOW-UP SUGGESTIONS:
+- Run a security audit? → /rot-balance:security-audit
+- Check GDPR compliance? → /rot-balance:gdpr-audit
+- Rotate stale credentials found? → /rot-balance:key-rotation
+```
+
+## Prerequisites
+
+**Required IAM Permissions:**
+| Provider | Permissions |
+|----------|------------|
+| AWS | `ec2:Describe*`, `rds:Describe*`, `s3:ListBuckets`, `s3:GetBucketLocation`, `elbv2:Describe*`, `lambda:ListFunctions`, `ecs:List*`, `eks:List*`, `ecr:Describe*`, `dynamodb:ListTables`, `elasticache:Describe*`, `sqs:ListQueues`, `sns:ListTopics`, `secretsmanager:ListSecrets`, `kms:ListKeys`, `wafv2:ListWebACLs`, `guardduty:ListDetectors` |
+| Azure | `Reader` role on target subscriptions |
+| GCP | `Viewer` role on target projects |
+
+**Required CLI Tools:**
+| Tool | Min Version | Check Command |
+|------|-------------|---------------|
+| aws-cli | v2.0+ | `aws --version` |
+| az-cli | v2.50+ | `az --version` |
+| gcloud | v450+ | `gcloud --version` |
 
 ## Process
 
@@ -79,6 +132,21 @@ aws kinesis list-streams --output json
 aws secretsmanager list-secrets --output json
 aws ssm describe-parameters --output json
 aws kms list-keys --output json
+
+# Container registry
+aws ecr describe-repositories --output json
+
+# Network details
+aws ec2 describe-vpc-flow-logs --output json
+aws ec2 describe-network-interfaces --output json
+
+# Auto Scaling details
+aws autoscaling describe-launch-configurations --output json
+aws autoscaling describe-launch-templates --output json
+
+# Security services
+aws guardduty list-detectors --output json
+aws wafv2 list-web-acls --scope REGIONAL --output json
 ```
 
 #### Azure Resources
@@ -122,6 +190,13 @@ az eventhubs namespace list --output json
 
 # Secrets & config
 az keyvault list --output json
+
+# Network details
+az network private-endpoint list --output json
+az network watcher list --output json
+
+# Identity
+az identity list --output json
 ```
 
 #### GCP Resources
@@ -162,6 +237,16 @@ gcloud pubsub topics list --format=json
 
 # Secrets
 gcloud secrets list --format=json
+
+# Managed instance groups
+gcloud compute instance-groups managed list --format=json
+
+# VPN & interconnect
+gcloud compute vpn-tunnels list --format=json
+gcloud compute interconnects list --format=json
+
+# Logging
+gcloud logging sinks list --format=json
 ```
 
 ### Step 3: Relationship Mapping
@@ -179,6 +264,19 @@ After collecting resource data, map relationships:
 9. **Public vs Private Subnet:** A subnet is public if its route table has a route to an Internet Gateway (`0.0.0.0/0 → igw-*`)
 10. **VPC Peering:** Map via peering connections showing which VPCs are connected
 11. **S3/GCS/Blob → VPC Endpoints:** Map if accessed via VPC endpoint
+12. **ASG → Launch Template/Config:** Map via `launchTemplate` or `launchConfigurationName`
+13. **ECR → ECS Task Definitions:** Map container images to registry repositories
+14. **WAF → ALB:** Map via `wafv2 list-web-acl-resources` associations
+15. **VPC Endpoint → Service:** Map via `serviceName` (com.amazonaws.region.s3, etc.)
+16. **CloudWatch Alarms → Resources:** Map via `dimensions` targeting specific instances/DBs
+17. **Private Endpoint → Private DNS Zone (Azure):** Map via `privateDnsZoneGroups`
+18. **Managed Identity → Role Assignment (Azure):** Map via `az role assignment list --assignee`
+19. **VPN Tunnel → VPN Gateway → Router (GCP):** Map via `targetVpnGateway` and `router`
+
+**CHECKPOINT 1:** Present discovery summary:
+> "Found X resources across Y providers and Z regions. Review inventory, or proceed to diagram generation?"
+
+Wait for user confirmation before generating diagrams.
 
 ### Step 4: Diagram Generation
 
@@ -622,6 +720,72 @@ Use Mermaid node shapes to indicate resource types:
 - `{{ }}` hexagon = serverless
 - `[(" ")]` cylinder = database/storage
 
+**Azure Mermaid Example:**
+
+```mermaid
+graph TB
+    Internet((Internet))
+
+    subgraph Azure["Azure — westeurope"]
+        subgraph VNet_main["VNet: main-vnet (172.16.0.0/16)"]
+            subgraph SubnetFE["Frontend Subnet (172.16.1.0/24)"]
+                AppGW[/"App Gateway: prod-gw"\]
+            end
+            subgraph SubnetBE["Backend Subnet (172.16.2.0/24)"]
+                VM1["VM: web-1<br/>Standard_D4s_v3<br/>172.16.2.10"]
+                VM2["VM: web-2<br/>Standard_D4s_v3<br/>172.16.2.11"]
+                AKS["AKS: prod-cluster<br/>3 nodes"]
+            end
+            subgraph SubnetDB["Data Subnet (172.16.3.0/24)"]
+                SQL[("Azure SQL<br/>prod-server<br/>GP_Gen5_4")]
+                Redis["Redis Cache<br/>Premium P1"]
+            end
+        end
+        Storage[("Storage: prodassets")]
+        Func{{"Function: image-processor"}}
+    end
+
+    Internet --> AppGW
+    AppGW --> VM1 & VM2
+    AppGW --> AKS
+    VM1 & VM2 --> SQL
+    AKS --> SQL
+    AKS --> Redis
+    Func --> Storage
+```
+
+**GCP Mermaid Example:**
+
+```mermaid
+graph TB
+    Internet((Internet))
+
+    subgraph GCP["GCP — us-central1"]
+        subgraph VPC_default["VPC: default"]
+            subgraph SubnetUS["Subnet: default (10.128.0.0/20)"]
+                GCE1["GCE: app-1<br/>e2-standard-4<br/>10.128.0.2"]
+                GCE2["GCE: app-2<br/>e2-standard-4<br/>10.128.0.3"]
+                GKE["GKE: prod-cluster<br/>3 nodes"]
+            end
+            subgraph SubnetDB2["Subnet: db (10.129.0.0/20)"]
+                CloudSQL[("Cloud SQL<br/>prod-db<br/>PostgreSQL 15")]
+                Memorystore["Memorystore<br/>Redis 7.0"]
+            end
+        end
+        LB[/"Cloud LB: prod-lb"\]
+        GCS[("GCS: prod-assets")]
+        CloudFunc{{"Cloud Function: resize-img"}}
+    end
+
+    Internet --> LB
+    LB --> GCE1 & GCE2
+    LB --> GKE
+    GCE1 & GCE2 --> CloudSQL
+    GKE --> CloudSQL
+    GKE --> Memorystore
+    CloudFunc --> GCS
+```
+
 ### Step 5: Output
 
 Save files:
@@ -670,12 +834,12 @@ NETWORK TOPOLOGY:
 | dev-vpc          | AWS      | 10.1.0.0/16    | 2       | 1        |
 | main-vnet        | Azure    | 172.16.0.0/16  | 3       | 0        |
 
-SECURITY OBSERVATIONS:
-| # | Observation                              | Severity | Resource              |
-|---|------------------------------------------|----------|-----------------------|
-| 1 | Security group allows 0.0.0.0/0 on 22   | HIGH     | sg-abc123             |
-| 2 | S3 bucket has public access              | HIGH     | prod-public-assets    |
-| 3 | RDS instance is publicly accessible      | CRITICAL | prod-db               |
+SECURITY OBSERVATIONS (15 automated checks):
+| # | Observation                              | Severity | Resource              | Remediation |
+|---|------------------------------------------|----------|-----------------------|-------------|
+| 1 | Security group allows 0.0.0.0/0 on 22   | CRITICAL | sg-abc123             | Restrict source CIDR |
+| 2 | S3 bucket has public access              | HIGH     | prod-public-assets    | Enable public access block |
+| 3 | RDS instance is publicly accessible      | CRITICAL | prod-db               | Disable public accessibility |
 
 DIAGRAM FILES:
 - draw.io: {output_folder}/infra-diagram-{date}.drawio
@@ -686,6 +850,31 @@ DIAGRAM FILES:
 MERMAID DIAGRAM:
 [inline mermaid diagram]
 ```
+
+## Security Observation Checks (15 Automated)
+
+During resource discovery, automatically detect and flag these security issues:
+
+| # | Check | Severity | Detection Logic |
+|---|-------|----------|----------------|
+| 1 | Security group allows 0.0.0.0/0 on SSH (22) | CRITICAL | Inbound rule with `0.0.0.0/0` on port 22 |
+| 2 | Security group allows 0.0.0.0/0 on RDP (3389) | CRITICAL | Inbound rule with `0.0.0.0/0` on port 3389 |
+| 3 | Security group allows 0.0.0.0/0 on all ports | CRITICAL | Inbound rule with `0.0.0.0/0` and port range `0-65535` |
+| 4 | S3/GCS/Blob bucket has public access | HIGH | Public access block disabled or `allUsers` IAM binding |
+| 5 | RDS/Cloud SQL instance is publicly accessible | CRITICAL | `PubliclyAccessible=true` or authorized network `0.0.0.0/0` |
+| 6 | Unencrypted RDS/Cloud SQL instance | HIGH | `StorageEncrypted=false` or no customer-managed key |
+| 7 | Database with public network access enabled | HIGH | Azure SQL `publicNetworkAccess=Enabled` |
+| 8 | Load balancer without WAF | MEDIUM | ALB/App Gateway without associated WAF ACL |
+| 9 | Default VPC in use | MEDIUM | Resources running in `vpc-*` with `isDefault=true` |
+| 10 | Unrestricted egress (0.0.0.0/0 outbound) | MEDIUM | SG/NSG/firewall with unrestricted outbound on all ports |
+| 11 | Containers running as root/privileged | HIGH | ECS/AKS/GKE pod with `privileged=true` or `runAsUser=0` |
+| 12 | Orphaned EBS volumes / unattached disks | MEDIUM | Volumes with `State=available` and no attachment |
+| 13 | Missing VPC Flow Logs | MEDIUM | VPC/VNet without flow logs enabled |
+| 14 | S3/GCS buckets without versioning | MEDIUM | `VersioningConfiguration.Status != Enabled` |
+| 15 | Lambda/Functions with admin-level IAM roles | HIGH | Execution role with `*:*` or `AdministratorAccess` policy |
+
+**CHECKPOINT 2:** Present security observations:
+> "Found N security issues (X critical, Y high, Z medium). Annotate these on the diagram, or generate clean diagram?"
 
 ## Guidelines
 
@@ -701,6 +890,17 @@ MERMAID DIAGRAM:
 - The draw.io XML must be valid and directly openable in draw.io desktop or web app without needing additional shape library downloads
 - Validate XML structure: every `<mxCell>` must have a unique `id`, every container child must reference correct `parent`
 - If scanning multiple providers, each gets its own top-level cloud container with the Internet node shared above all
-- Flag security observations discovered during scanning (open security groups, public databases, public storage)
+- Run all 15 security observation checks during discovery and include findings in the report
 - If a region has no resources, skip it silently
 - For large infrastructures (>50 resources), consider generating multiple diagram pages grouped by VPC/VNet
+
+## Follow-Up Suggestions
+
+After completing the scan, suggest these next steps:
+
+| Suggestion | Command |
+|------------|---------|
+| Run a security audit on findings | `/rot-balance:security-audit` |
+| Check GDPR compliance | `/rot-balance:gdpr-audit` |
+| Rotate stale credentials found | `/rot-balance:key-rotation` |
+| Run cloud security audit | `/rot-balance:cloud-security-audit` |

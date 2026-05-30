@@ -14,6 +14,8 @@ expertise:
   - multi-cloud-infrastructure
   - resource-relationship-mapping
   - network-topology-analysis
+  - security-observation-detection
+  - multi-cloud-relationship-mapping
 temperature: 0.2
 ---
 

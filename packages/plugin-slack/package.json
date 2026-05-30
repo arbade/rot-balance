@@ -1,6 +1,6 @@
 {
 	"name": "@rot-balance/plugin-slack",
-	"version": "0.1.0",
+	"version": "0.2.0",
 	"description": "Slack plugin for rot-balance \u2014 send messages, reactions, and manage channels with transactional rollback",
 	"type": "module",
 	"main": "dist/index.js",

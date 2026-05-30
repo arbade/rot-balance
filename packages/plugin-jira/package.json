@@ -1,6 +1,6 @@
 {
 	"name": "@rot-balance/plugin-jira",
-	"version": "0.2.0",
+	"version": "0.3.0",
 	"description": "Jira plugin for rot-balance \u2014 manage issues, transitions, and comments with transactional rollback",
 	"type": "module",
 	"main": "dist/index.js",

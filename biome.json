@@ -12,6 +12,6 @@
 		"enabled": false
 	},
 	"files": {
-		"ignore": ["dist/**", "node_modules/**", "coverage/**", "*.md", "*.yaml", "*.yml"]
+		"ignore": ["dist/**", "node_modules/**", "coverage/**", ".turbo/**", "*.md", "*.yaml", "*.yml"]
 	}
 }

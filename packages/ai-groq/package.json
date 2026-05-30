@@ -1,6 +1,6 @@
 {
 	"name": "@rot-balance/ai-groq",
-	"version": "0.1.0",
+	"version": "0.2.0",
 	"description": "Groq adapter for rot-balance AI engine",
 	"type": "module",
 	"main": "dist/index.js",

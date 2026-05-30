@@ -1,22 +1,22 @@
 {
 	"workflowId": "e2e-lifecycle",
-	"runId": "d7c206df-16f9-4504-a012-bd2b03efe441",
+	"runId": "97f59ebb-c6ba-4c27-a961-3e94121655c9",
 	"status": "completed",
-	"startedAt": "2026-05-29T08:26:37.114Z",
+	"startedAt": "2026-05-30T11:29:04.402Z",
 	"steps": [
 		{
 			"sequence": 1,
 			"name": "Rotate AWS key",
 			"status": "completed",
-			"startedAt": "2026-05-29T08:26:37.114Z",
+			"startedAt": "2026-05-30T11:29:04.402Z",
 			"retryCount": 0,
-			"completedAt": "2026-05-29T08:26:37.114Z",
+			"completedAt": "2026-05-30T11:29:04.402Z",
 			"result": {
 				"success": true,
 				"data": {
 					"id": "key-new",
 					"action": "create",
-					"timestamp": 1780043197114
+					"timestamp": 1780140544402
 				}
 			}
 		},
@@ -24,18 +24,18 @@
 			"sequence": 2,
 			"name": "Sync to GitHub",
 			"status": "completed",
-			"startedAt": "2026-05-29T08:26:37.114Z",
+			"startedAt": "2026-05-30T11:29:04.402Z",
 			"retryCount": 0,
-			"completedAt": "2026-05-29T08:26:37.114Z",
+			"completedAt": "2026-05-30T11:29:04.403Z",
 			"result": {
 				"success": true,
 				"data": {
 					"id": "gh-secret",
 					"action": "create",
-					"timestamp": 1780043197114
+					"timestamp": 1780140544403
 				}
 			}
 		}
 	],
-	"completedAt": "2026-05-29T08:26:37.115Z"
+	"completedAt": "2026-05-30T11:29:04.403Z"
 }

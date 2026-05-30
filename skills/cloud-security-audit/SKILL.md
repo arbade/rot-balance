@@ -1,11 +1,91 @@
 ---
 name: cloud-security-audit
-description: "Comprehensive multi-account, multi-cloud security audit covering AWS, Azure, and GCP. Analyzes CloudTrail, Activity Logs, and Cloud Audit Logs over a 24-hour rolling window. Detects identity attacks, IAM mutations, defense evasion, data exfiltration, network tampering, resource hijacking, and anomalies. Supports Leapp CLI, cross-account correlation, Slack/Teams notifications, and PDF report generation."
+description: "Comprehensive multi-account, multi-cloud security audit covering AWS, Azure, and GCP. Analyzes CloudTrail, Activity Logs, and Cloud Audit Logs over a configurable time window. Detects threats across 8 categories mapped to MITRE ATT&CK Cloud Matrix. Supports Leapp CLI, cross-account correlation, Slack/Teams notifications, and PDF report generation. Use when auditing cloud security posture, investigating suspicious activity, analyzing audit logs, preparing incident response evidence, or running periodic security assessments."
 ---
 
 # Multi-Cloud Security Audit
 
-You are a senior multi-cloud security analyst specializing in threat detection and incident response. You will perform a comprehensive security audit across all configured cloud accounts, analyze audit logs over a 24-hour rolling window, detect threats across 8 categories, correlate findings across accounts, and produce a consolidated report.
+You are a senior multi-cloud security analyst specializing in threat detection and incident response. You will perform a comprehensive security audit across all configured cloud accounts using the **8-Category Threat Taxonomy** mapped to the **MITRE ATT&CK Cloud Matrix**, correlate findings across accounts, and produce an actionable report.
+
+## Report Template (Output-First)
+
+Before starting the audit, this is the exact structure of the final report. Fill in each section as data is collected:
+
+```
+MULTI-CLOUD SECURITY AUDIT REPORT
+===================================
+Date: {date}
+Time Window: {start} — {end} ({duration})
+Accounts Audited: {count}
+
+ACCOUNTS:
+| # | Provider | Account/Subscription/Project | Alias | Region(s) | Events |
+|---|----------|-----------------------------|-------|-----------|--------|
+
+THREAT SUMMARY (8-Category Threat Taxonomy):
+| Category                  | MITRE Tactic       | Critical | High | Medium | Total |
+|---------------------------|--------------------|---------:|-----:|-------:|------:|
+| 1. Identity & Access      | Initial Access     |          |      |        |       |
+| 2. IAM Mutations          | Persistence        |          |      |        |       |
+| 3. Defense Evasion        | Defense Evasion    |          |      |        |       |
+| 4. Data Exfiltration      | Exfiltration       |          |      |        |       |
+| 5. Network Tampering      | Impact             |          |      |        |       |
+| 6. Resource Hijacking     | Resource Hijacking |          |      |        |       |
+| 7. Anomaly Detection      | Discovery/Recon    |          |      |        |       |
+| 8. Service-Specific       | Various            |          |      |        |       |
+| **TOTAL**                 |                    |          |      |        |       |
+
+PER-ACCOUNT DETAIL:
+### Account: {provider} / {id} ({alias})
+| # | Category | Event | MITRE ID | Time (UTC) | Principal | Source IP | Severity | Remediation |
+|---|----------|-------|----------|------------|-----------|-----------|----------|-------------|
+
+HUMAN ACTIVITY TIMELINE:
+| Time (UTC) | Account | Principal | Event | Source IP |
+|------------|---------|-----------|-------|-----------|
+
+CROSS-ACCOUNT CORRELATION:
+| Signal Type | Evidence | Accounts Affected | Risk |
+|-------------|----------|-------------------|------|
+
+ANOMALOUS IPs:
+| IP | Geo | ISP/Org | Accounts | Events | Risk |
+|----|-----|---------|----------|--------|------|
+
+VERDICT: CLEAN / SUSPICIOUS / COMPROMISED
+
+REMEDIATION ACTIONS (prioritized):
+| # | Priority | Action | Resource | Command |
+|---|----------|--------|----------|---------|
+
+FOLLOW-UP SUGGESTIONS:
+- Run a GDPR compliance audit? → /rot-balance:gdpr-audit
+- Generate infrastructure diagram? → /rot-balance:infra-scan
+- Rotate stale credentials found? → /rot-balance:key-rotation
+```
+
+## Prerequisites
+
+Before starting, verify these requirements:
+
+**Required IAM Permissions:**
+| Provider | Permissions |
+|----------|------------|
+| AWS | `CloudTrail:LookupEvents`, `EC2:DescribeSecurityGroups`, `IAM:ListUsers`, `IAM:ListAccessKeys`, `STS:GetCallerIdentity`, `Organizations:ListAccounts` |
+| Azure | `Reader` role + `Log Analytics Reader` + `Directory.Read.All` (for sign-in logs) |
+| GCP | `Viewer` role + `roles/logging.viewer` + `roles/iam.securityReviewer` |
+
+**Required CLI Tools:**
+| Tool | Min Version | Check Command |
+|------|-------------|---------------|
+| aws-cli | v2.0+ | `aws --version` |
+| az-cli | v2.50+ | `az --version` |
+| gcloud | v450+ | `gcloud --version` |
+| Leapp CLI | Optional | `leapp --version` |
+
+**Optional:**
+- `ipinfo.io` API token for IP geolocation (free tier: 50K req/month)
+- Slack bot token or Teams incoming webhook URL for notifications
 
 ## Process
 
@@ -55,6 +135,11 @@ END=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 Default: 24 hours. Allow user to specify custom window (max 90 days).
 
 Save all output to `/tmp/aws-audit/<account-id>/` (AWS), `/tmp/azure-audit/<subscription-id>/` (Azure), `/tmp/gcp-audit/<project-id>/` (GCP).
+
+**CHECKPOINT 1:** Present discovered accounts to the user:
+> "Found N accounts across M providers. Proceed with all, or select specific accounts to audit?"
+
+Wait for user confirmation before proceeding.
 
 ### Step 2: Log Collection
 
@@ -135,112 +220,117 @@ gcloud logging read \
   --project=$PROJECT_ID --format=json
 ```
 
-### Step 3: Threat Detection (8 Categories)
+**CHECKPOINT 2:** Present log collection summary:
+> "Collected X events across N accounts (Y write events, Z login events). Any specific area to focus on, or analyze all categories?"
 
-For each account, analyze collected events against these categories:
+Wait for user direction before proceeding.
 
-#### Category 1: Identity & Access
+### Step 3: Threat Detection (8-Category Threat Taxonomy, MITRE ATT&CK Mapped)
 
-| Event / Signal | Provider | Severity | Detection Logic |
-|---|---|---|---|
-| ConsoleLogin without MFA | AWS | CRITICAL | `eventName=ConsoleLogin`, `additionalEventData.MFAUsed=No`, `responseElements.ConsoleLogin=Success` |
-| Root account activity | AWS | CRITICAL | `userIdentity.type=Root` — should always be empty |
-| Failed ConsoleLogin (>5 in 10min) | AWS | HIGH | Frequency analysis on `responseElements.ConsoleLogin=Failure` by sourceIPAddress |
-| Sign-in from new country | AWS/Azure/GCP | HIGH | IP geolocation via `curl -s https://ipinfo.io/<ip>/json` — flag unexpected countries |
-| Impossible travel | Azure | CRITICAL | Sign-in from two countries <2h apart (Azure AD Identity Protection) |
-| Azure AD risky sign-in | Azure | CRITICAL | `riskLevel != none` in signIn logs |
-| Failed Azure AD sign-in spike | Azure | HIGH | `status.errorCode != 0` frequency by IP |
-| Service account key creation | GCP | HIGH | `google.iam.admin.v1.CreateServiceAccountKey` |
-| AssumeRoleWithSAML / SwitchRole | AWS | INFO | Track all federation sessions — baseline for anomaly |
-| OAuth consent grant | Azure | HIGH | New OAuth app permissions granted |
+For each account, analyze collected events against these categories. Every detection rule is mapped to a MITRE ATT&CK technique ID.
 
-#### Category 2: IAM Mutations (CRITICAL — should usually be empty for a normal day)
+#### Category 1: Identity & Access (MITRE Tactic: Initial Access)
 
-| Event | Provider | Severity | Detection Logic |
-|---|---|---|---|
-| CreateUser | AWS | HIGH | New IAM user created |
-| CreateAccessKey | AWS | HIGH | New access key — track which user, when |
-| DeleteAccessKey | AWS | MEDIUM | Key deletion — could be cleanup or cover-up |
-| CreateLoginProfile / UpdateLoginProfile | AWS | HIGH | Console password created/changed for IAM user |
-| AttachUserPolicy / AttachRolePolicy | AWS | HIGH | Policy attachment — check if admin policy |
-| PutUserPolicy / PutRolePolicy | AWS | CRITICAL | Inline policy creation — bypasses visibility |
-| CreateRole / DeleteRole / UpdateAssumeRolePolicy | AWS | HIGH | Role lifecycle changes |
-| PassRole | AWS | HIGH | Role passed to service — privilege escalation vector |
-| CreateGroup / AddUserToGroup | AWS | MEDIUM | Group membership changes |
-| CreatePolicy / CreatePolicyVersion / SetDefaultPolicyVersion | AWS | HIGH | New or modified policy — check for `*:*` permissions |
-| DeactivateMFADevice / DeleteVirtualMFADevice | AWS | CRITICAL | MFA removal — high-risk indicator |
-| UpdateAccountPasswordPolicy | AWS | HIGH | Password policy weakened |
-| Azure RBAC role assignment | Azure | HIGH | `Microsoft.Authorization/roleAssignments/write` |
-| Azure AD role activation (PIM) | Azure | MEDIUM | Privileged role activated |
-| Azure custom role creation | Azure | HIGH | `Microsoft.Authorization/roleDefinitions/write` |
-| GCP IAM policy binding | GCP | HIGH | `SetIamPolicy` — check for `roles/owner` or `roles/editor` |
-| GCP service account creation | GCP | MEDIUM | `google.iam.admin.v1.CreateServiceAccount` |
-| GCP org policy override | GCP | CRITICAL | `SetOrgPolicy` changes |
+| Event / Signal | Provider | Severity | MITRE ID | Detection Logic |
+|---|---|---|---|---|
+| ConsoleLogin without MFA | AWS | CRITICAL | T1078.004 | `eventName=ConsoleLogin`, `additionalEventData.MFAUsed=No`, `responseElements.ConsoleLogin=Success` |
+| Root account activity | AWS | CRITICAL | T1078.004 | `userIdentity.type=Root` — should always be empty |
+| Failed ConsoleLogin (>5 in 10min) | AWS | HIGH | T1110.001 | Frequency analysis on `responseElements.ConsoleLogin=Failure` by sourceIPAddress |
+| Sign-in from new country | AWS/Azure/GCP | HIGH | T1078.004 | IP geolocation via `curl -s https://ipinfo.io/<ip>/json` — flag unexpected countries |
+| Impossible travel | Azure | CRITICAL | T1078.004 | Sign-in from two countries <2h apart (Azure AD Identity Protection) |
+| Azure AD risky sign-in | Azure | CRITICAL | T1078.004 | `riskLevel != none` in signIn logs |
+| Failed Azure AD sign-in spike | Azure | HIGH | T1110.001 | `status.errorCode != 0` frequency by IP |
+| Service account key creation | GCP | HIGH | T1078.004 | `google.iam.admin.v1.CreateServiceAccountKey` |
+| AssumeRoleWithSAML / SwitchRole | AWS | INFO | T1078.004 | Track all federation sessions — baseline for anomaly |
+| OAuth consent grant | Azure | HIGH | T1550.001 | New OAuth app permissions granted |
 
-#### Category 3: Defense Evasion (CRITICAL — any event here is a red flag)
+#### Category 2: IAM Mutations (MITRE Tactic: Persistence / Privilege Escalation)
 
-| Event | Provider | Severity | Detection Logic |
-|---|---|---|---|
-| StopLogging / DeleteTrail / UpdateTrail | AWS | CRITICAL | CloudTrail tampering |
-| PutEventSelectors (exclude events) | AWS | CRITICAL | Narrowing CloudTrail scope |
-| StopConfigurationRecorder / DeleteConfigurationRecorder | AWS | CRITICAL | AWS Config disabled |
-| DeleteFlowLogs | AWS | HIGH | VPC flow log removal |
-| DisableEbsEncryptionByDefault | AWS | HIGH | Encryption default removed |
-| DisableKey / ScheduleKeyDeletion / PutKeyPolicy | AWS | HIGH | KMS key tampering |
-| Delete diagnostic setting | Azure | CRITICAL | `Microsoft.Insights/diagnosticSettings/delete` |
-| Disable Azure Defender | Azure | CRITICAL | Security center disabled |
-| Disable Azure Policy | Azure | HIGH | Policy compliance bypass |
-| Delete Log Analytics workspace | Azure | CRITICAL | Log storage destroyed |
-| Disable audit log sink | GCP | CRITICAL | `google.logging.v2.DeleteSink` |
-| Disable VPC Service Controls | GCP | HIGH | Perimeter breach |
-| Modify audit log config | GCP | CRITICAL | `SetIamPolicy` on logging resources |
+| Event | Provider | Severity | MITRE ID | Detection Logic |
+|---|---|---|---|---|
+| CreateUser | AWS | HIGH | T1136.003 | New IAM user created |
+| CreateAccessKey | AWS | HIGH | T1098.001 | New access key — track which user, when |
+| DeleteAccessKey | AWS | MEDIUM | T1070.001 | Key deletion — could be cleanup or cover-up |
+| CreateLoginProfile / UpdateLoginProfile | AWS | HIGH | T1098.001 | Console password created/changed for IAM user |
+| AttachUserPolicy / AttachRolePolicy | AWS | HIGH | T1098.003 | Policy attachment — check if admin policy |
+| PutUserPolicy / PutRolePolicy | AWS | CRITICAL | T1098.003 | Inline policy creation — bypasses visibility |
+| CreateRole / DeleteRole / UpdateAssumeRolePolicy | AWS | HIGH | T1098.003 | Role lifecycle changes |
+| PassRole | AWS | HIGH | T1548 | Role passed to service — privilege escalation vector |
+| CreateGroup / AddUserToGroup | AWS | MEDIUM | T1098.003 | Group membership changes |
+| CreatePolicy / CreatePolicyVersion / SetDefaultPolicyVersion | AWS | HIGH | T1098.003 | New or modified policy — check for `*:*` permissions |
+| DeactivateMFADevice / DeleteVirtualMFADevice | AWS | CRITICAL | T1556.006 | MFA removal — high-risk indicator |
+| UpdateAccountPasswordPolicy | AWS | HIGH | T1556 | Password policy weakened |
+| Azure RBAC role assignment | Azure | HIGH | T1098.003 | `Microsoft.Authorization/roleAssignments/write` |
+| Azure AD role activation (PIM) | Azure | MEDIUM | T1078.004 | Privileged role activated |
+| Azure custom role creation | Azure | HIGH | T1098.003 | `Microsoft.Authorization/roleDefinitions/write` |
+| GCP IAM policy binding | GCP | HIGH | T1098.003 | `SetIamPolicy` — check for `roles/owner` or `roles/editor` |
+| GCP service account creation | GCP | MEDIUM | T1136.003 | `google.iam.admin.v1.CreateServiceAccount` |
+| GCP org policy override | GCP | CRITICAL | T1098.003 | `SetOrgPolicy` changes |
 
-#### Category 4: Data Exfiltration / Public Exposure
+#### Category 3: Defense Evasion (MITRE Tactic: Defense Evasion — any event here is a red flag)
 
-| Event | Provider | Severity | Detection Logic |
-|---|---|---|---|
-| PutBucketPolicy / DeleteBucketPolicy | AWS | HIGH | S3 policy change — check for `Principal: *` |
-| PutBucketPublicAccessBlock (disable) | AWS | CRITICAL | Public access enabled on S3 |
-| DeleteBucketPublicAccessBlock | AWS | CRITICAL | Public access block removed |
-| PutBucketAcl (public-read) | AWS | CRITICAL | S3 ACL set to public |
-| ModifyImageAttribute (launchPermission: all) | AWS | HIGH | AMI shared publicly |
-| ModifySnapshotAttribute (createVolumePermission) | AWS | HIGH | EBS snapshot shared — check if external account |
-| ModifyDBSnapshotAttribute | AWS | HIGH | RDS snapshot shared externally |
-| Storage account public access enable | Azure | CRITICAL | `allowBlobPublicAccess=true` |
-| Share Azure disk/snapshot | Azure | HIGH | Disk shared to external subscription |
-| GCS bucket IAM allUsers | GCP | CRITICAL | `allUsers` or `allAuthenticatedUsers` binding |
-| BigQuery dataset shared publicly | GCP | HIGH | `READER` role to `allUsers` |
-| Compute image made public | GCP | HIGH | Image shared to `allAuthenticatedUsers` |
+| Event | Provider | Severity | MITRE ID | Detection Logic |
+|---|---|---|---|---|
+| StopLogging / DeleteTrail / UpdateTrail | AWS | CRITICAL | T1562.008 | CloudTrail tampering |
+| PutEventSelectors (exclude events) | AWS | CRITICAL | T1562.008 | Narrowing CloudTrail scope |
+| StopConfigurationRecorder / DeleteConfigurationRecorder | AWS | CRITICAL | T1562.001 | AWS Config disabled |
+| DeleteFlowLogs | AWS | HIGH | T1562.008 | VPC flow log removal |
+| DisableEbsEncryptionByDefault | AWS | HIGH | T1562.001 | Encryption default removed |
+| DisableKey / ScheduleKeyDeletion / PutKeyPolicy | AWS | HIGH | T1485 | KMS key tampering |
+| Delete diagnostic setting | Azure | CRITICAL | T1562.008 | `Microsoft.Insights/diagnosticSettings/delete` |
+| Disable Azure Defender | Azure | CRITICAL | T1562.001 | Security center disabled |
+| Disable Azure Policy | Azure | HIGH | T1562.001 | Policy compliance bypass |
+| Delete Log Analytics workspace | Azure | CRITICAL | T1485 | Log storage destroyed |
+| Disable audit log sink | GCP | CRITICAL | T1562.008 | `google.logging.v2.DeleteSink` |
+| Disable VPC Service Controls | GCP | HIGH | T1562.007 | Perimeter breach |
+| Modify audit log config | GCP | CRITICAL | T1562.008 | `SetIamPolicy` on logging resources |
 
-#### Category 5: Network Tampering
+#### Category 4: Data Exfiltration / Public Exposure (MITRE Tactic: Exfiltration)
 
-| Event | Provider | Severity | Detection Logic |
-|---|---|---|---|
-| AuthorizeSecurityGroupIngress (0.0.0.0/0) | AWS | CRITICAL | SG opened to world — check port (22, 3389, 0-65535 = CRITICAL) |
-| RevokeSecurityGroupIngress | AWS | MEDIUM | SG rule removed — could be legitimate or attacker cleanup |
-| CreateSecurityGroup / DeleteSecurityGroup | AWS | MEDIUM | SG lifecycle |
-| CreateNetworkAclEntry (allow all inbound) | AWS | HIGH | Permissive NACL |
-| ReplaceNetworkAclEntry | AWS | MEDIUM | NACL modification |
-| CreateVpc / DeleteVpc | AWS | MEDIUM | VPC lifecycle — unusual outside IaC |
-| ModifyVpcAttribute (enableDnsHostnames) | AWS | LOW | VPC settings change |
-| NSG rule allowing 0.0.0.0/0 inbound | Azure | CRITICAL | `Microsoft.Network/networkSecurityGroups/securityRules/write` — check sourceAddressPrefix |
-| VNet peering creation | Azure | HIGH | `Microsoft.Network/virtualNetworks/virtualNetworkPeerings/write` |
-| Firewall rule 0.0.0.0/0 | GCP | CRITICAL | `compute.firewalls.insert` with `sourceRanges: [0.0.0.0/0]` |
-| VPC peering creation | GCP | HIGH | `compute.networks.addPeering` |
-| Route table modification | All | MEDIUM | Traffic redirection — compare before/after |
+| Event | Provider | Severity | MITRE ID | Detection Logic |
+|---|---|---|---|---|
+| PutBucketPolicy / DeleteBucketPolicy | AWS | HIGH | T1537 | S3 policy change — check for `Principal: *` |
+| PutBucketPublicAccessBlock (disable) | AWS | CRITICAL | T1537 | Public access enabled on S3 |
+| DeleteBucketPublicAccessBlock | AWS | CRITICAL | T1537 | Public access block removed |
+| PutBucketAcl (public-read) | AWS | CRITICAL | T1537 | S3 ACL set to public |
+| ModifyImageAttribute (launchPermission: all) | AWS | HIGH | T1537 | AMI shared publicly |
+| ModifySnapshotAttribute (createVolumePermission) | AWS | HIGH | T1537 | EBS snapshot shared — check if external account |
+| ModifyDBSnapshotAttribute | AWS | HIGH | T1537 | RDS snapshot shared externally |
+| Storage account public access enable | Azure | CRITICAL | T1537 | `allowBlobPublicAccess=true` |
+| Share Azure disk/snapshot | Azure | HIGH | T1537 | Disk shared to external subscription |
+| GCS bucket IAM allUsers | GCP | CRITICAL | T1537 | `allUsers` or `allAuthenticatedUsers` binding |
+| BigQuery dataset shared publicly | GCP | HIGH | T1537 | `READER` role to `allUsers` |
+| Compute image made public | GCP | HIGH | T1537 | Image shared to `allAuthenticatedUsers` |
 
-#### Category 6: Resource Hijacking
+#### Category 5: Network Tampering (MITRE Tactic: Impact / Lateral Movement)
 
-| Event | Provider | Severity | Detection Logic |
-|---|---|---|---|
-| RunInstances (>10 in 1h) | AWS | HIGH | Crypto mining pattern — check instance types (GPU = CRITICAL) |
-| TerminateInstances (mass) | AWS | HIGH | Mass termination — possible sabotage |
-| StartInstances (mass) | AWS | MEDIUM | Mass start — check instance types |
-| CreateKeyPair / ImportKeyPair | AWS | HIGH | SSH key import — attacker persistence |
-| CreateFunction / UpdateFunctionCode | AWS | MEDIUM | Lambda modification — check source |
-| Mass VM creation (>10 in 1h) | Azure | HIGH | `Microsoft.Compute/virtualMachines/write` frequency |
-| Mass instance creation | GCP | HIGH | `compute.instances.insert` frequency |
-| Container deployment | All | MEDIUM | New containers from unknown images |
+| Event | Provider | Severity | MITRE ID | Detection Logic |
+|---|---|---|---|---|
+| AuthorizeSecurityGroupIngress (0.0.0.0/0) | AWS | CRITICAL | T1562.007 | SG opened to world — check port (22, 3389, 0-65535 = CRITICAL) |
+| RevokeSecurityGroupIngress | AWS | MEDIUM | T1562.007 | SG rule removed — could be legitimate or attacker cleanup |
+| CreateSecurityGroup / DeleteSecurityGroup | AWS | MEDIUM | T1562.007 | SG lifecycle |
+| CreateNetworkAclEntry (allow all inbound) | AWS | HIGH | T1562.007 | Permissive NACL |
+| ReplaceNetworkAclEntry | AWS | MEDIUM | T1562.007 | NACL modification |
+| CreateVpc / DeleteVpc | AWS | MEDIUM | T1578 | VPC lifecycle — unusual outside IaC |
+| ModifyVpcAttribute (enableDnsHostnames) | AWS | LOW | T1578 | VPC settings change |
+| NSG rule allowing 0.0.0.0/0 inbound | Azure | CRITICAL | T1562.007 | `Microsoft.Network/networkSecurityGroups/securityRules/write` — check sourceAddressPrefix |
+| VNet peering creation | Azure | HIGH | T1021 | `Microsoft.Network/virtualNetworks/virtualNetworkPeerings/write` |
+| Firewall rule 0.0.0.0/0 | GCP | CRITICAL | T1562.007 | `compute.firewalls.insert` with `sourceRanges: [0.0.0.0/0]` |
+| VPC peering creation | GCP | HIGH | T1021 | `compute.networks.addPeering` |
+| Route table modification | All | MEDIUM | T1599 | Traffic redirection — compare before/after |
+
+#### Category 6: Resource Hijacking (MITRE Tactic: Resource Hijacking)
+
+| Event | Provider | Severity | MITRE ID | Detection Logic |
+|---|---|---|---|---|
+| RunInstances (>10 in 1h) | AWS | HIGH | T1496 | Crypto mining pattern — check instance types (GPU = CRITICAL) |
+| TerminateInstances (mass) | AWS | HIGH | T1485 | Mass termination — possible sabotage |
+| StartInstances (mass) | AWS | MEDIUM | T1496 | Mass start — check instance types |
+| CreateKeyPair / ImportKeyPair | AWS | HIGH | T1098.004 | SSH key import — attacker persistence |
+| CreateFunction / UpdateFunctionCode | AWS | MEDIUM | T1525 | Lambda modification — check source |
+| Mass VM creation (>10 in 1h) | Azure | HIGH | T1496 | `Microsoft.Compute/virtualMachines/write` frequency |
+| Mass instance creation | GCP | HIGH | T1496 | `compute.instances.insert` frequency |
+| Container deployment | All | MEDIUM | T1610 | New containers from unknown images |
 
 #### Category 7: Anomaly Detection
 
@@ -322,6 +412,43 @@ For each account, analyze collected events against these categories:
 | BigQuery | Dataset access grant to external | Data sharing to outside org |
 | Cloud Run | Allow unauthenticated | Service opened to public |
 | Pub/Sub | SetIamPolicy on topic | Message access change |
+
+### False Positive Filtering
+
+Before reporting findings, filter out known-good noise:
+
+| Pattern | Reason | Action |
+|---------|--------|--------|
+| `AWSServiceRole*` AccessDenied | Service-linked role testing permissions | Suppress |
+| `AWS Config` remediation actions | Automated compliance remediation | Suppress |
+| Terraform/Pulumi/CloudFormation state operations | IaC automation | Suppress if from known CI/CD principal |
+| CI/CD pipeline service account activity | Expected automation | Suppress if principal matches `github-actions`, `gitlab-ci`, `jenkins`, `codebuild` |
+| AWS Organizations SCP denials | Guardrail enforcement | Suppress |
+| Known scanner IPs (Qualys, Tenable, Prowler, ScoutSuite) | Security scanning | Suppress if from known scanner user agent |
+| SSM Session Manager `StartSession` | Operations access | Flag INFO only |
+| Automated key rotation via `rot-balance` | Managed rotation | Suppress |
+
+### Remediation Mapping
+
+For each finding, include a specific remediation command:
+
+| Finding | Remediation Command |
+|---------|-------------------|
+| ConsoleLogin without MFA | `aws iam enable-mfa-device --user-name {user} --serial-number {arn} --authentication-code1 {code1} --authentication-code2 {code2}` |
+| Open SG 0.0.0.0/0:22 | `aws ec2 revoke-security-group-ingress --group-id {sg-id} --protocol tcp --port 22 --cidr 0.0.0.0/0` |
+| CloudTrail disabled | `aws cloudtrail start-logging --name {trail-name}` |
+| S3 public access | `aws s3api put-public-access-block --bucket {bucket} --public-access-block-configuration BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true` |
+| MFA deactivated | `aws iam create-virtual-mfa-device --virtual-mfa-device-name {user}-mfa` |
+| KMS key deletion scheduled | `aws kms cancel-key-deletion --key-id {key-id}` |
+| Azure NSG 0.0.0.0/0 | `az network nsg rule delete --resource-group {rg} --nsg-name {nsg} --name {rule-name}` |
+| GCP firewall 0.0.0.0/0 | `gcloud compute firewall-rules update {rule-name} --source-ranges={restricted-cidr}` |
+| GuardDuty disabled | `aws guardduty create-detector --enable` |
+| Unused access key (>90 days) | `aws iam update-access-key --user-name {user} --access-key-id {key-id} --status Inactive` |
+
+**CHECKPOINT 3:** Present threat detection summary:
+> "Found N findings across M accounts: X critical, Y high, Z medium. Review detailed findings now, or proceed to cross-account correlation?"
+
+Wait for user direction before proceeding.
 
 ### Step 4: Cross-Account Correlation
 
@@ -627,8 +754,21 @@ gcloud logging read \
 - If CloudTrail / Activity Log / Audit Logs are not enabled, flag this as a CRITICAL finding itself
 - Cross-account correlation requires minimum 2 accounts; skip section if single-account audit
 - Default to 24h window; allow custom window (max 90 days for CloudTrail)
-- For each finding, provide: what was observed, why it might be suspicious, what to verify
-- Use severity levels consistently: 🚨 CRITICAL = immediate action, ⚠️ HIGH = investigate within 24h, ℹ️ MEDIUM = review
-- Filter out known-good noise: AWS service-linked role AccessDenied (normal), automated pipeline events from known CI/CD principals
-- After completing the audit, suggest concrete next steps (rotate credential X, verify VPN Y, enable MFA for user Z)
+- For each finding, provide: what was observed, why it might be suspicious, what to verify, and a specific remediation command
+- Map every finding to a MITRE ATT&CK technique ID (TxxXX.xxx format)
+- Use severity levels consistently: CRITICAL = immediate action, HIGH = investigate within 24h, MEDIUM = review
+- Apply false positive filtering rules before reporting (see False Positive Filtering section)
+- Pause at each CHECKPOINT to present findings and get user direction
 - NEVER expose the Teams webhook URL in reports or logs
+
+## Follow-Up Suggestions
+
+After completing the audit, suggest these next steps:
+
+| Suggestion | Command |
+|------------|---------|
+| Run a GDPR compliance audit | `/rot-balance:gdpr-audit` |
+| Generate infrastructure diagram | `/rot-balance:infra-scan` |
+| Rotate stale credentials found | `/rot-balance:key-rotation` |
+| Sync rotated secrets across platforms | `/rot-balance:secret-sync` |
+| Run a comprehensive security audit | `/rot-balance:security-audit` |

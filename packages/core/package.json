@@ -1,6 +1,6 @@
 {
 	"name": "@rot-balance/core",
-	"version": "0.1.0",
+	"version": "0.2.0",
 	"description": "Core orchestration engine for rot-balance \u2014 AI-driven workflow execution with transactional safety",
 	"type": "module",
 	"main": "dist/index.js",

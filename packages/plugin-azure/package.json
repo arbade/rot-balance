@@ -1,6 +1,6 @@
 {
 	"name": "@rot-balance/plugin-azure",
-	"version": "0.2.0",
+	"version": "0.3.0",
 	"description": "Azure AD plugin for rot-balance \u2014 manage app registrations and secrets with transactional rollback",
 	"type": "module",
 	"main": "dist/index.js",

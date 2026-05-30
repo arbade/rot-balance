@@ -1,6 +1,6 @@
 {
 	"name": "@rot-balance/plugin-bitbucket",
-	"version": "0.1.0",
+	"version": "0.2.0",
 	"description": "Bitbucket Cloud plugin for rot-balance \u2014 manage pipeline variables, discover workspaces/repos, and scan branch restrictions",
 	"type": "module",
 	"main": "dist/index.js",

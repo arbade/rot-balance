@@ -1,7 +1,7 @@
 {
 	"name": "rot-balance",
-	"version": "0.1.0",
-	"description": "AI-driven workflow orchestration with transactional safety — multi-model, multi-SaaS, zero-knowledge security",
+	"version": "0.2.0",
+	"description": "AI-driven workflow orchestration with transactional safety \u2014 multi-model, multi-SaaS, zero-knowledge security",
 	"type": "module",
 	"bin": {
 		"rot-balance": "dist/bin.js"

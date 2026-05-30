@@ -44,16 +44,19 @@ phases:
     agent: cloud-sentinel
     gate: auto
     instructions: |
-      Analyze events against 8 categories:
-      1. Identity & Access — ConsoleLogin, MFA, root, brute force, impossible travel
-      2. IAM Mutations — CreateUser, CreateAccessKey, AttachPolicy, MFA removal
-      3. Defense Evasion — StopLogging, DeleteTrail, disable security tools
-      4. Data Exfiltration — public bucket policies, snapshot sharing, public access
-      5. Network Tampering — security groups 0.0.0.0/0, NACL/NSG changes
-      6. Resource Hijacking — mass instance creation, SSH key imports
-      7. Anomaly Detection — unusual IPs, user agents, time-of-day, AccessDenied spikes
+      Analyze events against 8-Category Threat Taxonomy (MITRE ATT&CK mapped):
+      1. Identity & Access (T1078, T1110) — ConsoleLogin, MFA, root, brute force, impossible travel
+      2. IAM Mutations (T1136, T1098) — CreateUser, CreateAccessKey, AttachPolicy, MFA removal
+      3. Defense Evasion (T1562) — StopLogging, DeleteTrail, disable security tools
+      4. Data Exfiltration (T1537) — public bucket policies, snapshot sharing, public access
+      5. Network Tampering (T1562.007) — security groups 0.0.0.0/0, NACL/NSG changes
+      6. Resource Hijacking (T1496) — mass instance creation, SSH key imports
+      7. Anomaly Detection (T1087, T1580) — unusual IPs, user agents, time-of-day, AccessDenied spikes
       8. Service-Specific — KMS, Secrets Manager, S3 mass fetch, Cost Explorer recon
+      Apply false positive filtering rules before reporting
+      Include MITRE ATT&CK technique ID and remediation command for each finding
       Geo-locate source IPs via ipinfo.io for human principals
+      CHECKPOINT: Present threat summary and wait for user direction
 
   - id: correlation
     name: "Cross-Account Correlation"

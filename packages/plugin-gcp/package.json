@@ -1,6 +1,6 @@
 {
 	"name": "@rot-balance/plugin-gcp",
-	"version": "0.1.0",
+	"version": "0.2.0",
 	"description": "GCP IAM plugin for rot-balance \u2014 manage service account keys and discover IAM resources with transactional rollback",
 	"type": "module",
 	"main": "dist/index.js",
