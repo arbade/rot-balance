@@ -4,6 +4,59 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.2.0] - 2026-05-30
+
+### Added
+
+**Cloud Security Audit**
+- MITRE ATT&CK technique IDs mapped to all 60+ detection rules (T1078, T1098, T1136, T1537, T1562, T1496, etc.)
+- Prerequisites section with required IAM permissions and CLI version matrix
+- 3 interactive user checkpoints (account discovery, log collection, threat detection)
+- False positive filtering rules for 8 common noise patterns (service-linked roles, CI/CD pipelines, IaC tools, SCP denials)
+- Remediation command mapping for 10 finding types (MFA enablement, SG restriction, CloudTrail re-enable, etc.)
+- Follow-up suggestions linking to related skills after audit completion
+- Trigger phrases in skill description for automatic activation
+
+**Infrastructure Diagrams**
+- 20+ new resource discovery commands (ECR, VPC Flow Logs, WAF, GuardDuty, Private Endpoints, Managed Identities, VPN tunnels, etc.)
+- 8 new relationship mappings (ASG to Launch Template, WAF to ALB, VPC Endpoint to Service, etc.)
+- 15 automated security observation checks (open SGs, public databases, unencrypted storage, default VPC, orphaned volumes, missing Flow Logs, etc.)
+- Azure and GCP Mermaid diagram examples (previously AWS only)
+- Prerequisites section with IAM permissions matrix
+- 2 interactive user checkpoints (discovery summary, security observations)
+- Follow-up suggestions
+
+**Both Skills**
+- Output-first design pattern (report template before instructions)
+- Named frameworks (8-Category Threat Taxonomy, MITRE ATT&CK Cloud Matrix)
+- Checkpoint-driven interaction model
+- Trigger phrases for auto-activation
+
+**Infrastructure**
+- Official draw.io icon libraries for all 3 providers (AWS `mxgraph.aws4.*`, Azure `img/lib/azure2/*`, GCP `mxgraph.gcp2.*`)
+- Provider-specific group/container shapes (AWS VPC groups, Azure swimlane containers, GCP styled containers)
+- 3 provider-specific XML templates with full style strings
+- Biome formatter configuration (format-only, linter disabled)
+- npm publish script (`scripts/publish.sh`)
+- LICENSE, README, and keywords added to all 27 packages
+- Comprehensive README with Mermaid diagrams for GitHub and npm
+
+### Changed
+
+- Cloud security audit: detection tables now include MITRE ID column
+- Cloud security audit: output format includes remediation commands per finding
+- Infra scan: description updated with trigger phrases
+- Infra scan: security observations expanded from 3 examples to 15 automated checks
+- Agent definitions: cloud-sentinel gains `mitre-attack-cloud-matrix`, `remediation-guidance`, `false-positive-filtering` expertise
+- Agent definitions: infra-mapper gains `security-observation-detection`, `multi-cloud-relationship-mapping` expertise
+- Workflow definitions: threat-detection phase references MITRE taxonomy
+- CI workflow: removed explicit pnpm version (reads from `packageManager` in package.json)
+
+### Fixed
+
+- CI pipeline: resolved `pnpm/action-setup@v4` conflict with `packageManager` field
+- Biome lint: added `.turbo` to ignore list
+
 ## [0.1.0] - 2026-05-25
 
 ### Added
