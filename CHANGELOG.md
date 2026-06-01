@@ -4,6 +4,32 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] - 2026-06-01
+
+### Added
+
+**Executable specialist agents**
+- The seven specialist personas (`rot-master`, `key-guardian`, `crypto-auditor`, `cloud-sentinel`, `infra-mapper`, `gdpr-inspector`, `dpo-advisor`) are now first-class runtime agents in `DEFAULT_AGENTS`, not documentation-only. The `AgentRuntime` loads, prompts, and tool-calls them directly. The five generic agents (`pm`, `architect`, `security`, `devops`, `qa`) are unchanged.
+- Each specialist is wired to real plugin actions with least-privilege `allowedPlugins`/`allowedActions`: auditors (`crypto-auditor`, `cloud-sentinel`, `infra-mapper`) are read-only; `key-guardian` is the only agent permitted mutating credential actions; `rot-master` and `dpo-advisor` are coordination/review-only (`allowedPlugins: []`, zero tools).
+- Five specialist workflow templates wiring those agents: `rotate-keys`, `security-audit-deep`, `gdpr-full-audit`, `cloud-security-audit`, `infra-scan`. The original `standard`, `party`, and `security-audit` templates are unchanged.
+
+**Tests**
+- `definitions.test.ts`: preservation checks (all 5 generic + 7 specialist agents and all workflow templates present) plus a wiring check that cross-validates every `allowedActions` key against the real `plugin.actions` of each plugin.
+- `plugin-gitlab` and `plugin-bitbucket`: functional HTTP-mocked tests (happy path, auth headers, error mapping) in addition to the existing metadata tests.
+
+### Changed
+
+- All 27 packages bumped to `0.3.0`.
+
+### Fixed
+
+- `pnpm run lint` (and therefore CI) is green again: `biome.json` now ignores generated runtime state (`**/.rot-balance/**`) and scan outputs (`*inventory.json`) that tests rewrite.
+- GDPR check-count corrected to **13 domains / 116 checks** across all command/skill wrapper descriptions (previously some still read "8 domains / 56 checks"); GDPR quick-check corrected to 13 questions.
+
+### Removed
+
+- Untracked accidentally-committed artifacts from version control (debug `test-ai.js` scripts, duplicate `*inventory.json` scan outputs, `memory-export.md`, runtime `plan.json`/`state.json`). Files remain on disk; they are now git-ignored.
+
 ## [0.2.0] - 2026-05-30
 
 ### Added

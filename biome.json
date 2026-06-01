@@ -12,6 +12,16 @@
 		"enabled": false
 	},
 	"files": {
-		"ignore": ["dist/**", "node_modules/**", "coverage/**", ".turbo/**", "*.md", "*.yaml", "*.yml"]
+		"ignore": [
+			"dist/**",
+			"node_modules/**",
+			"coverage/**",
+			".turbo/**",
+			"**/.rot-balance/**",
+			"*inventory.json",
+			"*.md",
+			"*.yaml",
+			"*.yml"
+		]
 	}
 }

@@ -1,7 +1,7 @@
 {
 	"name": "@rot-balance/plugin-kubernetes",
-	"version": "0.2.0",
-	"description": "Kubernetes plugin for rot-balance \u2014 manage secrets and rollouts with transactional rollback",
+	"version": "0.3.0",
+	"description": "Kubernetes plugin for rot-balance — manage secrets and rollouts with transactional rollback",
 	"type": "module",
 	"main": "dist/index.js",
 	"types": "dist/index.d.ts",
