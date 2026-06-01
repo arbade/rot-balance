@@ -1,7 +1,7 @@
 {
 	"name": "@rot-balance/ai-azure",
-	"version": "0.2.0",
-	"description": "Azure OpenAI adapter for rot-balance AI engine \u2014 GPT-4o, GPT-4o-mini, Phi-4 support via Azure OpenAI Service",
+	"version": "0.3.0",
+	"description": "Azure OpenAI adapter for rot-balance AI engine — GPT-4o, GPT-4o-mini, Phi-4 support via Azure OpenAI Service",
 	"type": "module",
 	"main": "dist/index.js",
 	"types": "dist/index.d.ts",

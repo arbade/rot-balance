@@ -1,7 +1,7 @@
 {
 	"name": "@rot-balance/plugin-aws",
-	"version": "0.2.0",
-	"description": "AWS IAM plugin for rot-balance \u2014 manage access keys and discover IAM resources with transactional rollback",
+	"version": "0.3.0",
+	"description": "AWS IAM plugin for rot-balance — manage access keys and discover IAM resources with transactional rollback",
 	"type": "module",
 	"main": "dist/index.js",
 	"types": "dist/index.d.ts",

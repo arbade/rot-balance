@@ -39,7 +39,7 @@ When activated:
 ## Menu
 
 1. **Key Rotation** — Discover stale credentials and rotate them (agent: key-guardian)
-2. **GDPR Full Audit** — Complete compliance audit, 8 domains, 56 checks, scored report (agent: gdpr-inspector)
+2. **GDPR Full Audit** — Complete compliance audit, 13 domains, 116 checks, scored report (agent: gdpr-inspector)
 3. **GDPR Quick Check** — Fast top-level compliance score (agent: gdpr-inspector)
 4. **Security Audit** — Credential age, encryption, IAM, logging audit (agent: crypto-auditor)
 5. **Secret Sync** — Propagate secrets across cloud providers (agent: key-guardian)

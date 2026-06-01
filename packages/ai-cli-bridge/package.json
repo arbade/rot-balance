@@ -1,6 +1,6 @@
 {
 	"name": "@rot-balance/ai-cli-bridge",
-	"version": "0.2.0",
+	"version": "0.3.0",
 	"description": "Local CLI Bridge adapter for rot-balance (supports local gemini, claude commands)",
 	"type": "module",
 	"main": "dist/index.js",

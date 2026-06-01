@@ -212,7 +212,7 @@ regulation, Article 5-49 mapping, and practical implementation auditing.
 [Full system prompt for the AI engine]
 
 ## Menu
-1. *full-audit* — Run complete GDPR compliance audit (8 domains)
+1. *full-audit* — Run complete GDPR compliance audit (13 domains)
 2. *quick-check* — Quick compliance score (top-level only)
 3. *check-domain [name]* — Audit a specific domain
 4. *generate-report* — Generate HTML/JSON compliance report
@@ -680,7 +680,7 @@ Workflow sonucunda olusacak report:
 ```yaml
 # .rot-balance/compliance/workflows/gdpr-full-audit/workflow.yaml
 name: gdpr-full-audit
-description: "Complete GDPR compliance audit across 8 domains with scoring and report generation"
+description: "Complete GDPR compliance audit across 13 domains with scoring and report generation"
 version: "1"
 agents:
   primary: gdpr-inspector
@@ -856,7 +856,7 @@ rot-balance skill'leri hicbir AI aracina bagimli olmayacak. Saf Markdown `SKILL.
 ```markdown
 ---
 name: gdpr-audit
-description: "Run a complete GDPR compliance audit across 8 domains (56 checks) with weighted scoring. Use when assessing GDPR compliance, generating a compliance score, or producing a compliance report."
+description: "Run a complete GDPR compliance audit across 13 domains (116 checks) with weighted scoring. Use when assessing GDPR compliance, generating a compliance score, or producing a compliance report."
 ---
 
 # GDPR Full Audit

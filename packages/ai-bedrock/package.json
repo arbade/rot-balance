@@ -1,7 +1,7 @@
 {
 	"name": "@rot-balance/ai-bedrock",
-	"version": "0.2.0",
-	"description": "AWS Bedrock adapter for rot-balance AI engine \u2014 Claude, Titan, Llama support via AWS Bedrock",
+	"version": "0.3.0",
+	"description": "AWS Bedrock adapter for rot-balance AI engine — Claude, Titan, Llama support via AWS Bedrock",
 	"type": "module",
 	"main": "dist/index.js",
 	"types": "dist/index.d.ts",

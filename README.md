@@ -567,15 +567,17 @@ flowchart TB
 
 ### Agents
 
-| Agent | Role | Temp |
-|---|---|:---:|
-| **rot-master** | Master orchestrator &mdash; routes goals to specialized agents | 0.5 |
-| **cloud-sentinel** | Multi-cloud security analyst &mdash; MITRE ATT&CK threat detection | 0.2 |
-| **infra-mapper** | Infrastructure mapping &mdash; resource discovery and architecture diagrams | 0.2 |
-| **key-guardian** | Key rotation and credential management | 0.3 |
-| **crypto-auditor** | Encryption and security audit | 0.2 |
-| **gdpr-inspector** | GDPR compliance auditor &mdash; 13 domains, 116 checks | 0.2 |
-| **dpo-advisor** | Data Protection Officer advisor | 0.3 |
+Each agent is an executable runtime persona: the orchestrator loads its system prompt and exposes only the plugin actions it is permitted to call (least-privilege). Auditors are read-only; only `key-guardian` may mutate credentials; `rot-master` and `dpo-advisor` coordinate/review and call no tools.
+
+| Agent | Role | Plugin access | Temp |
+|---|---|---|:---:|
+| **rot-master** | Master orchestrator &mdash; routes goals to specialized agents | none (routing only) | 0.5 |
+| **cloud-sentinel** | Multi-cloud security analyst &mdash; MITRE ATT&CK threat detection | aws, gcp, azure, slack (read-only + notify) | 0.2 |
+| **infra-mapper** | Infrastructure mapping &mdash; resource discovery and architecture diagrams | aws, gcp, azure (read-only) | 0.2 |
+| **key-guardian** | Key rotation and credential management | aws, gcp, azure, kubernetes (mutating) | 0.2 |
+| **crypto-auditor** | Encryption and security audit | aws, gcp, azure, kubernetes (read-only) | 0.2 |
+| **gdpr-inspector** | GDPR compliance auditor &mdash; 13 domains, 116 checks | privacy-crawler | 0.2 |
+| **dpo-advisor** | Data Protection Officer advisor | none (review only) | 0.3 |
 
 ### Skills
 
@@ -592,13 +594,17 @@ flowchart TB
 
 ### Workflows
 
-| Workflow | Phases | Gate pattern |
-|---|:---:|---|
-| Cloud Security Audit | 6 | approval &rarr; auto &rarr; auto &rarr; auto &rarr; approval &rarr; auto |
-| Infra Scan | 4 | approval &rarr; auto &rarr; auto &rarr; auto |
-| GDPR Full Audit | 13 | approval &rarr; auto per domain |
-| Key Rotation | 3 | approval &rarr; approval &rarr; auto |
-| Secret Sync | 4 | approval &rarr; auto &rarr; auto &rarr; auto |
+Run a workflow with `rot-balance agent --workflow <id>`. Each phase runs its assigned specialist agent; gates pause for approval where a human checkpoint matters.
+
+| Workflow (`id`) | Lead agent | Phases | Gate pattern |
+|---|---|:---:|---|
+| `rotate-keys` | key-guardian | 4 | auto &rarr; approval &rarr; approval &rarr; auto |
+| `security-audit-deep` | crypto-auditor | 3 | auto &rarr; auto &rarr; auto |
+| `gdpr-full-audit` | gdpr-inspector &rarr; dpo-advisor | 3 | auto &rarr; approval &rarr; auto |
+| `cloud-security-audit` | cloud-sentinel | 3 | approval &rarr; auto &rarr; approval |
+| `infra-scan` | infra-mapper | 3 | approval &rarr; auto &rarr; auto |
+
+The generic `standard`, `party`, and `security-audit` templates remain available for general infrastructure work.
 
 ---
 

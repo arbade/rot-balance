@@ -1,7 +1,7 @@
 {
 	"name": "@rot-balance/mcp-server",
-	"version": "0.2.0",
-	"description": "MCP server for rot-balance \u2014 enables IDE integration with Cursor, VS Code Copilot, and other MCP-compatible tools",
+	"version": "0.3.0",
+	"description": "MCP server for rot-balance — enables IDE integration with Cursor, VS Code Copilot, and other MCP-compatible tools",
 	"type": "module",
 	"bin": {
 		"rot-balance-mcp": "dist/index.js"

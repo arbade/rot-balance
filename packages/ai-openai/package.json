@@ -1,7 +1,7 @@
 {
 	"name": "@rot-balance/ai-openai",
-	"version": "0.2.0",
-	"description": "OpenAI adapter for rot-balance \u2014 GPT-4o, o1, o3, o4-mini support with structured output and streaming",
+	"version": "0.3.0",
+	"description": "OpenAI adapter for rot-balance — GPT-4o, o1, o3, o4-mini support with structured output and streaming",
 	"type": "module",
 	"main": "dist/index.js",
 	"types": "dist/index.d.ts",
